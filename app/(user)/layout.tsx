@@ -9,7 +9,7 @@ export default function UserLayout({
   return (
     <div>
       <Header />
-      <main className="min-h-screen py-5 md:py-10">
+      <main>
         {children}
       </main>
       <Footer />

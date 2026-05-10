@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart, BookOpen } from "lucide-react";
-
+import { Button } from "@/components/ui/button";
 
 export default function Hero() {
   return (
@@ -22,19 +22,21 @@ export default function Hero() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <Link
-                href="/kits"
-                className="inline-flex items-center justify-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30"
+             <Link href="/kits">
+              <Button
+                variant="default"
+                size="lg"
               >
-                <ShoppingCart className="w-5 h-5 mr-2" />
-                Buy Our Kits
+               <ShoppingCart className="mr-2 h-4 w-4" /> Buy Our Kits
+              </Button>
               </Link>
-              <Link
-                href="/learn"
-                className="inline-flex items-center justify-center px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl border-2 border-blue-600 hover:bg-blue-50 transition-all duration-300 hover:scale-105 hover:shadow-lg"
+              <Link href="/learn">
+              <Button
+                variant="outline"
+                size="lg"
               >
-                <BookOpen className="w-5 h-5 mr-2" />
-                See Courses
+                <BookOpen className="mr-2 h-4 w-4" /> Learn More
+              </Button>
               </Link>
             </div>
           </div>

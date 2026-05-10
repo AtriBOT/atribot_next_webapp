@@ -57,17 +57,21 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Contact Us
-          </h1>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
-          </p>
-        </div>
- 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <>
+      {/* Contact Form Section */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="text-center mb-12 animate-fade-in-up">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Contact Us</h2>
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <div className="w-24 h-1 bg-blue-600 rounded-full"></div>
+              <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+            </div>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in-up animation-delay-200">
           {/* Contact Information */}
           <div className="space-y-6">
             <Card>
@@ -215,7 +219,8 @@ export default function ContactUs() {
             </CardContent>
           </Card>
         </div>
-      </div>
+        </div>
+   </>
   );
 }
   
