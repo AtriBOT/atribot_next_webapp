@@ -101,7 +101,7 @@ export default function Header() {
                       <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>About</Link>
                       <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Contact</Link>
                     </nav>
-                    <div className="pt-4 border-t">
+                    <div className="pt-4 border-t px-4 py-2">
                       {!isSignedIn && (
                         <SignInButton mode="modal">
                           <Button className="w-full">Sign In</Button>
