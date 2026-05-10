@@ -4,8 +4,9 @@ import { useState, use } from "react";
 import { getKitBySlug } from "../kits";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Minus, Plus, MessageCircle } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { notFound } from "next/navigation";
+import { FaWhatsapp } from 'react-icons/fa';
 
 export default function KitPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
@@ -20,12 +21,6 @@ export default function KitPage({ params }: { params: Promise<{ slug: string }> 
 
   const images = kit.images && kit.images.length > 0 ? kit.images : [kit.imageurl];
 
-  const handleQuantityChange = (delta: number) => {
-    const newQuantity = quantity + delta;
-    if (newQuantity >= 1) {
-      setQuantity(newQuantity);
-    }
-  };
 
   const formatPrice = (price: number) => {
     return `₹${price.toLocaleString()}`;
@@ -63,7 +58,7 @@ export default function KitPage({ params }: { params: Promise<{ slug: string }> 
                 <img
                   src={images[selectedImage]}
                   alt={kit.name}
-                  className="max-w-full object-contain transition-opacity duration-200 rounded-xl "
+                  className="max-w-full object-contain transition-opacity duration-200 rounded-xl"
                 />
             </div>
           </div>
@@ -102,42 +97,17 @@ export default function KitPage({ params }: { params: Promise<{ slug: string }> 
               </span>
             </div>
 
-            {/* Quantity Selector */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Quantity
-              </label>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => handleQuantityChange(-1)}
-                  disabled={quantity <= 1}
-                  className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="w-12 text-center text-lg font-semibold">
-                  {quantity}
-                </span>
-                <button
-                  onClick={() => handleQuantityChange(1)}
-                  className="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
             {/* Buttons */}
-            <div className="space-y-3">
-              <Button className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-lg">
-                Buy Now
+            <div className="space-y-3 flex gap-3">
+              <Button size="lg">
+               <ShoppingCart className="w-5 h-5 mr-2" /> Buy Now
               </Button>
               <Button
                 variant="outline"
-                className="w-full h-12 rounded-xl border-green-500 text-green-600 hover:bg-green-50 font-semibold text-lg"
+                size="lg"
+                className="bg-green-500 text-white hover:bg-green-600 hover:text-white"
               >
-                <MessageCircle className="w-5 h-5 mr-2" />
-                Enquiry on WhatsApp
+                <FaWhatsapp className="w-5 h-5 mr-2" /> Enquiry on WhatsApp
               </Button>
             </div>
 
@@ -181,6 +151,32 @@ export default function KitPage({ params }: { params: Promise<{ slug: string }> 
           </div>
         </div>
       </div>
+
+      {/* What's Inside the Kit */}
+      {kit.components && kit.components.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">What's Inside the Kit</h2>
+          <div className="flex flex-wrap justify-center gap-6">
+            {kit.components.map((component, index) => (
+              <div
+                key={index}
+                className="bg-gray-50 rounded-xl flex flex-col items-center border border-gray-200 hover:border-blue-300 transition-colors w-[calc(50%-12px)] sm:w-[calc(33.333%-16px)] md:w-[calc(20%-24px)]"
+              >
+                <div className="w-full aspect-square bg-white rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={component.image}
+                    alt={component.name}
+                    className="max-w-full max-h-full object-contain p-2"
+                  />
+                </div>
+                <p className="text-center text-sm font-medium text-gray-700 pb-2">
+                  {component.name}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

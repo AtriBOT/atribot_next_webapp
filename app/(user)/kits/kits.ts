@@ -1,3 +1,8 @@
+export interface KitComponent {
+  name: string;
+  image: string;
+}
+
 export interface Kit {
   id: number;
   slug: string;
@@ -7,6 +12,7 @@ export interface Kit {
   images?: string[];
   price: number;
   badges?: string[];
+  components?: KitComponent[];
 }
 
 export const kitsData: Kit[] = [
@@ -23,7 +29,17 @@ export const kitsData: Kit[] = [
       "https://ik.imagekit.io/Atribot/kits/build%20you%20own%20circuit%204.png"
     ],
     price: 2499,
-    badges: ["Beginner", "STEM Learning", "DIY Learning"]
+    badges: ["Beginner", "STEM Learning", "DIY Learning"],
+    components: [
+      { name: "Limit Switch Board", image: "https://ik.imagekit.io/Atribot/limit%20switch%20board.png" },
+      { name: "Power Supply Board", image: "https://ik.imagekit.io/Atribot/power%20supply%20board.png" },
+      { name: "Two Way Switch", image: "https://ik.imagekit.io/Atribot/two%20way%20switch.png" },
+      { name: "Tactile Switch Board", image: "https://ik.imagekit.io/Atribot/Tactile%20switch%20board.png" },
+      { name: "LED Board", image: "https://ik.imagekit.io/Atribot/Led%20board.png" },
+      { name: "Push On/Off Switch Board", image: "https://ik.imagekit.io/Atribot/push%20on%20off%20switch%20board.png" },
+      { name: "Potentiometer Board", image: "https://ik.imagekit.io/Atribot/potentiometer%20board.png" },
+      { name: "Buzzer Board", image: "https://ik.imagekit.io/Atribot/buzzer%20board.png" }
+    ]
   },
   {
     id: 2,
