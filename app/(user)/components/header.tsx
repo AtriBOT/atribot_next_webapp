@@ -8,7 +8,7 @@ import { Orbitron } from "next/font/google";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const orbitron = Orbitron({ subsets: ["latin"] });
 
@@ -18,6 +18,7 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     if (isSignedIn && user) {
@@ -32,9 +33,18 @@ export default function Header() {
     }
   }, [isSignedIn, user]);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 0);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
     <>
-      <header className="bg-white shadow-md sticky top-0 z-50 backdrop-blur-sm bg-opacity-95">
+      <header className={`bg-white sticky top-0 z-50 backdrop-blur-sm bg-opacity-95 transition-shadow duration-300 ${isScrolled ? "shadow-md" : ""}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center transition-opacity duration-200 gap-2">
@@ -88,11 +98,16 @@ export default function Header() {
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-80">
-                  <div className="flex flex-col h-full">
-                    <Link href="/" className="flex items-center gap-2 py-4 px-2" onClick={() => setMobileMenuOpen(false)}>
+                  <SheetHeader>
+                    <SheetTitle>
+                       <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
                       <Image src="/logos/atribot-black.svg" alt="AtriBOT" width={100} height={28} className="h-7 w-auto" priority />
                       <span className={`text-xl font-bold ${orbitron.className}`}>Atri<span className="text-blue-600">BOT</span></span>
                     </Link>
+                      </SheetTitle>
+                  </SheetHeader>
+                  <div className="flex flex-col h-full mt-4">
+                   
                     <nav className="flex flex-col space-y-1 flex-1">
                       <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Home</Link>
                       <Link href="/articles" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Articles</Link>

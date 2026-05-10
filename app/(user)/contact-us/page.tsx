@@ -187,6 +187,7 @@ export default function ContactUs() {
                     required
                     rows={5}
                     placeholder="Tell us more about your inquiry..."
+                    className="h-[200px]"
                   />
                 </div>
 
