@@ -34,99 +34,55 @@ export default function LessonPage({
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto px-0 py-0 md:px-6 md:py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content - Video Player */}
-          <div className="lg:col-span-2 space-y-4">
-            {/* Video Player */}
-            <div className="bg-black rounded-xl overflow-hidden shadow-lg">
-              <div className="aspect-video bg-gray-900 flex items-center justify-center">
-                {currentLesson.videoUrl ? (
-                  <iframe
-                    src={`${currentLesson.videoUrl}?autoplay=true`}
-                    className="w-full h-full"
-                    allowFullScreen
-                    allow="autoplay"
-                    title={currentLesson.title}
-                  />
-                ) : (
-                  <div className="text-white text-center p-8">
-                    <Play className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                    <p className="text-gray-400">Video coming soon</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Lesson Info */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                    {currentLesson.title}
-                  </h1>
-                  <p className="text-sm text-gray-600">
-                    Lesson {currentLesson.id} of {course.lessonCount} • {currentLesson.duration}
-                  </p>
+          <div className="lg:col-span-2">
+              {/* Video Player */}
+            
+                <div className="aspect-video bg-gray-900 flex items-center justify-center mx-auto">
+                  {currentLesson.videoUrl ? (
+                    <iframe
+                      src={`${currentLesson.videoUrl}?autoplay=true`}
+                      className="w-full h-full"
+                      allowFullScreen
+                      allow="autoplay"
+                      title={currentLesson.title}
+                    />
+                  ) : (
+                    <div className="text-white text-center p-8">
+                      <Play className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                      <p className="text-gray-400">Video coming soon</p>
+                    </div>
+                  )}
                 </div>
+              
+              {/* Lesson Info */}
+              <div className="p-6">
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <div>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                      {currentLesson.title}
+                    </h1>
+                  </div>
+                </div>
+                <p className="text-gray-700 leading-relaxed">
+                  {currentLesson.description}
+                </p>
               </div>
-              <p className="text-gray-700 leading-relaxed">
-                {currentLesson.description}
-              </p>
-
-              {/* Navigation Buttons */}
-              <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-200">
-                {previousLesson ? (
-                  <Link
-                    href={`/learn/${course.slug}/lesson/${previousLesson.id}`}
-                    className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    Previous
-                  </Link>
-                ) : (
-                  <div />
-                )}
-                
-                {nextLesson ? (
-                  <Link
-                    href={`/learn/${course.slug}/lesson/${nextLesson.id}`}
-                  >
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                      Next Lesson
-                      <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
-                ) : (
-                  <Link href={`/learn/${course.slug}`}>
-                    <Button className="bg-green-600 hover:bg-green-700 text-white">
-                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                      Complete Course
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            </div>
+           
           </div>
 
           {/* Sidebar - Playlist */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden sticky top-4">
-              {/* Playlist Header */}
-              <div className="p-4 border-b border-gray-200 bg-gray-50">
-                <Link
-                  href={`/learn/${course.slug}`}
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1 mb-2"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Back to Course
-                </Link>
-                <h2 className="font-bold text-gray-900">{course.title}</h2>
-                <p className="text-sm text-gray-600">{course.lessonCount} lessons</p>
-              </div>
-
-              {/* Lesson List */}
-              <div className="max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="flex items-center gap-2 mb-4">
+              <Link href={`/learn/${course.slug}`}>
+                <ChevronLeft className="w-5 h-5 text-gray-600" />
+              </Link>
+              <h1 className="text-xl font-bold text-gray-900">{course.title}</h1>
+            </div>
+            {/* Lesson List */}
+            <div>
                 {course.lessons.map((lesson: Lesson, index: number) => {
                   const isCurrentLesson = lesson.id === currentLessonId;
                   const isCompleted = index < currentLessonIndex;
@@ -191,6 +147,6 @@ export default function LessonPage({
           </div>
         </div>
       </div>
-    </div>
+
   );
 }
