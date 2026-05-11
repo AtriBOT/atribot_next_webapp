@@ -22,7 +22,7 @@ export default function Footer() {
             <span className="text-2xl font-bold text-white">Atri<span className="text-blue-600">BOT</span></span>
             </div>
             <p className="text-gray-300 text-sm max-w-md">
-             young innovative team delivering cutting-edge solutions
+            brings robotics and electronics learning to life with DIY STEM kits, coding challenges, and interactive projects designed for curious young minds.
             </p>
           </div>
           

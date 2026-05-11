@@ -24,7 +24,7 @@ export default function Kits() {
                 {/* Image - 1:1 ratio */}
                 <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 overflow-hidden">
                   <img
-                    src={kit.imageurl}
+                    src={kit.images[0]}
                     alt={kit.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
