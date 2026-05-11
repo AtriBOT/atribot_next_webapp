@@ -133,26 +133,28 @@ export default function KitPage({ params }: { params: Promise<{ slug: string }> 
             </div>
 
             {/* Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button size="lg" className="flex-1">
+            <div className="flex flex-col gap-3">
+              <Button size="lg" className="w-full">
                <ShoppingCart className="w-5 h-5 mr-2" /> Buy Now
               </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="flex-1 bg-green-500 text-white hover:bg-green-600 hover:text-white"
-                onClick={handleWhatsAppEnquiry}
-              >
-                <FaWhatsapp className="w-5 h-5 mr-2" /> Enquiry on WhatsApp
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-blue-600 text-blue-600 hover:bg-blue-50"
-                onClick={handleWhatsAppShare}
-              >
-                <Share2 className="w-5 h-5 mr-2" /> Share
-              </Button>
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="flex-1 bg-green-500 text-white hover:bg-green-600 hover:text-white"
+                  onClick={handleWhatsAppEnquiry}
+                >
+                  <FaWhatsapp className="w-5 h-5 mr-2" /> Enquiry
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="flex-1 border-blue-600 text-blue-600 hover:bg-blue-50"
+                  onClick={handleWhatsAppShare}
+                >
+                  <Share2 className="w-5 h-5 mr-2" /> Share
+                </Button>
+              </div>
             </div>
 
             {/* Trust Badges */}
