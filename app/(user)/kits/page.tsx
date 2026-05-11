@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { kitsData } from "./kits";
+import { Button } from "@/components/ui/button";
 
 export default function Kits() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center mb-12 animate-fade-in-up">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in-up">
+          <div className="text-center mb-12 ">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Kits</h2>
             <div className="flex items-center justify-center gap-2 mb-4">
               <div className="w-24 h-1 bg-blue-600 rounded-full"></div>
@@ -39,10 +40,10 @@ export default function Kits() {
 
                   {/* Button */}
                   <Link href={`/kits/${kit.slug}`} className="block mt-4">
-                    <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors duration-300 flex items-center justify-center gap-2 group">
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors duration-300 flex items-center justify-center gap-2 group">
                       Know more about kit
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Button>
                   </Link>
                 </div>
               </div>
