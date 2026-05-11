@@ -28,64 +28,35 @@ export default function LessonPage({ params }: { params: Promise<{ slug: string;
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <div className="max-w-7xl mx-auto px-8 py-7">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Side - Video Player & Lesson Info */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Video Player */}
-            <div className="rounded-2xl overflow-hidden border border-gray-200 bg-black">
-              <iframe
-                src={lesson.videoUrl}
-                title={lesson.title}
-                className="w-full aspect-video"
-                allowFullScreen
-                allow="autoplay; fullscreen; picture-in-picture"
-              />
-            </div>
-
-            {/* Lesson Info */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full">
-                  Lesson {lesson.id}
-                </span>
-                <span className="text-sm text-gray-500">{lesson.duration}</span>
+          {/* Left Side - Video Player & Lesson Info (Sticky on Desktop) */}
+          <div className="lg:col-span-2">
+            <div className="lg:sticky lg:top-8 space-y-6">
+              {/* Video Player */}
+              <div className="rounded-2xl overflow-hidden border border-gray-200 bg-black">
+                <iframe
+                  src={lesson.videoUrl}
+                  title={lesson.title}
+                  className="w-full aspect-video"
+                  allowFullScreen
+                  allow="autoplay; fullscreen; picture-in-picture"
+                />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">{lesson.title}</h1>
-              <p className="text-gray-600 leading-relaxed">{lesson.description}</p>
-
-              {/* Navigation Buttons */}
-              <div className="flex gap-3 pt-4">
-                {previousLesson && (
-                  <Link href={`/learn/${course.slug}/lesson/${previousLesson.id}`} className="flex-1">
-                    <Button variant="outline" className="w-full rounded-xl">
-                      <ChevronLeft className="w-4 h-4 mr-2" /> Previous Lesson
-                    </Button>
-                  </Link>
-                )}
-                {nextLesson && (
-                  <Link href={`/learn/${course.slug}/lesson/${nextLesson.id}`} className="flex-1">
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
-                      Next Lesson <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
-                )}
-              </div>
+             
             </div>
-
-            {/* Back to Course */}
-            <Link href={`/learn/${course.slug}`}>
-              <Button variant="outline" className="rounded-xl">
-                <ChevronLeft className="w-4 h-4 mr-2" /> Back to Course
-              </Button>
-            </Link>
           </div>
 
           {/* Right Side - Lesson Playlist */}
           <div className="lg:col-span-1">
-            <div className="lg:sticky lg:top-8 space-y-4">
-              <h2 className="text-xl font-bold text-gray-900">Course Lessons</h2>
-              <div className="space-y-2">
+            <div className="lg:sticky lg:top-8">
+              <div className="bg-white rounded-2xl border border-gray-200 p-4">
+                {/* Course Name and Lesson Progress */}
+                <div className="mb-4 pb-4 border-b border-gray-200">
+                  <h2 className="text-xl font-bold text-gray-900">{course.title}</h2>
+                  <p className="text-sm text-gray-600 mt-1">Lesson {currentLessonIndex + 1}/{course.lessons.length}</p>
+                </div>
+                <div className="space-y-2 max-h-[calc(100vh-300px)] overflow-y-auto pr-2">
                 {course.lessons.map((courseLesson) => (
                   <Link
                     key={courseLesson.id}
@@ -120,6 +91,7 @@ export default function LessonPage({ params }: { params: Promise<{ slug: string;
                     </div>
                   </Link>
                 ))}
+                </div>
               </div>
             </div>
           </div>
