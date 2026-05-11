@@ -9,33 +9,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { createKit } from "../actions";
 
 export default function NewKitPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
+    slug: "",
     name: "",
-    level: "",
     description: "",
+    images: "",
     price: "",
-    features: "",
-    image: "",
-    status: "available",
+    badges: "",
+    components: "",
+    learningOutcomes: "",
+    testimonials: "",
+    faqs: "",
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSelectChange = (name: string, value: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
@@ -44,14 +37,31 @@ export default function NewKitPage() {
     setLoading(true);
 
     try {
+      const imagesArray = formData.images.split('\n').filter(img => img.trim());
+      const badgesArray = formData.badges ? formData.badges.split('\n').filter(b => b.trim()) : [];
+      const componentsArray = formData.components ? formData.components.split('\n').filter(c => c.trim()) : [];
+      const learningOutcomesArray = formData.learningOutcomes ? formData.learningOutcomes.split('\n').filter(l => l.trim()) : [];
+      const testimonialsArray = formData.testimonials ? formData.testimonials.split('\n').filter(t => t.trim()) : [];
+      const faqsArray = formData.faqs ? formData.faqs.split('\n').filter(f => f.trim()) : [];
+
       const data = {
-        ...formData,
+        slug: formData.slug,
+        name: formData.name,
+        description: formData.description,
+        images: imagesArray,
         price: parseInt(formData.price),
+        badges: badgesArray.length > 0 ? badgesArray : undefined,
+        components: componentsArray.length > 0 ? componentsArray : undefined,
+        learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
+        testimonials: testimonialsArray.length > 0 ? testimonialsArray : undefined,
+        faqs: faqsArray.length > 0 ? faqsArray : undefined,
       };
-      console.log("Saving kit:", data);
+
+      await createKit(data);
       router.push("/admin/kits");
     } catch (error) {
       console.error("Error saving kit:", error);
+      alert("Error saving kit. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -86,38 +96,66 @@ export default function NewKitPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
+                  <Label htmlFor="slug">Slug *</Label>
+                  <Input
+                    id="slug"
+                    name="slug"
+                    value={formData.slug}
+                    onChange={handleInputChange}
+                    placeholder="build-your-own-circuit-kit"
+                    required
+                  />
+                  <p className="text-xs text-gray-500">URL-friendly identifier (lowercase, hyphens)</p>
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="name">Kit Name *</Label>
                   <Input
                     id="name"
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    placeholder="Enter kit name"
+                    placeholder="Build Your Own Circuit Kit"
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">Description *</Label>
                   <Textarea
                     id="description"
                     name="description"
                     value={formData.description}
                     onChange={handleInputChange}
                     placeholder="Kit description"
-                    rows={6}
+                    rows={4}
+                    required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="features">Features</Label>
+                  <Label htmlFor="images">Images (one URL per line) *</Label>
                   <Textarea
-                    id="features"
-                    name="features"
-                    value={formData.features}
+                    id="images"
+                    name="images"
+                    value={formData.images}
                     onChange={handleInputChange}
-                    placeholder="List kit features (one per line)"
+                    placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
                     rows={4}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="price">Price (₹) *</Label>
+                  <Input
+                    id="price"
+                    name="price"
+                    type="number"
+                    value={formData.price}
+                    onChange={handleInputChange}
+                    placeholder="2499"
+                    required
                   />
                 </div>
               </CardContent>
@@ -125,17 +163,66 @@ export default function NewKitPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Kit Image</CardTitle>
+                <CardTitle>Optional Fields</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="image">Image URL</Label>
-                  <Input
-                    id="image"
-                    name="image"
-                    value={formData.image}
+                  <Label htmlFor="badges">Badges (one per line)</Label>
+                  <Textarea
+                    id="badges"
+                    name="badges"
+                    value={formData.badges}
                     onChange={handleInputChange}
-                    placeholder="https://example.com/kit-image.jpg"
+                    placeholder="Beginner&#10;STEM Learning&#10;DIY Learning"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="components">Components (one per line)</Label>
+                  <Textarea
+                    id="components"
+                    name="components"
+                    value={formData.components}
+                    onChange={handleInputChange}
+                    placeholder="Component 1&#10;Component 2"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="learningOutcomes">Learning Outcomes (one per line)</Label>
+                  <Textarea
+                    id="learningOutcomes"
+                    name="learningOutcomes"
+                    value={formData.learningOutcomes}
+                    onChange={handleInputChange}
+                    placeholder="Robotics Fundamentals&#10;Basic Electronics"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="testimonials">Testimonials (one per line)</Label>
+                  <Textarea
+                    id="testimonials"
+                    name="testimonials"
+                    value={formData.testimonials}
+                    onChange={handleInputChange}
+                    placeholder="Testimonial 1&#10;Testimonial 2"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="faqs">FAQs (one per line)</Label>
+                  <Textarea
+                    id="faqs"
+                    name="faqs"
+                    value={formData.faqs}
+                    onChange={handleInputChange}
+                    placeholder="FAQ 1&#10;FAQ 2"
+                    rows={3}
                   />
                 </div>
               </CardContent>
@@ -145,48 +232,20 @@ export default function NewKitPage() {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Kit Settings</CardTitle>
+                <CardTitle>Instructions</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="level">Level *</Label>
-                  <Select onValueChange={(value) => handleSelectChange("level", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select level" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                    </SelectContent>
-                  </Select>
+              <CardContent className="space-y-4 text-sm text-gray-600">
+                <div>
+                  <p className="font-semibold text-gray-900 mb-2">Slug:</p>
+                  <p>Use lowercase letters, numbers, and hyphens. This will be used in the URL.</p>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="price">Price ($) *</Label>
-                  <Input
-                    id="price"
-                    name="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={handleInputChange}
-                    placeholder="299"
-                    required
-                  />
+                <div>
+                  <p className="font-semibold text-gray-900 mb-2">Images:</p>
+                  <p>Enter each image URL on a new line. The first image will be the main display image.</p>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
-                  <Select onValueChange={(value) => handleSelectChange("status", value)} defaultValue="available">
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="available">Available</SelectItem>
-                      <SelectItem value="out-of-stock">Out of Stock</SelectItem>
-                      <SelectItem value="discontinued">Discontinued</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div>
+                  <p className="font-semibold text-gray-900 mb-2">Array Fields:</p>
+                  <p>For badges, components, learning outcomes, testimonials, and FAQs, enter each item on a new line.</p>
                 </div>
               </CardContent>
             </Card>

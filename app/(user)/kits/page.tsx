@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { kitsData } from "./kits";
+import { getAllKits } from "@/db/index";
 import { Button } from "@/components/ui/button";
 
-export default function Kits() {
+export default async function Kits() {
+  const kits = await getAllKits();
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in-up">
           <div className="text-center mb-12 ">
@@ -20,7 +22,7 @@ export default function Kits() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {kitsData.map((kit) => (
+            {kits.map((kit) => (
               <div key={kit.id} className="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden group">
                 {/* Image - 1:1 ratio */}
                 <div className="aspect-square bg-gradient-to-br from-blue-50 to-purple-50 overflow-hidden">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Search, Edit, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,22 +33,48 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { getAllKits, deleteKit } from "./actions";
+
+interface Kit {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  images: string[];
+  price: number;
+  badges: string[] | null;
+  components: string[] | null;
+  learningOutcomes: string[] | null;
+  testimonials: string[] | null;
+  faqs: string[] | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export default function KitsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [kitToDelete, setKitToDelete] = useState<number | null>(null);
+  const [kits, setKits] = useState<Kit[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const kits = [
-    { id: 1, name: "Starter Robotics Kit", level: "Beginner", price: 299, status: "available", date: "2024-01-15" },
-    { id: 2, name: "Advanced Sensor Kit", level: "Advanced", price: 599, status: "available", date: "2024-01-14" },
-    { id: 3, name: "Motor Control Kit", level: "Intermediate", price: 449, status: "out-of-stock", date: "2024-01-12" },
-    { id: 4, name: "AI Learning Kit", level: "Advanced", price: 799, status: "available", date: "2024-01-10" },
-  ];
+  useEffect(() => {
+    loadKits();
+  }, []);
+
+  const loadKits = async () => {
+    try {
+      const data = await getAllKits();
+      setKits(data);
+    } catch (error) {
+      console.error("Error loading kits:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredKits = kits.filter(kit =>
-    kit.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    kit.level.toLowerCase().includes(searchQuery.toLowerCase())
+    kit.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDelete = (id: number) => {
@@ -56,10 +82,25 @@ export default function KitsPage() {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDelete = () => {
-    console.log("Deleting kit:", kitToDelete);
-    setDeleteDialogOpen(false);
-    setKitToDelete(null);
+  const confirmDelete = async () => {
+    if (kitToDelete) {
+      try {
+        await deleteKit(kitToDelete);
+        await loadKits();
+        setDeleteDialogOpen(false);
+        setKitToDelete(null);
+      } catch (error) {
+        console.error("Error deleting kit:", error);
+      }
+    }
+  };
+
+  const formatPrice = (price: number) => {
+    return `₹${price.toLocaleString()}`;
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString();
   };
 
   return (
@@ -95,14 +136,14 @@ export default function KitsPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Available</p>
+                <p className="text-sm font-medium text-gray-500">With Badges</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {kits.filter(k => k.status === "available").length}
+                  {kits.filter(k => k.badges && k.badges.length > 0).length}
                 </p>
               </div>
               <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                 <span className="text-green-600 font-bold">
-                  {kits.filter(k => k.status === "available").length}
+                  {kits.filter(k => k.badges && k.badges.length > 0).length}
                 </span>
               </div>
             </div>
@@ -112,14 +153,14 @@ export default function KitsPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Out of Stock</p>
+                <p className="text-sm font-medium text-gray-500">With Components</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {kits.filter(k => k.status === "out-of-stock").length}
+                  {kits.filter(k => k.components && k.components.length > 0).length}
                 </p>
               </div>
-              <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                <span className="text-red-600 font-bold">
-                  {kits.filter(k => k.status === "out-of-stock").length}
+              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <span className="text-purple-600 font-bold">
+                  {kits.filter(k => k.components && k.components.length > 0).length}
                 </span>
               </div>
             </div>
@@ -148,17 +189,24 @@ export default function KitsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Kit Name</TableHead>
-                  <TableHead>Level</TableHead>
+                  <TableHead>Slug</TableHead>
                   <TableHead>Price</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>Images</TableHead>
+                  <TableHead>Badges</TableHead>
+                  <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredKits.length === 0 ? (
+                {loading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                      Loading...
+                    </TableCell>
+                  </TableRow>
+                ) : filteredKits.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">
                       No kits found
                     </TableCell>
                   </TableRow>
@@ -166,16 +214,19 @@ export default function KitsPage() {
                   filteredKits.map((kit) => (
                     <TableRow key={kit.id}>
                       <TableCell className="font-medium">{kit.name}</TableCell>
-                      <TableCell>{kit.level}</TableCell>
-                      <TableCell>${kit.price}</TableCell>
+                      <TableCell className="text-sm text-gray-500">{kit.slug}</TableCell>
+                      <TableCell>{formatPrice(kit.price)}</TableCell>
                       <TableCell>
-                        <Badge 
-                          variant={kit.status === "available" ? "default" : "destructive"}
-                        >
-                          {kit.status === "available" ? "Available" : "Out of Stock"}
-                        </Badge>
+                        <Badge variant="outline">{kit.images.length} images</Badge>
                       </TableCell>
-                      <TableCell>{kit.date}</TableCell>
+                      <TableCell>
+                        {kit.badges && kit.badges.length > 0 ? (
+                          <Badge variant="secondary">{kit.badges.length} badges</Badge>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>{formatDate(kit.createdAt)}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

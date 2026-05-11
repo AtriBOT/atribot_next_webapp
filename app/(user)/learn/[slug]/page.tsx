@@ -1,15 +1,44 @@
 "use client";
 
-import { use } from "react";
+import { use, useState, useEffect } from "react";
 import { getCourseBySlug } from "../course";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { PlayCircle, ShoppingCart, Package } from "lucide-react";
+import { PlayCircle, ShoppingCart, Package, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
+import { LicenseKeyModal } from "@/components/license-key-modal";
+import { hasValidLicense, clearLicenseKey } from "@/lib/license-key";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
   const course = getCourseBySlug(resolvedParams.slug);
+  const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
+  const [hasValidKey, setHasValidKey] = useState(false);
+  const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setHasValidKey(hasValidLicense());
+  }, []);
+
+  const handleLicenseSuccess = () => {
+    setHasValidKey(true);
+  };
+
+  const handleDeactivateLicense = () => {
+    clearLicenseKey();
+    setHasValidKey(false);
+    setIsDeactivateDialogOpen(false);
+  };
 
   if (!course) {
     notFound();
@@ -46,8 +75,12 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                     <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
                   </Button>
                   <div className="grid grid-cols-2 gap-3">
-                    <Button variant="outline" className="rounded-xl py-4 text-sm bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300">
-                      <Package className="w-4 h-4 mr-2" /> I Have a Kit
+                    <Button 
+                      variant="outline" 
+                      className={`rounded-xl py-4 text-sm ${hasValidKey ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:border-red-300' : 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300'}`}
+                      onClick={() => hasValidKey ? setIsDeactivateDialogOpen(true) : setIsLicenseModalOpen(true)}
+                    >
+                      <Package className="w-4 h-4 mr-2" /> {hasValidKey ? "Deactivate License" : "I Have a Kit"}
                     </Button>
                     <Button variant="outline" className="rounded-xl py-4 text-sm bg-green-50 text-green-600 border-green-200 hover:bg-green-100 hover:border-green-300">
                       <ShoppingCart className="w-4 h-4 mr-2" /> Get the Kit
@@ -63,7 +96,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
           <div className="lg:col-span-2">
             <div className="space-y-3">
               <h2 className="text-xl font-bold text-gray-900 mb-4">Course Lessons</h2>
-              {course.lessons.map((lesson) => (
+              {[...course.lessons].sort((a, b) => a.order - b.order).map((lesson) => (
                 <Link
                   key={lesson.id}
                   href={`/learn/${course.slug}/lesson/${lesson.id}`}
@@ -72,12 +105,17 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                   <div className="rounded-lg border p-2 transition-all cursor-pointer hover:shadow-md bg-white border-gray-200 hover:border-blue-300">
                     <div className="flex gap-4">
                       {/* Thumbnail */}
-                      <div className="flex-shrink-0 h-20 rounded-md overflow-hidden bg-gray-100">
+                      <div className="flex-shrink-0 h-20 rounded-md overflow-hidden bg-gray-100 relative">
                         <img
                           src={lesson.image}
                           alt={lesson.title}
                           className="w-full h-full object-cover"
                         />
+                        {lesson.isPremium && (
+                          <div className={`absolute top-1 right-1 rounded-full p-1 ${hasValidKey ? 'bg-green-600' : 'bg-black/70'}`}>
+                            {hasValidKey ? <LockOpen className="w-3 h-3 text-white" /> : <Lock className="w-3 h-3 text-white" />}
+                          </div>
+                        )}
                       </div>
 
                       {/* Content */}
@@ -86,6 +124,9 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-xs font-semibold text-blue-600">Lesson {lesson.id}</span>
+                              {lesson.isPremium && (
+                                hasValidKey ? <LockOpen className="w-3 h-3 text-green-600" /> : <Lock className="w-3 h-3 text-gray-400" />
+                              )}
                             </div>
                             <h3 className="font-semibold text-gray-900 text-sm mb-1">{lesson.title}</h3>
                             <p className="text-xs text-gray-600 line-clamp-2">{lesson.description}</p>
@@ -103,6 +144,29 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
           </div>
         </div>
       </div>
+
+      <LicenseKeyModal 
+        open={isLicenseModalOpen} 
+        onOpenChange={setIsLicenseModalOpen}
+        onSuccess={handleLicenseSuccess}
+      />
+
+      <AlertDialog open={isDeactivateDialogOpen} onOpenChange={setIsDeactivateDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Deactivate License?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove your license key and you will lose access to premium video content. You can always re-enter your license key later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeactivateLicense} className="bg-red-600 hover:bg-red-700">
+              Deactivate
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
