@@ -10,15 +10,17 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createKit } from "../actions";
+import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
 
 export default function NewKitPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+  const [images, setImages] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     slug: "",
     name: "",
     description: "",
-    images: "",
     price: "",
     badges: "",
     components: "",
@@ -27,9 +29,28 @@ export default function NewKitPage() {
     faqs: "",
   });
 
+  const toSlug = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-");
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    if (name === "slug") {
+      setSlugManuallyEdited(true);
+      setFormData(prev => ({ ...prev, slug: value }));
+    } else if (name === "name") {
+      setFormData(prev => ({
+        ...prev,
+        name: value,
+        slug: slugManuallyEdited ? prev.slug : toSlug(value),
+      }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,19 +58,31 @@ export default function NewKitPage() {
     setLoading(true);
 
     try {
-      const imagesArray = formData.images.split('\n').filter(img => img.trim());
       const badgesArray = formData.badges ? formData.badges.split('\n').filter(b => b.trim()) : [];
       const componentsArray = formData.components ? formData.components.split('\n').filter(c => c.trim()) : [];
       const learningOutcomesArray = formData.learningOutcomes ? formData.learningOutcomes.split('\n').filter(l => l.trim()) : [];
       const testimonialsArray = formData.testimonials ? formData.testimonials.split('\n').filter(t => t.trim()) : [];
       const faqsArray = formData.faqs ? formData.faqs.split('\n').filter(f => f.trim()) : [];
 
+      // Validate required fields
+      if (images.length === 0) {
+        alert("Please add at least one image.");
+        setLoading(false);
+        return;
+      }
+      const parsedPrice = parseInt(formData.price);
+      if (isNaN(parsedPrice) || parsedPrice <= 0) {
+        alert("Please enter a valid price.");
+        setLoading(false);
+        return;
+      }
+
       const data = {
         slug: formData.slug,
         name: formData.name,
         description: formData.description,
-        images: imagesArray,
-        price: parseInt(formData.price),
+        images,
+        price: parsedPrice,
         badges: badgesArray.length > 0 ? badgesArray : undefined,
         components: componentsArray.length > 0 ? componentsArray : undefined,
         learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
@@ -95,18 +128,7 @@ export default function NewKitPage() {
                 <CardTitle>Kit Information</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="slug">Slug *</Label>
-                  <Input
-                    id="slug"
-                    name="slug"
-                    value={formData.slug}
-                    onChange={handleInputChange}
-                    placeholder="build-your-own-circuit-kit"
-                    required
-                  />
-                  <p className="text-xs text-gray-500">URL-friendly identifier (lowercase, hyphens)</p>
-                </div>
+                
 
                 <div className="space-y-2">
                   <Label htmlFor="name">Kit Name *</Label>
@@ -118,6 +140,21 @@ export default function NewKitPage() {
                     placeholder="Build Your Own Circuit Kit"
                     required
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="slug">Slug *</Label>
+                  <Input
+                    id="slug"
+                    name="slug"
+                    value={formData.slug}
+                    onChange={handleInputChange}
+                    placeholder="build-your-own-circuit-kit"
+                    required
+                  />
+                  <p className="text-xs text-gray-500">
+                    Auto-generated from name — you can edit it manually.
+                  </p>
                 </div>
 
                 <div className="space-y-2">
@@ -133,18 +170,7 @@ export default function NewKitPage() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="images">Images (one URL per line) *</Label>
-                  <Textarea
-                    id="images"
-                    name="images"
-                    value={formData.images}
-                    onChange={handleInputChange}
-                    placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
-                    rows={4}
-                    required
-                  />
-                </div>
+                <ImageGalleryManager images={images} onChange={setImages} />
 
                 <div className="space-y-2">
                   <Label htmlFor="price">Price (₹) *</Label>

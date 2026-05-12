@@ -71,9 +71,11 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
 
                 {/* CTA Buttons */}
                 <div className="space-y-3 pt-2">
-                  <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6 text-base">
-                    <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
-                  </Button>
+                  <Link href={`/learn/${course.slug}/lesson/${[...course.lessons].sort((a, b) => a.order - b.order)[0]?.id}`} className="block">
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6 text-base">
+                      <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
+                    </Button>
+                  </Link>
                   <div className="grid grid-cols-2 gap-3">
                     <Button 
                       variant="outline" 
