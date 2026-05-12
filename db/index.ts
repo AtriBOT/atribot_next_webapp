@@ -12,7 +12,7 @@ export async function getAllKits() {
 }
 
 export async function getKitBySlug(slug: string) {
-  const kits = await db.select({
+  const kitsData = await db.select({
     id: kitsTable.id,
     slug: kitsTable.slug,
     name: kitsTable.name,
@@ -20,9 +20,7 @@ export async function getKitBySlug(slug: string) {
     images: kitsTable.images,
     price: kitsTable.price,
     offerPrice: kitsTable.offerPrice,
-    badges: sql`null`.as('badges'), // Database doesn't have badges field yet
     components: kitsTable.components,
-    learningOutcomes: kitsTable.learningOutcomes,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
     courseId: kitsTable.courseId,
@@ -42,5 +40,12 @@ export async function getKitBySlug(slug: string) {
   .from(kitsTable)
   .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
   .where(eq(kitsTable.slug, slug));
+  
+  // Transform the data to include learningOutcomes from course data
+  const kits = kitsData.map(kit => ({
+    ...kit,
+    learningOutcomes: kit.course?.whatYouWillLearn?.map((outcome: string) => ({ title: outcome })) || null
+  }));
+  
   return kits[0];
 }

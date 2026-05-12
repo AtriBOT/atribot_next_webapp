@@ -1,12 +1,16 @@
 "use client";
 
 import { use, useState, useEffect } from "react";
-import { getCourseBySlug } from "../course";
+import { getCourseBySlug, Course, Lesson } from "../course";
+import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/learn/actions";
+import { getKitByCourseId } from "../../../(admin)/admin/kits/actions";
+import { Kit } from "@/app/(user)/kits/index";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PlayCircle, ShoppingCart, Package, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
 import { LicenseKeyModal } from "@/components/license-key-modal";
+import { KitPopup } from "@/components/kit-popup";
 import { hasValidLicense, clearLicenseKey } from "@/lib/license-key";
 import {
   AlertDialog,
@@ -21,14 +25,101 @@ import {
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
-  const course = getCourseBySlug(resolvedParams.slug);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [kit, setKit] = useState<Kit | null>(null);
+  const [loading, setLoading] = useState(true);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
   const [hasValidKey, setHasValidKey] = useState(false);
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
+  const [isKitPopupOpen, setIsKitPopupOpen] = useState(false);
+  const [showFullDescription, setShowFullDescription] = useState(false);
+
+  const limitWords = (text: string, wordLimit: number) => {
+    const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+    if (words.length <= wordLimit) {
+      return text;
+    }
+    return words.slice(0, wordLimit).join(' ') + '...';
+  };
 
   useEffect(() => {
+    const loadCourse = async () => {
+      try {
+        // First try to get all courses and find by slug
+        const allCourses = await getAllCourses();
+        const courseData = allCourses.find(c => c.slug === resolvedParams.slug);
+        
+        if (courseData) {
+          const lessons = await getLessonsByCourseId(courseData.id);
+          const courseWithLessons: Course = {
+            id: courseData.id.toString(),
+            slug: courseData.slug,
+            title: courseData.name,
+            description: courseData.description,
+            image: courseData.image || "https://ik.imagekit.io/Atribot/what%20is%20robotics.png",
+            lessonCount: lessons.length,
+            lessons: lessons.map((lesson: any) => ({
+              id: lesson.id,
+              order: lesson.order,
+              title: lesson.title,
+              description: lesson.description,
+              image: lesson.image,
+              duration: lesson.duration,
+              videoUrl: lesson.videoUrl,
+              isPremium: lesson.isPremium
+            }))
+          };
+          setCourse(courseWithLessons);
+          
+          // Try to get the kit associated with this course
+          try {
+            const kitData = await getKitByCourseId(courseData.id);
+            if (kitData) {
+              // Transform the kit data to match the Kit interface
+              const transformedKit: Kit = {
+                id: kitData.id,
+                slug: kitData.slug,
+                name: kitData.name,
+                description: kitData.description,
+                images: kitData.images,
+                price: kitData.price,
+                offerPrice: kitData.offerPrice,
+                components: kitData.components?.map((comp: any) => 
+                  typeof comp === 'string' ? { name: comp, image: '' } : comp
+                ) || null,
+                learningOutcomes: kitData.course?.whatYouWillLearn?.map((outcome: string) => ({ title: outcome })) || null,
+                testimonials: kitData.testimonials,
+                faqs: kitData.faqs,
+                course: kitData.course,
+                createdAt: kitData.createdAt,
+                updatedAt: kitData.updatedAt
+              };
+              setKit(transformedKit);
+            } else {
+              setKit(null);
+            }
+          } catch (kitError) {
+            console.log("No kit found for this course:", kitError);
+            setKit(null);
+          }
+        } else {
+          // Fallback to mock data if no course found in database
+          const mockCourse = getCourseBySlug(resolvedParams.slug);
+          setCourse(mockCourse || null);
+        }
+      } catch (error) {
+        console.error("Error loading course:", error);
+        // Fallback to mock data
+        const mockCourse = getCourseBySlug(resolvedParams.slug);
+        setCourse(mockCourse || null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCourse();
     setHasValidKey(hasValidLicense());
-  }, []);
+  }, [resolvedParams.slug]);
 
   const handleLicenseSuccess = () => {
     setHasValidKey(true);
@@ -39,6 +130,14 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
     setHasValidKey(false);
     setIsDeactivateDialogOpen(false);
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-gray-500">Loading course...</div>
+      </div>
+    );
+  }
 
   if (!course) {
     notFound();
@@ -61,7 +160,17 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                 />
                 <div className="p-6">
                 <h1 className="text-2xl font-bold text-gray-900">{course.title}</h1>
-                <p className="text-gray-600 text-sm leading-relaxed">{course.description}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  {showFullDescription ? course.description : limitWords(course.description, 15)}
+                </p>
+                {course.description && course.description.split(/\s+/).filter(word => word.length > 0).length > 15 && (
+                  <button
+                    onClick={() => setShowFullDescription(!showFullDescription)}
+                    className="text-blue-600 hover:text-blue-700 text-sm font-medium mt-2"
+                  >
+                    {showFullDescription ? 'Read Less' : 'Read More'}
+                  </button>
+                )}
               
 
                 {/* Lesson Count */}
@@ -84,7 +193,12 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                     >
                       <Package className="w-4 h-4 mr-2" /> {hasValidKey ? "Deactivate License" : "I Have a Kit"}
                     </Button>
-                    <Button variant="outline" className="rounded-xl py-4 text-sm bg-green-50 text-green-600 border-green-200 hover:bg-green-100 hover:border-green-300">
+                    <Button 
+                      variant="outline" 
+                      className="rounded-xl py-4 text-sm bg-green-50 text-green-600 border-green-200 hover:bg-green-100 hover:border-green-300"
+                      onClick={() => kit ? setIsKitPopupOpen(true) : console.log("No kit available")}
+                      disabled={!kit}
+                    >
                       <ShoppingCart className="w-4 h-4 mr-2" /> Get the Kit
                     </Button>
                   </div>
@@ -169,6 +283,12 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <KitPopup 
+        kit={kit}
+        open={isKitPopupOpen}
+        onOpenChange={setIsKitPopupOpen}
+      />
     </div>
   );
 }

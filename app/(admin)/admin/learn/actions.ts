@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db/index";
-import { coursesTable } from "@/db/schema";
+import { coursesTable, lessonsTable } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -69,6 +69,104 @@ export async function deleteCourse(id: number) {
   }
   
   await db.delete(coursesTable).where(eq(coursesTable.id, id));
+  
+  revalidatePath("/admin/learn");
+  revalidatePath("/learn");
+  return { success: true };
+}
+
+// Lesson management functions
+export async function getAllLessons() {
+  const lessons = await db.select({
+    id: lessonsTable.id,
+    courseId: lessonsTable.courseId,
+    order: lessonsTable.order,
+    title: lessonsTable.title,
+    description: lessonsTable.description,
+    image: lessonsTable.image,
+    duration: lessonsTable.duration,
+    videoUrl: lessonsTable.videoUrl,
+    isPremium: lessonsTable.isPremium,
+    createdAt: lessonsTable.createdAt,
+    updatedAt: lessonsTable.updatedAt
+  }).from(lessonsTable).orderBy(lessonsTable.order);
+  return lessons;
+}
+
+export async function getLessonsByCourseId(courseId: number) {
+  const lessons = await db.select({
+    id: lessonsTable.id,
+    courseId: lessonsTable.courseId,
+    order: lessonsTable.order,
+    title: lessonsTable.title,
+    description: lessonsTable.description,
+    image: lessonsTable.image,
+    duration: lessonsTable.duration,
+    videoUrl: lessonsTable.videoUrl,
+    isPremium: lessonsTable.isPremium,
+    createdAt: lessonsTable.createdAt,
+    updatedAt: lessonsTable.updatedAt
+  }).from(lessonsTable)
+    .where(eq(lessonsTable.courseId, courseId))
+    .orderBy(lessonsTable.order);
+  return lessons;
+}
+
+export async function createLesson(data: {
+  courseId: number;
+  order: number;
+  title: string;
+  description: string;
+  image: string;
+  duration: string;
+  videoUrl?: string;
+  isPremium?: boolean;
+}) {
+  const [lesson] = await db.insert(lessonsTable).values({
+    ...data,
+    updatedAt: new Date(),
+  }).returning();
+  
+  revalidatePath("/admin/learn");
+  revalidatePath("/learn");
+  return lesson;
+}
+
+export async function getLessonById(id: number) {
+  const lesson = await db.select().from(lessonsTable).where(eq(lessonsTable.id, id));
+  return lesson[0];
+}
+
+export async function updateLesson(id: number, data: {
+  courseId?: number;
+  order?: number;
+  title?: string;
+  description?: string;
+  image?: string;
+  duration?: string;
+  videoUrl?: string;
+  isPremium?: boolean;
+}) {
+  const [lesson] = await db.update(lessonsTable)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(eq(lessonsTable.id, id))
+    .returning();
+  
+  revalidatePath("/admin/learn");
+  revalidatePath("/learn");
+  return lesson;
+}
+
+export async function deleteLesson(id: number) {
+  const lesson = await getLessonById(id);
+  if (!lesson) {
+    throw new Error("Lesson not found");
+  }
+  
+  await db.delete(lessonsTable).where(eq(lessonsTable.id, id));
   
   revalidatePath("/admin/learn");
   revalidatePath("/learn");

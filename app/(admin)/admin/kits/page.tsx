@@ -43,7 +43,6 @@ interface Kit {
   images: string[];
   price: number;
   components: string[] | null;
-  learningOutcomes: string[] | null;
   testimonials: string[] | null;
   faqs: string[] | null;
   createdAt: Date;

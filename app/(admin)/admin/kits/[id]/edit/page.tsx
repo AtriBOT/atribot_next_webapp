@@ -86,7 +86,7 @@ export default function EditKitPage() {
           price: kit.price.toString(),
           offerPrice: kit.offerPrice != null ? kit.offerPrice.toString() : "",
           components: "",
-          learningOutcomes: kit.learningOutcomes ? kit.learningOutcomes.join('\n') : "",
+          learningOutcomes: "",
           testimonials: kit.testimonials ? kit.testimonials.join('\n') : "",
           faqs: kit.faqs ? kit.faqs.join('\n') : "",
           courseId: kit.courseId?.toString() || "none",
@@ -349,19 +349,6 @@ export default function EditKitPage() {
                   components={components}
                   onChange={setComponents}
                 />
-
-                <div className="space-y-2">
-                  <Label htmlFor="learningOutcomes">Learning Outcomes (one per line)</Label>
-                  <Textarea
-                    id="learningOutcomes"
-                    name="learningOutcomes"
-                    value={formData.learningOutcomes}
-                    onChange={handleInputChange}
-                    placeholder="Robotics Fundamentals&#10;Basic Electronics"
-                    rows={3}
-                  />
-                </div>
-
                 <TestimonialManager testimonials={testimonials} onChange={setTestimonials} />
 
                 <FAQManager faqs={faqs} onChange={setFaqs} />

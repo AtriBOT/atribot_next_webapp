@@ -34,6 +34,20 @@ export const coursesTable = pgTable("courses", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const lessonsTable = pgTable("lessons", {
+  id: serial("id").primaryKey(),
+  courseId: integer("course_id").notNull().references(() => coursesTable.id),
+  order: integer("order").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  image: varchar("image", { length: 500 }).notNull(),
+  duration: varchar("duration", { length: 20 }).notNull(),
+  videoUrl: varchar("video_url", { length: 500 }),
+  isPremium: boolean("is_premium").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const kitsTable = pgTable("kits", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -43,8 +57,7 @@ export const kitsTable = pgTable("kits", {
   price: integer("price").notNull(),
   offerPrice: integer("offer_price"),
   components: text("components").array(),
-  learningOutcomes: text("learning_outcomes").array(),
-  testimonials: text("testimonials").array(),
+    testimonials: text("testimonials").array(),
   faqs: text("faqs").array(),
   courseId: integer("course_id").references(() => coursesTable.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),

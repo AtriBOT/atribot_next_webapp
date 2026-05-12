@@ -2,6 +2,7 @@
 
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../../../course";
+import { getAllCourses, getLessonsByCourseId, getLessonById } from "../../../../../(admin)/admin/learn/actions";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
@@ -15,32 +16,118 @@ export default function LessonPage({
   params: Promise<{ slug: string; lessonId: string }> 
 }) {
   const resolvedParams = use(params);
-  const course = getCourseBySlug(resolvedParams.slug);
-  const currentLessonId = parseInt(resolvedParams.lessonId);
+  const [course, setCourse] = useState<Course | null>(null);
+  const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
+  const [loading, setLoading] = useState(true);
   const [hasValidKey, setHasValidKey] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
 
   useEffect(() => {
+    const loadData = async () => {
+      try {
+        // First try to get course from database
+        const allCourses = await getAllCourses();
+        const courseData = allCourses.find((c: any) => c.slug === resolvedParams.slug);
+        
+        if (courseData) {
+          const lessons = await getLessonsByCourseId(courseData.id);
+          const currentLessonData = await getLessonById(parseInt(resolvedParams.lessonId));
+          
+          if (currentLessonData && currentLessonData.courseId === courseData.id) {
+            const courseWithLessons: Course = {
+              id: courseData.id.toString(),
+              slug: courseData.slug,
+              title: courseData.name,
+              description: courseData.description,
+              image: courseData.image || "https://ik.imagekit.io/Atribot/what%20is%20robotics.png",
+              lessonCount: lessons.length,
+              lessons: lessons.map((lesson: any) => ({
+                id: lesson.id,
+                order: lesson.order,
+                title: lesson.title,
+                description: lesson.description,
+                image: lesson.image,
+                duration: lesson.duration,
+                videoUrl: lesson.videoUrl,
+                isPremium: lesson.isPremium
+              }))
+            };
+            
+            const lessonWithCorrectData: Lesson = {
+              id: currentLessonData.id,
+              order: currentLessonData.order,
+              title: currentLessonData.title,
+              description: currentLessonData.description,
+              image: currentLessonData.image,
+              duration: currentLessonData.duration,
+              videoUrl: currentLessonData.videoUrl || undefined,
+              isPremium: currentLessonData.isPremium
+            };
+            
+            setCourse(courseWithLessons);
+            setCurrentLesson(lessonWithCorrectData);
+          } else {
+            // Fallback to mock data
+            const mockCourse = getCourseBySlug(resolvedParams.slug);
+            if (mockCourse) {
+              const mockLesson = mockCourse.lessons.find(l => l.id === parseInt(resolvedParams.lessonId));
+              if (mockLesson) {
+                setCourse(mockCourse);
+                setCurrentLesson(mockLesson);
+              }
+            }
+          }
+        } else {
+          // Fallback to mock data
+          const mockCourse = getCourseBySlug(resolvedParams.slug);
+          if (mockCourse) {
+            const mockLesson = mockCourse.lessons.find(l => l.id === parseInt(resolvedParams.lessonId));
+            if (mockLesson) {
+              setCourse(mockCourse);
+              setCurrentLesson(mockLesson);
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error loading lesson:", error);
+        // Fallback to mock data
+        const mockCourse = getCourseBySlug(resolvedParams.slug);
+        if (mockCourse) {
+          const mockLesson = mockCourse.lessons.find(l => l.id === parseInt(resolvedParams.lessonId));
+          if (mockLesson) {
+            setCourse(mockCourse);
+            setCurrentLesson(mockLesson);
+          }
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
     setHasValidKey(hasValidLicense());
-  }, []);
+  }, [resolvedParams.slug, resolvedParams.lessonId]);
 
   const handleLicenseSuccess = () => {
     setHasValidKey(true);
   };
 
-  if (!course) {
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-gray-500">Loading lesson...</div>
+      </div>
+    );
+  }
+
+  if (!course || !currentLesson) {
     notFound();
   }
 
   const currentLessonIndex = course.lessons.findIndex(
-    (lesson: Lesson) => lesson.id === currentLessonId
+    (lesson: Lesson) => lesson.id === currentLesson!.id
   );
 
-  if (currentLessonIndex === -1) {
-    notFound();
-  }
-
-  const currentLesson = course.lessons[currentLessonIndex];
   const previousLesson = course.lessons[currentLessonIndex - 1];
   const nextLesson = course.lessons[currentLessonIndex + 1];
 
@@ -111,7 +198,7 @@ export default function LessonPage({
               {/* Lesson List */}
               <div>
                   {[...course.lessons].sort((a, b) => a.order - b.order).map((lesson: Lesson, index: number) => {
-                    const isCurrentLesson = lesson.id === currentLessonId;
+                    const isCurrentLesson = lesson.id === currentLesson!.id;
                     const isCompleted = index < currentLessonIndex;
 
                     return (

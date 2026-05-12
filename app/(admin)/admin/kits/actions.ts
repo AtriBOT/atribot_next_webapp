@@ -6,7 +6,7 @@ import { eq, desc, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function getAllKits() {
-  const kits = await db.select({
+  const kitsData = await db.select({
     id: kitsTable.id,
     slug: kitsTable.slug,
     name: kitsTable.name,
@@ -16,7 +16,6 @@ export async function getAllKits() {
     offerPrice: kitsTable.offerPrice,
     badges: sql`null`.as('badges'), // Database doesn't have badges field yet
     components: kitsTable.components,
-    learningOutcomes: kitsTable.learningOutcomes,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
     courseId: kitsTable.courseId,
@@ -36,11 +35,16 @@ export async function getAllKits() {
   .from(kitsTable)
   .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
   .orderBy(desc(kitsTable.createdAt));
-  return kits;
+  
+  // Transform the data to include learningOutcomes from course data
+  return kitsData.map(kit => ({
+    ...kit,
+    learningOutcomes: kit.course?.whatYouWillLearn?.map((outcome: string) => ({ title: outcome })) || null
+  }));
 }
 
 export async function getKitById(id: number) {
-  const kits = await db.select({
+  const kitsData = await db.select({
     id: kitsTable.id,
     slug: kitsTable.slug,
     name: kitsTable.name,
@@ -50,7 +54,6 @@ export async function getKitById(id: number) {
     offerPrice: kitsTable.offerPrice,
     badges: sql`null`.as('badges'), // Database doesn't have badges field yet
     components: kitsTable.components,
-    learningOutcomes: kitsTable.learningOutcomes,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
     courseId: kitsTable.courseId,
@@ -70,6 +73,13 @@ export async function getKitById(id: number) {
   .from(kitsTable)
   .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
   .where(eq(kitsTable.id, id));
+  
+  // Transform the data to include learningOutcomes from course data
+  const kits = kitsData.map(kit => ({
+    ...kit,
+    learningOutcomes: kit.course?.whatYouWillLearn?.map((outcome: string) => ({ title: outcome })) || null
+  }));
+  
   return kits[0];
 }
 
@@ -120,6 +130,46 @@ export async function updateKit(id: number, data: {
   revalidatePath("/kits");
   revalidatePath(`/kits/${data.slug || kit.slug}`);
   return kit;
+}
+
+export async function getKitByCourseId(courseId: number) {
+  const kitsData = await db.select({
+    id: kitsTable.id,
+    slug: kitsTable.slug,
+    name: kitsTable.name,
+    description: kitsTable.description,
+    images: kitsTable.images,
+    price: kitsTable.price,
+    offerPrice: kitsTable.offerPrice,
+    badges: sql`null`.as('badges'), // Database doesn't have badges field yet
+    components: kitsTable.components,
+    testimonials: kitsTable.testimonials,
+    faqs: kitsTable.faqs,
+    courseId: kitsTable.courseId,
+    createdAt: kitsTable.createdAt,
+    updatedAt: kitsTable.updatedAt,
+    course: {
+      id: coursesTable.id,
+      slug: coursesTable.slug,
+      name: coursesTable.name,
+      description: coursesTable.description,
+      image: coursesTable.image,
+      whatYouWillLearn: coursesTable.whatYouWillLearn,
+      createdAt: coursesTable.createdAt,
+      updatedAt: coursesTable.updatedAt
+    }
+  })
+  .from(kitsTable)
+  .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
+  .where(eq(kitsTable.courseId, courseId));
+  
+  // Transform the data to include learningOutcomes from course data
+  const kits = kitsData.map(kit => ({
+    ...kit,
+    learningOutcomes: kit.course?.whatYouWillLearn?.map((outcome: string) => ({ title: outcome })) || null
+  }));
+  
+  return kits[0];
 }
 
 export async function deleteKit(id: number) {

@@ -1,10 +1,12 @@
 
+import { getAllCourses } from "../../../app/(admin)/admin/learn/actions";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { coursesData } from "./course";
 import { Button } from "@/components/ui/button";
 
-export default function Learn() {
+export default async function Learn() {
+  const courses = await getAllCourses();
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in-up">
       <div className="text-center mb-12">
@@ -19,20 +21,20 @@ export default function Learn() {
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {coursesData.map((course) => (
+        {courses.map((course) => (
           <div key={course.id} className="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden group">
             {/* Image - 16:9 ratio */}
             <div className="aspect-video bg-gradient-to-br from-blue-50 to-purple-50 overflow-hidden">
               <img
-                src={course.image}
-                alt={course.title}
+                src={course.image || "https://ik.imagekit.io/Atribot/what%20is%20robotics.png"}
+                alt={course.name}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
             </div>
 
             {/* Content */}
             <div className="p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-2">{course.title}</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{course.name}</h3>
               <p className="text-gray-600 text-sm line-clamp-3">
                 {course.description}
               </p>

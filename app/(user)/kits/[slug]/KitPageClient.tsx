@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, ChevronLeft, ChevronRight, Star, ChevronDown, ChevronUp, Share2 } from "lucide-react";
@@ -46,6 +47,15 @@ const parseTestimonial = (testimonial: string): TestimonialData => {
       review: testimonial
     };
   }
+};
+
+// Helper function to limit text to specified word count
+const limitWords = (text: string, wordLimit: number) => {
+  const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+  if (words.length <= wordLimit) {
+    return text;
+  }
+  return words.slice(0, wordLimit).join(' ') + '...';
 };
 
 // Helper function to safely parse component data (same as ComponentManager)
@@ -99,10 +109,7 @@ const parseComponent = (component: any) => {
 };
 
 export default function KitPageClient({ kit }: KitPageProps) {
-  if (!kit) {
-    return null;
-  }
-
+  const router = useRouter();
   const [selectedImage, setSelectedImage] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -134,6 +141,12 @@ export default function KitPageClient({ kit }: KitPageProps) {
     const message = `Check out this amazing STEM kit: ${kit.name}\n\n${kit.description}\n\n${productLink}`;
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+  };
+
+  const handleViewLearning = () => {
+    if (kit.course?.slug) {
+      router.push(`/learn/${kit.course.slug}`);
+    }
   };
 
   return (
@@ -350,9 +363,14 @@ export default function KitPageClient({ kit }: KitPageProps) {
                   {kit.course?.name || "Build Your Own Circuit"}
                 </h3>
                 <p className="text-gray-600 mb-6 leading-relaxed">
-                  {kit.course?.description || "Learn electronics and robotics through fun hands-on STEM activities designed for beginners and young innovators."}
+                  {kit.course?.description 
+                    ? limitWords(kit.course.description, 25) 
+                    : "Learn electronics and robotics through fun hands-on STEM activities designed for beginners and young innovators."}
                 </p>
-                <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
+                <Button 
+                  className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={() => router.push(`/learn/${kit.course?.slug || 'build-your-own-circuit'}`)}
+                >
                   View Learning
                 </Button>
               </div>

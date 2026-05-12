@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Edit, Trash2, MoreHorizontal } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MoreHorizontal, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -221,6 +221,12 @@ export default function LearnPage() {
                               <Link href={`/admin/learn/${course.id}/edit`}>
                                 <Edit className="h-4 w-4 mr-2" />
                                 Edit
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/admin/learn/lessons?course=${course.id}`}>
+                                <Eye className="h-4 w-4 mr-2" />
+                                Manage Lessons
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
