@@ -6,7 +6,6 @@ export interface Kit {
   images: string[];
   price: number;
   offerPrice?: number | null;
-  badges?: string[] | null;
   components?: Component[] | null;
   learningOutcomes?: LearningOutcome[] | null;
   testimonials?: string[] | null;

@@ -2,11 +2,26 @@
 
 import { db } from "@/db/index";
 import { kitsTable } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function getAllKits() {
-  const kits = await db.select().from(kitsTable).orderBy(desc(kitsTable.createdAt));
+  const kits = await db.select({
+    id: kitsTable.id,
+    slug: kitsTable.slug,
+    name: kitsTable.name,
+    description: kitsTable.description,
+    images: kitsTable.images,
+    price: kitsTable.price,
+    offerPrice: kitsTable.offerPrice,
+    badges: sql`null`.as('badges'), // Database doesn't have badges field yet
+    components: kitsTable.components,
+    learningOutcomes: kitsTable.learningOutcomes,
+    testimonials: kitsTable.testimonials,
+    faqs: kitsTable.faqs,
+    createdAt: kitsTable.createdAt,
+    updatedAt: kitsTable.updatedAt
+  }).from(kitsTable).orderBy(desc(kitsTable.createdAt));
   return kits;
 }
 

@@ -187,21 +187,6 @@ export default function KitPageClient({ kit }: KitPageProps) {
 
           {/* Product Details */}
           <div className="flex flex-col justify-center">
-            {/* Badges */}
-            {kit.badges && kit.badges.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4">
-                {kit.badges.map((badge: string, index: number) => (
-                  <Badge
-                    key={index}
-                    variant="secondary"
-                    className="bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200"
-                  >
-                    {badge}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
             {/* Title */}
             <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
               {kit.name}

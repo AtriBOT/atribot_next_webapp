@@ -42,7 +42,6 @@ interface Kit {
   description: string;
   images: string[];
   price: number;
-  badges: string[] | null;
   components: string[] | null;
   learningOutcomes: string[] | null;
   testimonials: string[] | null;
@@ -136,14 +135,14 @@ export default function KitsPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">With Badges</p>
+                <p className="text-sm font-medium text-gray-500">With Components</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {kits.filter(k => k.badges && k.badges.length > 0).length}
+                  {kits.filter(k => k.components && k.components.length > 0).length}
                 </p>
               </div>
               <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                 <span className="text-green-600 font-bold">
-                  {kits.filter(k => k.badges && k.badges.length > 0).length}
+                  {kits.filter(k => k.components && k.components.length > 0).length}
                 </span>
               </div>
             </div>
@@ -192,7 +191,7 @@ export default function KitsPage() {
                   <TableHead>Slug</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Images</TableHead>
-                  <TableHead>Badges</TableHead>
+                  <TableHead>Components</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -220,8 +219,8 @@ export default function KitsPage() {
                         <Badge variant="outline">{kit.images.length} images</Badge>
                       </TableCell>
                       <TableCell>
-                        {kit.badges && kit.badges.length > 0 ? (
-                          <Badge variant="secondary">{kit.badges.length} badges</Badge>
+                        {kit.components && kit.components.length > 0 ? (
+                          <Badge variant="secondary">{kit.components.length} components</Badge>
                         ) : (
                           <span className="text-gray-400">-</span>
                         )}
