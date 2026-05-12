@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getKitById, updateKit } from "../../actions";
 import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
+import { ComponentManager } from "@/components/admin/ComponentManager";
 
 export default function EditKitPage() {
   const router = useRouter();
@@ -20,12 +21,13 @@ export default function EditKitPage() {
   const [saving, setSaving] = useState(false);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [images, setImages] = useState<string[]>([]);
+  const [components, setComponents] = useState<{ name: string; image: string }[]>([]);
   const [formData, setFormData] = useState({
     slug: "",
     name: "",
     description: "",
     price: "",
-    badges: "",
+    offerPrice: "",
     components: "",
     learningOutcomes: "",
     testimonials: "",
@@ -41,13 +43,24 @@ export default function EditKitPage() {
       const kit = await getKitById(kitId);
       if (kit) {
         setImages(kit.images);
+        setComponents(kit.components ? kit.components.map((c: string) => {
+  try {
+    const parsed = JSON.parse(c);
+    return {
+      name: parsed.name || c,
+      image: parsed.image || ""
+    };
+  } catch {
+    return { name: c, image: "" };
+  }
+}) : []);
         setFormData({
           slug: kit.slug,
           name: kit.name,
           description: kit.description,
           price: kit.price.toString(),
-          badges: kit.badges ? kit.badges.join('\n') : "",
-          components: kit.components ? kit.components.join('\n') : "",
+          offerPrice: kit.offerPrice != null ? kit.offerPrice.toString() : "",
+          components: "",
           learningOutcomes: kit.learningOutcomes ? kit.learningOutcomes.join('\n') : "",
           testimonials: kit.testimonials ? kit.testimonials.join('\n') : "",
           faqs: kit.faqs ? kit.faqs.join('\n') : "",
@@ -93,8 +106,7 @@ export default function EditKitPage() {
     setSaving(true);
 
     try {
-      const badgesArray = formData.badges ? formData.badges.split('\n').filter(b => b.trim()) : [];
-      const componentsArray = formData.components ? formData.components.split('\n').filter(c => c.trim()) : [];
+      const componentsArray = components.length > 0 ? components : undefined;
       const learningOutcomesArray = formData.learningOutcomes ? formData.learningOutcomes.split('\n').filter(l => l.trim()) : [];
       const testimonialsArray = formData.testimonials ? formData.testimonials.split('\n').filter(t => t.trim()) : [];
       const faqsArray = formData.faqs ? formData.faqs.split('\n').filter(f => f.trim()) : [];
@@ -111,6 +123,12 @@ export default function EditKitPage() {
         setSaving(false);
         return;
       }
+      const parsedOfferPrice = formData.offerPrice ? parseInt(formData.offerPrice) : undefined;
+      if (parsedOfferPrice !== undefined && (isNaN(parsedOfferPrice) || parsedOfferPrice <= 0)) {
+        alert("Please enter a valid offer price.");
+        setSaving(false);
+        return;
+      }
 
       const data = {
         slug: formData.slug,
@@ -118,8 +136,8 @@ export default function EditKitPage() {
         description: formData.description,
         images,
         price: parsedPrice,
-        badges: badgesArray.length > 0 ? badgesArray : undefined,
-        components: componentsArray.length > 0 ? componentsArray : undefined,
+        offerPrice: parsedOfferPrice,
+        components: componentsArray && componentsArray.length > 0 ? componentsArray.map(c => JSON.stringify(c)) : undefined,
         learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
         testimonials: testimonialsArray.length > 0 ? testimonialsArray : undefined,
         faqs: faqsArray.length > 0 ? faqsArray : undefined,
@@ -213,17 +231,33 @@ export default function EditKitPage() {
 
                 <ImageGalleryManager images={images} onChange={setImages} />
 
-                <div className="space-y-2">
-                  <Label htmlFor="price">Price (₹) *</Label>
-                  <Input
-                    id="price"
-                    name="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={handleInputChange}
-                    placeholder="2499"
-                    required
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="price">Price (₹) *</Label>
+                    <Input
+                      id="price"
+                      name="price"
+                      type="number"
+                      value={formData.price}
+                      onChange={handleInputChange}
+                      placeholder="2499"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="offerPrice">
+                      Offer Price (₹)
+                      <span className="ml-1 text-xs font-normal text-gray-400">(optional)</span>
+                    </Label>
+                    <Input
+                      id="offerPrice"
+                      name="offerPrice"
+                      type="number"
+                      value={formData.offerPrice}
+                      onChange={handleInputChange}
+                      placeholder="1999"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -233,29 +267,10 @@ export default function EditKitPage() {
                 <CardTitle>Optional Fields</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="badges">Badges (one per line)</Label>
-                  <Textarea
-                    id="badges"
-                    name="badges"
-                    value={formData.badges}
-                    onChange={handleInputChange}
-                    placeholder="Beginner&#10;STEM Learning&#10;DIY Learning"
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="components">Components (one per line)</Label>
-                  <Textarea
-                    id="components"
-                    name="components"
-                    value={formData.components}
-                    onChange={handleInputChange}
-                    placeholder="Component 1&#10;Component 2"
-                    rows={3}
-                  />
-                </div>
+                <ComponentManager
+                  components={components}
+                  onChange={setComponents}
+                />
 
                 <div className="space-y-2">
                   <Label htmlFor="learningOutcomes">Learning Outcomes (one per line)</Label>
@@ -312,7 +327,7 @@ export default function EditKitPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900 mb-2">Array Fields:</p>
-                  <p>For badges, components, learning outcomes, testimonials, and FAQs, enter each item on a new line.</p>
+                  <p>For components, learning outcomes, testimonials, and FAQs, enter each item on a new line.</p>
                 </div>
               </CardContent>
             </Card>

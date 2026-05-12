@@ -163,7 +163,7 @@ export function ImageGalleryManager({ images, onChange }: ImageGalleryManagerPro
               />
 
               {/* Popup card */}
-              <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-72 bg-white border border-gray-200 rounded-xl shadow-xl p-4 space-y-3">
+              <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-72 bg-white border border-gray-200 rounded-xl shadow-xl p-4 space-y-3">
                 <p className="text-sm font-semibold text-gray-700">Add Image</p>
 
                 {/* URL input row */}

@@ -30,7 +30,7 @@ export const kitsTable = pgTable("kits", {
   description: text("description").notNull(),
   images: text("images").array().notNull(),
   price: integer("price").notNull(),
-  badges: text("badges").array(),
+  offerPrice: integer("offer_price"),
   components: text("components").array(),
   learningOutcomes: text("learning_outcomes").array(),
   testimonials: text("testimonials").array(),

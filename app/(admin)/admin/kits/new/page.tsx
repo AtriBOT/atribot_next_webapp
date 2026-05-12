@@ -22,7 +22,7 @@ export default function NewKitPage() {
     name: "",
     description: "",
     price: "",
-    badges: "",
+    offerPrice: "",
     components: "",
     learningOutcomes: "",
     testimonials: "",
@@ -58,7 +58,6 @@ export default function NewKitPage() {
     setLoading(true);
 
     try {
-      const badgesArray = formData.badges ? formData.badges.split('\n').filter(b => b.trim()) : [];
       const componentsArray = formData.components ? formData.components.split('\n').filter(c => c.trim()) : [];
       const learningOutcomesArray = formData.learningOutcomes ? formData.learningOutcomes.split('\n').filter(l => l.trim()) : [];
       const testimonialsArray = formData.testimonials ? formData.testimonials.split('\n').filter(t => t.trim()) : [];
@@ -76,6 +75,12 @@ export default function NewKitPage() {
         setLoading(false);
         return;
       }
+      const parsedOfferPrice = formData.offerPrice ? parseInt(formData.offerPrice) : undefined;
+      if (parsedOfferPrice !== undefined && (isNaN(parsedOfferPrice) || parsedOfferPrice <= 0)) {
+        alert("Please enter a valid offer price.");
+        setLoading(false);
+        return;
+      }
 
       const data = {
         slug: formData.slug,
@@ -83,7 +88,7 @@ export default function NewKitPage() {
         description: formData.description,
         images,
         price: parsedPrice,
-        badges: badgesArray.length > 0 ? badgesArray : undefined,
+        offerPrice: parsedOfferPrice,
         components: componentsArray.length > 0 ? componentsArray : undefined,
         learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
         testimonials: testimonialsArray.length > 0 ? testimonialsArray : undefined,
@@ -172,17 +177,33 @@ export default function NewKitPage() {
 
                 <ImageGalleryManager images={images} onChange={setImages} />
 
-                <div className="space-y-2">
-                  <Label htmlFor="price">Price (₹) *</Label>
-                  <Input
-                    id="price"
-                    name="price"
-                    type="number"
-                    value={formData.price}
-                    onChange={handleInputChange}
-                    placeholder="2499"
-                    required
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="price">Price (₹) *</Label>
+                    <Input
+                      id="price"
+                      name="price"
+                      type="number"
+                      value={formData.price}
+                      onChange={handleInputChange}
+                      placeholder="2499"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="offerPrice">
+                      Offer Price (₹)
+                      <span className="ml-1 text-xs font-normal text-gray-400">(optional)</span>
+                    </Label>
+                    <Input
+                      id="offerPrice"
+                      name="offerPrice"
+                      type="number"
+                      value={formData.offerPrice}
+                      onChange={handleInputChange}
+                      placeholder="1999"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -192,18 +213,6 @@ export default function NewKitPage() {
                 <CardTitle>Optional Fields</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="badges">Badges (one per line)</Label>
-                  <Textarea
-                    id="badges"
-                    name="badges"
-                    value={formData.badges}
-                    onChange={handleInputChange}
-                    placeholder="Beginner&#10;STEM Learning&#10;DIY Learning"
-                    rows={3}
-                  />
-                </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="components">Components (one per line)</Label>
                   <Textarea
@@ -271,7 +280,7 @@ export default function NewKitPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900 mb-2">Array Fields:</p>
-                  <p>For badges, components, learning outcomes, testimonials, and FAQs, enter each item on a new line.</p>
+                  <p>For components, learning outcomes, testimonials, and FAQs, enter each item on a new line.</p>
                 </div>
               </CardContent>
             </Card>

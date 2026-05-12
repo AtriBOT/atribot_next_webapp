@@ -21,7 +21,7 @@ export async function createKit(data: {
   description: string;
   images: string[];
   price: number;
-  badges?: string[];
+  offerPrice?: number;
   components?: string[];
   learningOutcomes?: string[];
   testimonials?: string[];
@@ -43,7 +43,7 @@ export async function updateKit(id: number, data: {
   description?: string;
   images?: string[];
   price?: number;
-  badges?: string[];
+  offerPrice?: number;
   components?: string[];
   learningOutcomes?: string[];
   testimonials?: string[];

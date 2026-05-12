@@ -1,7 +1,7 @@
 import { getKitBySlug } from "@/db/index";
 import { notFound } from "next/navigation";
 import KitPageClient from "./KitPageClient";
-import { Kit } from "../kits";
+import { Kit } from "../index";
 
 export default async function KitPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
@@ -19,11 +19,11 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
     description: kit.description,
     images: kit.images,
     price: kit.price,
-    badges: kit.badges || [],
-    components: kit.components ? kit.components.map((c: string) => JSON.parse(c)) : [],
-    learningOutcomes: kit.learningOutcomes ? kit.learningOutcomes.map((l: string) => JSON.parse(l)) : [],
-    testimonials: kit.testimonials ? kit.testimonials.map((t: string) => JSON.parse(t)) : [],
-    faqs: kit.faqs ? kit.faqs.map((f: string) => JSON.parse(f)) : [],
+    offerPrice: kit.offerPrice,
+    components: kit.components ? (typeof kit.components === 'string' ? JSON.parse(kit.components) : kit.components) : [],
+    learningOutcomes: kit.learningOutcomes ? (typeof kit.learningOutcomes === 'string' ? JSON.parse(kit.learningOutcomes) : kit.learningOutcomes) : [],
+    testimonials: kit.testimonials ? (typeof kit.testimonials === 'string' ? JSON.parse(kit.testimonials) : kit.testimonials) : [],
+    faqs: kit.faqs ? (typeof kit.faqs === 'string' ? JSON.parse(kit.faqs) : kit.faqs) : [],
   };
 
   return <KitPageClient kit={parsedKit} />;
