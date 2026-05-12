@@ -1,3 +1,14 @@
+export interface Course {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  image: string | null;
+  whatYouWillLearn: string[] | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface Kit {
   id: number;
   slug: string;
@@ -10,6 +21,7 @@ export interface Kit {
   learningOutcomes?: LearningOutcome[] | null;
   testimonials?: string[] | null;
   faqs?: string[] | null;
+  course?: Course | null;
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -328,29 +328,29 @@ export default function KitPageClient({ kit }: KitPageProps) {
       )}
 
       {/* What Your Child Will Learn */}
-      {kit.learningOutcomes && kit.learningOutcomes.length > 0 && (
+      {(kit.course || (kit.learningOutcomes && kit.learningOutcomes.length > 0)) && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">What Your Child Will Learn</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Hands-on STEM activities designed to build creativity, problem-solving, and robotics skills.
-            </p>
+            <p  className="text-lg text-gray-600 max-w-2xl mx-auto">Build essential skills through hands-on learning</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* Left Card */}
+            {/* Left Card - Course or Default */}
             <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
               <div className="aspect-video overflow-hidden">
                 <img
-                  src="https://ik.imagekit.io/Atribot/LMS/build%20your%20own%20circuit.png?updatedAt=1777715738813"
-                  alt="Build Your Own Circuit"
+                  src={kit.course?.image || "https://ik.imagekit.io/Atribot/LMS/build%20your%20own%20circuit.png?updatedAt=1777715738813"}
+                  alt={kit.course?.name || "Build Your Own Circuit"}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">Build Your Own Circuit</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                  {kit.course?.name || "Build Your Own Circuit"}
+                </h3>
                 <p className="text-gray-600 mb-6 leading-relaxed">
-                  Learn electronics and robotics through fun hands-on STEM activities designed for beginners and young innovators.
+                  {kit.course?.description || "Learn electronics and robotics through fun hands-on STEM activities designed for beginners and young innovators."}
                 </p>
                 <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
                   View Learning
@@ -358,9 +358,9 @@ export default function KitPageClient({ kit }: KitPageProps) {
               </div>
             </div>
 
-            {/* Right Learning Outcomes */}
+            {/* Right Learning Outcomes - Course or Kit */}
             <div className="flex flex-col gap-4">
-              {kit.learningOutcomes.map((outcome: { title: string }, index: number) => (
+              {(kit.course?.whatYouWillLearn || kit.learningOutcomes)?.map((outcome: string | { title: string }, index: number) => (
                 <div
                   key={index}
                   className="bg-blue-50 rounded-lg p-4 border border-blue-100 hover:border-blue-200 transition-colors"
@@ -369,7 +369,9 @@ export default function KitPageClient({ kit }: KitPageProps) {
                     <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                       <div className="w-2 h-2 rounded-full bg-blue-600"></div>
                     </div>
-                    <h4 className="text-lg font-semibold text-gray-900">{outcome.title}</h4>
+                    <h4 className="text-lg font-semibold text-gray-900">
+                      {typeof outcome === 'string' ? outcome : outcome.title}
+                    </h4>
                   </div>
                 </div>
               ))}

@@ -9,7 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { getKitById, updateKit } from "../../actions";
+import { getAllCourses } from "../../../learn/actions";
 import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
 import { ComponentManager } from "@/components/admin/ComponentManager";
 import { TestimonialManager } from "@/components/admin/TestimonialManager";
@@ -34,10 +42,12 @@ export default function EditKitPage() {
     learningOutcomes: "",
     testimonials: "",
     faqs: "",
+    courseId: "",
   });
   const [descriptionError, setDescriptionError] = useState("");
   const [testimonials, setTestimonials] = useState<string[]>([]);
   const [faqs, setFaqs] = useState<string[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
 
   useEffect(() => {
     loadKit();
@@ -45,7 +55,11 @@ export default function EditKitPage() {
 
   const loadKit = async () => {
     try {
-      const kit = await getKitById(kitId);
+      const [kit, coursesData] = await Promise.all([
+        getKitById(kitId),
+        getAllCourses()
+      ]);
+      
       if (kit) {
         setImages(kit.images);
         setComponents(kit.components ? kit.components.map((c: string) => {
@@ -63,6 +77,7 @@ export default function EditKitPage() {
         // Parse testimonials and FAQs from database
         setTestimonials(kit.testimonials || []);
         setFaqs(kit.faqs || []);
+        setCourses(coursesData);
         
         setFormData({
           slug: kit.slug,
@@ -74,6 +89,7 @@ export default function EditKitPage() {
           learningOutcomes: kit.learningOutcomes ? kit.learningOutcomes.join('\n') : "",
           testimonials: kit.testimonials ? kit.testimonials.join('\n') : "",
           faqs: kit.faqs ? kit.faqs.join('\n') : "",
+          courseId: kit.courseId?.toString() || "none",
         });
         // Treat the existing slug as manually set so editing the name won't overwrite it
         setSlugManuallyEdited(true);
@@ -169,6 +185,7 @@ export default function EditKitPage() {
         learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
         testimonials: testimonials.length > 0 ? testimonials : undefined,
         faqs: faqs.length > 0 ? faqs : undefined,
+        courseId: formData.courseId && formData.courseId !== "none" ? parseInt(formData.courseId) : null,
       };
 
       await updateKit(kitId, data);
@@ -290,6 +307,35 @@ export default function EditKitPage() {
                       placeholder="1999"
                     />
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Course Selection</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="courseId">Linked Course (Optional)</Label>
+                  <Select
+                    value={formData.courseId}
+                    onValueChange={(value) => handleInputChange({
+                      target: { name: "courseId", value }
+                    } as any)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a course (optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">No course selected</SelectItem>
+                      {courses.map((course: any) => (
+                        <SelectItem key={course.id} value={course.id.toString()}>
+                          {course.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </CardContent>
             </Card>

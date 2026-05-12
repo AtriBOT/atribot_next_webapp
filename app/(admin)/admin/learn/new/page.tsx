@@ -2,30 +2,24 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { createCourse } from "../actions";
 
 export default function NewCoursePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    title: "",
-    level: "",
+    slug: "",
+    name: "",
     description: "",
-    thumbnail: "",
-    status: "draft",
+    image: "",
+    whatYouWillLearn: [""],
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -33,8 +27,38 @@ export default function NewCoursePage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const handleLearningOutcomeChange = (index: number, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      whatYouWillLearn: prev.whatYouWillLearn.map((item, i) => i === index ? value : item)
+    }));
+  };
+
+  const addLearningOutcome = () => {
+    setFormData(prev => ({
+      ...prev,
+      whatYouWillLearn: [...prev.whatYouWillLearn, ""]
+    }));
+  };
+
+  const removeLearningOutcome = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      whatYouWillLearn: prev.whatYouWillLearn.filter((_, i) => i !== index)
+    }));
+  };
+
+  const generateSlug = (name: string) => {
+    return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.value;
+    setFormData(prev => ({
+      ...prev,
+      name,
+      slug: generateSlug(name)
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +66,11 @@ export default function NewCoursePage() {
     setLoading(true);
 
     try {
-      console.log("Saving course:", formData);
+      const courseData = {
+        ...formData,
+        whatYouWillLearn: formData.whatYouWillLearn.filter(item => item.trim() !== "")
+      };
+      await createCourse(courseData);
       router.push("/admin/learn");
     } catch (error) {
       console.error("Error saving course:", error);
@@ -80,19 +108,31 @@ export default function NewCoursePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Course Title *</Label>
+                  <Label htmlFor="name">Course Name *</Label>
                   <Input
-                    id="title"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleInputChange}
-                    placeholder="Enter course title"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleNameChange}
+                    placeholder="Enter course name"
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="slug">Slug *</Label>
+                  <Input
+                    id="slug"
+                    name="slug"
+                    value={formData.slug}
+                    onChange={handleInputChange}
+                    placeholder="course-slug"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description *</Label>
                   <Textarea
                     id="description"
                     name="description"
@@ -100,6 +140,7 @@ export default function NewCoursePage() {
                     onChange={handleInputChange}
                     placeholder="Course description"
                     rows={6}
+                    required
                   />
                 </div>
               </CardContent>
@@ -107,55 +148,55 @@ export default function NewCoursePage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Course Thumbnail</CardTitle>
+                <CardTitle>Course Image</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <Label htmlFor="thumbnail">Thumbnail URL</Label>
+                  <Label htmlFor="image">Image URL</Label>
                   <Input
-                    id="thumbnail"
-                    name="thumbnail"
-                    value={formData.thumbnail}
+                    id="image"
+                    name="image"
+                    value={formData.image}
                     onChange={handleInputChange}
-                    placeholder="https://example.com/thumbnail.jpg"
+                    placeholder="https://example.com/course-image.jpg"
                   />
                 </div>
               </CardContent>
             </Card>
-          </div>
 
-          <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Course Settings</CardTitle>
+                <CardTitle>What You Will Learn</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="level">Level *</Label>
-                  <Select onValueChange={(value) => handleSelectChange("level", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select level" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="status">Status</Label>
-                  <Select onValueChange={(value) => handleSelectChange("status", value)} defaultValue="draft">
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="draft">Draft</SelectItem>
-                      <SelectItem value="published">Published</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {formData.whatYouWillLearn.map((outcome, index) => (
+                  <div key={index} className="flex gap-2">
+                    <Input
+                      value={outcome}
+                      onChange={(e) => handleLearningOutcomeChange(index, e.target.value)}
+                      placeholder="Enter learning outcome"
+                    />
+                    {formData.whatYouWillLearn.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => removeLearningOutcome(index)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addLearningOutcome}
+                  className="w-full"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Learning Outcome
+                </Button>
               </CardContent>
             </Card>
           </div>

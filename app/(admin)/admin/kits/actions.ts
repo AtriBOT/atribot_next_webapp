@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db/index";
-import { kitsTable } from "@/db/schema";
+import { kitsTable, coursesTable } from "@/db/schema";
 import { eq, desc, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -19,15 +19,58 @@ export async function getAllKits() {
     learningOutcomes: kitsTable.learningOutcomes,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
+    courseId: kitsTable.courseId,
     createdAt: kitsTable.createdAt,
-    updatedAt: kitsTable.updatedAt
-  }).from(kitsTable).orderBy(desc(kitsTable.createdAt));
+    updatedAt: kitsTable.updatedAt,
+    course: {
+      id: coursesTable.id,
+      slug: coursesTable.slug,
+      name: coursesTable.name,
+      description: coursesTable.description,
+      image: coursesTable.image,
+      whatYouWillLearn: coursesTable.whatYouWillLearn,
+      createdAt: coursesTable.createdAt,
+      updatedAt: coursesTable.updatedAt
+    }
+  })
+  .from(kitsTable)
+  .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
+  .orderBy(desc(kitsTable.createdAt));
   return kits;
 }
 
 export async function getKitById(id: number) {
-  const kit = await db.select().from(kitsTable).where(eq(kitsTable.id, id));
-  return kit[0];
+  const kits = await db.select({
+    id: kitsTable.id,
+    slug: kitsTable.slug,
+    name: kitsTable.name,
+    description: kitsTable.description,
+    images: kitsTable.images,
+    price: kitsTable.price,
+    offerPrice: kitsTable.offerPrice,
+    badges: sql`null`.as('badges'), // Database doesn't have badges field yet
+    components: kitsTable.components,
+    learningOutcomes: kitsTable.learningOutcomes,
+    testimonials: kitsTable.testimonials,
+    faqs: kitsTable.faqs,
+    courseId: kitsTable.courseId,
+    createdAt: kitsTable.createdAt,
+    updatedAt: kitsTable.updatedAt,
+    course: {
+      id: coursesTable.id,
+      slug: coursesTable.slug,
+      name: coursesTable.name,
+      description: coursesTable.description,
+      image: coursesTable.image,
+      whatYouWillLearn: coursesTable.whatYouWillLearn,
+      createdAt: coursesTable.createdAt,
+      updatedAt: coursesTable.updatedAt
+    }
+  })
+  .from(kitsTable)
+  .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
+  .where(eq(kitsTable.id, id));
+  return kits[0];
 }
 
 export async function createKit(data: {
@@ -63,6 +106,7 @@ export async function updateKit(id: number, data: {
   learningOutcomes?: string[];
   testimonials?: string[];
   faqs?: string[];
+  courseId?: number | null;
 }) {
   const [kit] = await db.update(kitsTable)
     .set({

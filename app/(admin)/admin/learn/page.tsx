@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Plus, Search, Edit, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,22 +33,44 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { getAllCourses, deleteCourse } from "./actions";
+
+interface Course {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  image: string | null;
+  whatYouWillLearn: string[] | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export default function LearnPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [courseToDelete, setCourseToDelete] = useState<number | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const courses = [
-    { id: 1, title: "Introduction to Robotics", level: "Beginner", status: "published", date: "2024-01-15" },
-    { id: 2, title: "Advanced Programming", level: "Advanced", status: "published", date: "2024-01-14" },
-    { id: 3, title: "Sensor Integration", level: "Intermediate", status: "draft", date: "2024-01-12" },
-    { id: 4, title: "Motor Control Systems", level: "Intermediate", status: "published", date: "2024-01-10" },
-  ];
+  useEffect(() => {
+    loadCourses();
+  }, []);
+
+  const loadCourses = async () => {
+    try {
+      const data = await getAllCourses();
+      setCourses(data);
+    } catch (error) {
+      console.error("Error loading courses:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredCourses = courses.filter(course =>
-    course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    course.level.toLowerCase().includes(searchQuery.toLowerCase())
+    course.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    course.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDelete = (id: number) => {
@@ -56,10 +78,21 @@ export default function LearnPage() {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDelete = () => {
-    console.log("Deleting course:", courseToDelete);
-    setDeleteDialogOpen(false);
-    setCourseToDelete(null);
+  const confirmDelete = async () => {
+    if (courseToDelete) {
+      try {
+        await deleteCourse(courseToDelete);
+        await loadCourses();
+        setDeleteDialogOpen(false);
+        setCourseToDelete(null);
+      } catch (error) {
+        console.error("Error deleting course:", error);
+      }
+    }
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString();
   };
 
   return (
@@ -95,14 +128,14 @@ export default function LearnPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Published</p>
+                <p className="text-sm font-medium text-gray-500">With Images</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {courses.filter(c => c.status === "published").length}
+                  {courses.filter(c => c.image).length}
                 </p>
               </div>
               <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                 <span className="text-green-600 font-bold">
-                  {courses.filter(c => c.status === "published").length}
+                  {courses.filter(c => c.image).length}
                 </span>
               </div>
             </div>
@@ -112,14 +145,14 @@ export default function LearnPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Drafts</p>
+                <p className="text-sm font-medium text-gray-500">With Learning Outcomes</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {courses.filter(c => c.status === "draft").length}
+                  {courses.filter(c => c.whatYouWillLearn && c.whatYouWillLearn.length > 0).length}
                 </p>
               </div>
-              <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                <span className="text-yellow-600 font-bold">
-                  {courses.filter(c => c.status === "draft").length}
+              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <span className="text-purple-600 font-bold">
+                  {courses.filter(c => c.whatYouWillLearn && c.whatYouWillLearn.length > 0).length}
                 </span>
               </div>
             </div>
@@ -147,10 +180,10 @@ export default function LearnPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Level</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Slug</TableHead>
+                  <TableHead>Image</TableHead>
+                  <TableHead>Created</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -164,14 +197,16 @@ export default function LearnPage() {
                 ) : (
                   filteredCourses.map((course) => (
                     <TableRow key={course.id}>
-                      <TableCell className="font-medium">{course.title}</TableCell>
-                      <TableCell>{course.level}</TableCell>
+                      <TableCell className="font-medium">{course.name}</TableCell>
+                      <TableCell className="text-sm text-gray-500">{course.slug}</TableCell>
                       <TableCell>
-                        <Badge variant={course.status === "published" ? "default" : "secondary"}>
-                          {course.status}
-                        </Badge>
+                        {course.image ? (
+                          <Badge variant="outline">Has Image</Badge>
+                        ) : (
+                          <span className="text-gray-400">No Image</span>
+                        )}
                       </TableCell>
-                      <TableCell>{course.date}</TableCell>
+                      <TableCell>{formatDate(course.createdAt)}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

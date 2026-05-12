@@ -23,6 +23,17 @@ export const contactsTable = pgTable("contacts", {
   isRead: boolean("is_read").default(false).notNull(),
 });
 
+export const coursesTable = pgTable("courses", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  image: varchar("image", { length: 500 }),
+  whatYouWillLearn: text("what_you_will_learn").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const kitsTable = pgTable("kits", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -35,6 +46,7 @@ export const kitsTable = pgTable("kits", {
   learningOutcomes: text("learning_outcomes").array(),
   testimonials: text("testimonials").array(),
   faqs: text("faqs").array(),
+  courseId: integer("course_id").references(() => coursesTable.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

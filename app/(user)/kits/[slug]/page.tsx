@@ -24,6 +24,7 @@ export default async function KitPage({ params }: { params: Promise<{ slug: stri
     learningOutcomes: kit.learningOutcomes ? (typeof kit.learningOutcomes === 'string' ? JSON.parse(kit.learningOutcomes) : kit.learningOutcomes) : [],
     testimonials: kit.testimonials ? (typeof kit.testimonials === 'string' ? JSON.parse(kit.testimonials) : kit.testimonials) : [],
     faqs: kit.faqs ? (typeof kit.faqs === 'string' ? JSON.parse(kit.faqs) : kit.faqs) : [],
+    course: kit.course || null,
   };
 
   return <KitPageClient kit={parsedKit} />;
