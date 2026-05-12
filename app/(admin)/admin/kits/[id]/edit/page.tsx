@@ -12,6 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getKitById, updateKit } from "../../actions";
 import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
 import { ComponentManager } from "@/components/admin/ComponentManager";
+import { TestimonialManager } from "@/components/admin/TestimonialManager";
+import { FAQManager } from "@/components/admin/FAQManager";
 
 export default function EditKitPage() {
   const router = useRouter();
@@ -33,6 +35,9 @@ export default function EditKitPage() {
     testimonials: "",
     faqs: "",
   });
+  const [descriptionError, setDescriptionError] = useState("");
+  const [testimonials, setTestimonials] = useState<string[]>([]);
+  const [faqs, setFaqs] = useState<string[]>([]);
 
   useEffect(() => {
     loadKit();
@@ -54,6 +59,11 @@ export default function EditKitPage() {
     return { name: c, image: "" };
   }
 }) : []);
+        
+        // Parse testimonials and FAQs from database
+        setTestimonials(kit.testimonials || []);
+        setFaqs(kit.faqs || []);
+        
         setFormData({
           slug: kit.slug,
           name: kit.name,
@@ -96,6 +106,15 @@ export default function EditKitPage() {
         name: value,
         slug: slugManuallyEdited ? prev.slug : toSlug(value),
       }));
+    } else if (name === "description") {
+      // Check word count
+      const wordCount = value.trim().split(/\s+/).filter(word => word.length > 0).length;
+      if (wordCount > 25) {
+        setDescriptionError("Description must be 25 words or less");
+      } else {
+        setDescriptionError("");
+      }
+      setFormData(prev => ({ ...prev, [name]: value }));
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
@@ -117,6 +136,15 @@ export default function EditKitPage() {
         setSaving(false);
         return;
       }
+      
+      // Validate description word count
+      const descriptionWordCount = formData.description.trim().split(/\s+/).filter(word => word.length > 0).length;
+      if (descriptionWordCount > 25) {
+        alert("Description must be 25 words or less.");
+        setSaving(false);
+        return;
+      }
+      
       const parsedPrice = parseInt(formData.price);
       if (isNaN(parsedPrice) || parsedPrice <= 0) {
         alert("Please enter a valid price.");
@@ -139,8 +167,8 @@ export default function EditKitPage() {
         offerPrice: parsedOfferPrice,
         components: componentsArray && componentsArray.length > 0 ? componentsArray.map(c => JSON.stringify(c)) : undefined,
         learningOutcomes: learningOutcomesArray.length > 0 ? learningOutcomesArray : undefined,
-        testimonials: testimonialsArray.length > 0 ? testimonialsArray : undefined,
-        faqs: faqsArray.length > 0 ? faqsArray : undefined,
+        testimonials: testimonials.length > 0 ? testimonials : undefined,
+        faqs: faqs.length > 0 ? faqs : undefined,
       };
 
       await updateKit(kitId, data);
@@ -226,7 +254,11 @@ export default function EditKitPage() {
                     placeholder="Kit description"
                     rows={4}
                     required
+                    className={descriptionError ? "border-red-500" : ""}
                   />
+                  {descriptionError && (
+                    <p className="text-xs text-red-500">{descriptionError}</p>
+                  )}
                 </div>
 
                 <ImageGalleryManager images={images} onChange={setImages} />
@@ -284,29 +316,9 @@ export default function EditKitPage() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="testimonials">Testimonials (one per line)</Label>
-                  <Textarea
-                    id="testimonials"
-                    name="testimonials"
-                    value={formData.testimonials}
-                    onChange={handleInputChange}
-                    placeholder="Testimonial 1&#10;Testimonial 2"
-                    rows={3}
-                  />
-                </div>
+                <TestimonialManager testimonials={testimonials} onChange={setTestimonials} />
 
-                <div className="space-y-2">
-                  <Label htmlFor="faqs">FAQs (one per line)</Label>
-                  <Textarea
-                    id="faqs"
-                    name="faqs"
-                    value={formData.faqs}
-                    onChange={handleInputChange}
-                    placeholder="FAQ 1&#10;FAQ 2"
-                    rows={3}
-                  />
-                </div>
+                <FAQManager faqs={faqs} onChange={setFaqs} />
               </CardContent>
             </Card>
           </div>

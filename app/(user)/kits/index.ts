@@ -9,7 +9,7 @@ export interface Kit {
   badges?: string[] | null;
   components?: Component[] | null;
   learningOutcomes?: LearningOutcome[] | null;
-  testimonials?: Testimonial[] | null;
+  testimonials?: string[] | null;
   faqs?: FAQ[] | null;
   createdAt?: Date;
   updatedAt?: Date;

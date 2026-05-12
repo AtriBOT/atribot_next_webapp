@@ -11,6 +11,30 @@ interface KitPageProps {
   kit: Kit;
 }
 
+interface TestimonialData {
+  parentName: string;
+  childName: string;
+  childAge: string;
+  rating: number;
+  review: string;
+}
+
+// Helper function to safely parse testimonial data
+const parseTestimonial = (testimonial: string): TestimonialData => {
+  try {
+    return JSON.parse(testimonial);
+  } catch {
+    // Fallback for old format testimonials
+    return {
+      parentName: "Anonymous Parent",
+      childName: "",
+      childAge: "",
+      rating: 5,
+      review: testimonial
+    };
+  }
+};
+
 // Helper function to safely parse component data (same as ComponentManager)
 const parseComponent = (component: any) => {
   if (typeof component === 'string') {
@@ -368,29 +392,59 @@ export default function KitPageClient({ kit }: KitPageProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {kit.testimonials.map((testimonial: { parentName: string; childInfo: string; rating: number; review: string }, index: number) => (
-                <div key={index} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:border-blue-300 transition-colors">
-                  <div className="flex items-center gap-1 mb-4">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <p className="text-gray-700 mb-6 leading-relaxed">
-                    "{testimonial.review}"
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                      <span className="text-blue-600 font-semibold text-lg">
-                        {testimonial.parentName.charAt(0)}
-                      </span>
+              {kit.testimonials?.map((testimonial: string, index: number) => {
+                const testimonialData = parseTestimonial(testimonial);
+                return (
+                  <div key={index} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:border-blue-300 transition-all duration-300 hover:shadow-lg">
+                    {/* Quote Icon */}
+                    <div className="mb-4">
+                      <svg className="w-8 h-8 text-blue-100" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                      </svg>
                     </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">{testimonial.parentName}</p>
-                      <p className="text-sm text-gray-600">{testimonial.childInfo}</p>
+
+                    {/* Rating Stars */}
+                    <div className="flex items-center gap-1 mb-4">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-5 h-5 ${i < testimonialData.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                        />
+                      ))}
+                    </div>
+                    
+                    {/* Review Text */}
+                    <p className="text-gray-700 leading-relaxed mb-6 text-base">
+                      {testimonialData.review}
+                    </p>
+
+                    {/* Parent and Child Info */}
+                    <div className="border-t border-gray-100 pt-4">
+                      <div className="flex items-center gap-3">
+                        {/* Avatar Placeholder */}
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold text-lg">
+                          {testimonialData.parentName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="flex-1">
+                          <div className="font-semibold text-gray-900">
+                            {testimonialData.parentName}
+                          </div>
+                          {testimonialData.childName && (
+                            <div className="text-sm text-gray-500">
+                              Parent of {testimonialData.childName}
+                              {testimonialData.childAge && (
+                                <span className="ml-1">
+                                  ({testimonialData.childAge})
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
