@@ -11,9 +11,15 @@ interface FAQManagerProps {
   onChange: (faqs: string[]) => void;
 }
 
+interface FAQData {
+  question: string;
+  answer: string;
+}
+
 export function FAQManager({ faqs, onChange }: FAQManagerProps) {
   const [showPopup, setShowPopup] = useState(false);
-  const [faqInput, setFaqInput] = useState("");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
   const [faqError, setFaqError] = useState("");
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -53,16 +59,39 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
     onChange(updated);
   };
 
+  // ─── Parse FAQ data ───────────────────────────────────────────────
+  const parseFaq = (faq: string): FAQData => {
+    try {
+      return JSON.parse(faq);
+    } catch {
+      // Fallback for old format FAQs
+      return {
+        question: faq,
+        answer: ""
+      };
+    }
+  };
+
   // ─── Add FAQ ─────────────────────────────────────────────────────
   const handleAdd = () => {
     setFaqError("");
 
-    if (!faqInput.trim()) {
-      setFaqError("FAQ is required");
+    if (!question.trim()) {
+      setFaqError("Question is required");
       return;
     }
 
-    const newFaq = faqInput.trim();
+    if (!answer.trim()) {
+      setFaqError("Answer is required");
+      return;
+    }
+
+    const faqData: FAQData = {
+      question: question.trim(),
+      answer: answer.trim()
+    };
+
+    const newFaq = JSON.stringify(faqData);
     let updated;
     if (isEditMode && editingIndex !== null) {
       // Update existing FAQ
@@ -81,7 +110,9 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
 
   // ─── Edit FAQ ───────────────────────────────────────────────────────
   const handleEdit = (index: number) => {
-    setFaqInput(faqs[index]);
+    const faqData = parseFaq(faqs[index]);
+    setQuestion(faqData.question);
+    setAnswer(faqData.answer);
     setIsEditMode(true);
     setEditingIndex(index);
     setShowPopup(true);
@@ -90,7 +121,8 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
 
   // ─── Reset form ───────────────────────────────────────────────────
   const resetForm = () => {
-    setFaqInput("");
+    setQuestion("");
+    setAnswer("");
     setShowPopup(false);
     setIsEditMode(false);
     setEditingIndex(null);
@@ -113,48 +145,54 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
 
       {/* ── List ─────────────────────────────────────────────────────── */}
       <div className="space-y-2">
-        {faqs.map((faq, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:border-gray-300 transition-colors group"
-            draggable
-            onDragStart={() => handleDragStart(idx)}
-            onDragEnter={() => handleDragEnter(idx)}
-            onDragEnd={handleDragEnd}
-            onDragOver={(e) => e.preventDefault()}
-          >
-            <div className="cursor-move opacity-50">
-              <GripVertical className="w-4 h-4 text-gray-400" />
+        {faqs.map((faq, idx) => {
+          const faqData = parseFaq(faq);
+          return (
+            <div
+              key={idx}
+              className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-white hover:border-gray-300 transition-colors group"
+              draggable
+              onDragStart={() => handleDragStart(idx)}
+              onDragEnter={() => handleDragEnter(idx)}
+              onDragEnd={handleDragEnd}
+              onDragOver={(e) => e.preventDefault()}
+            >
+              <div className="cursor-move opacity-50">
+                <GripVertical className="w-4 h-4 text-gray-400" />
+              </div>
+              
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium text-gray-900 mb-1">
+                  Q: {faqData.question}
+                </div>
+                <div className="text-xs text-gray-600 line-clamp-2">
+                  A: {faqData.answer}
+                </div>
+              </div>
+              
+              <div className="flex gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleEdit(idx)}
+                  className="h-8 w-8 p-0 text-gray-400 hover:text-blue-600 hover:bg-blue-50"
+                >
+                  <Edit className="w-3 h-3" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleRemove(idx)}
+                  className="h-8 w-8 p-0 text-gray-400 hover:text-red-600 hover:bg-red-50"
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </div>
             </div>
-            
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-gray-900 line-clamp-2">
-                {faq}
-              </p>
-            </div>
-            
-            <div className="flex gap-1">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => handleEdit(idx)}
-                className="h-8 w-8 p-0 text-gray-400 hover:text-blue-600 hover:bg-blue-50"
-              >
-                <Edit className="w-3 h-3" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => handleRemove(idx)}
-                className="h-8 w-8 p-0 text-gray-400 hover:text-red-600 hover:bg-red-50"
-              >
-                <X className="w-3 h-3" />
-              </Button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {faqs.length === 0 && (
@@ -172,7 +210,8 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
             setFaqError("");
             setIsEditMode(false);
             setEditingIndex(null);
-            setFaqInput("");
+            setQuestion("");
+            setAnswer("");
           }}
           className="h-8 px-3"
         >
@@ -182,7 +221,7 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
       </div>
 
       <p className="text-xs text-gray-400">
-        Drag FAQs to reorder. Each FAQ should be a complete question and answer.
+        Drag FAQs to reorder. Each FAQ includes a question and answer.
       </p>
 
       {/* ── Popup ──────────────────────────────────────────────────── */}
@@ -202,25 +241,42 @@ export function FAQManager({ faqs, onChange }: FAQManagerProps) {
               {isEditMode ? "Edit FAQ" : "Add FAQ"}
             </p>
 
-            {/* FAQ input */}
+            {/* Question input */}
             <div className="space-y-2">
-              <Label htmlFor="faq" className="text-sm">FAQ Question/Answer</Label>
+              <Label htmlFor="question" className="text-sm">Question *</Label>
               <textarea
-                id="faq"
-                value={faqInput}
+                id="question"
+                value={question}
                 onChange={(e) => {
-                  setFaqInput(e.target.value);
+                  setQuestion(e.target.value);
+                  setFaqError("");
+                }}
+                placeholder="Enter FAQ question"
+                rows={2}
+                className={`w-full resize-none ${faqError && !question.trim() ? "border-red-500" : ""}`}
+              />
+            </div>
+
+            {/* Answer input */}
+            <div className="space-y-2">
+              <Label htmlFor="answer" className="text-sm">Answer *</Label>
+              <textarea
+                id="answer"
+                value={answer}
+                onChange={(e) => {
+                  setAnswer(e.target.value);
                   setFaqError("");
                 }}
                 onKeyDown={handlePopupKeyDown}
-                placeholder="Enter FAQ question and answer"
+                placeholder="Enter detailed answer"
                 rows={4}
-                className={`w-full resize-none ${faqError ? "border-red-500" : ""}`}
+                className={`w-full resize-none ${faqError && !answer.trim() ? "border-red-500" : ""}`}
               />
-              {faqError && (
-                <p className="text-xs text-red-500">{faqError}</p>
-              )}
             </div>
+
+            {faqError && (
+              <p className="text-xs text-red-500">{faqError}</p>
+            )}
 
             {/* Action buttons */}
             <div className="flex gap-2 pt-2">

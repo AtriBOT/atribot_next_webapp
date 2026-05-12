@@ -19,6 +19,19 @@ interface TestimonialData {
   review: string;
 }
 
+// Helper function to safely parse FAQ data
+const parseFaq = (faq: string) => {
+  try {
+    return JSON.parse(faq);
+  } catch {
+    // Fallback for old format FAQs
+    return {
+      question: faq,
+      answer: ""
+    };
+  }
+};
+
 // Helper function to safely parse testimonial data
 const parseTestimonial = (testimonial: string): TestimonialData => {
   try {
@@ -461,29 +474,44 @@ export default function KitPageClient({ kit }: KitPageProps) {
           </div>
 
           <div className="max-w-3xl mx-auto space-y-4">
-            {kit.faqs.map((faq: { question: string; answer: string }, index: number) => (
-              <div
-                key={index}
-                className="bg-white rounded-xl border border-gray-200 overflow-hidden"
-              >
-                <button
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
+            {kit.faqs.map((faq: string, index: number) => {
+              const faqData = parseFaq(faq);
+              return (
+                <div
+                  key={index}
+                  className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:border-blue-300 transition-all duration-300 hover:shadow-lg"
                 >
-                  <span className="font-semibold text-gray-900 pr-4">{faq.question}</span>
-                  {openFaq === index ? (
-                    <ChevronUp className="w-5 h-5 text-gray-600 flex-shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-600 flex-shrink-0" />
+                  <button
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                    className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 transition-colors group"
+                  >
+                    <div className="flex items-center gap-3 flex-1 pr-4">
+                      <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <span className="text-blue-600 font-semibold text-sm">Q</span>
+                      </div>
+                      <span className="font-semibold text-gray-900">{faqData.question}</span>
+                    </div>
+                    {openFaq === index ? (
+                      <ChevronUp className="w-5 h-5 text-gray-600 flex-shrink-0 transition-transform" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-gray-600 flex-shrink-0 transition-transform" />
+                    )}
+                  </button>
+                  {openFaq === index && (
+                    <div className="px-6 pb-4 pt-0">
+                      <div className="flex gap-3">
+                        <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-1">
+                          <span className="text-green-600 font-semibold text-sm">A</span>
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-gray-700 leading-relaxed">{faqData.answer}</p>
+                        </div>
+                      </div>
+                    </div>
                   )}
-                </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-4 pt-0">
-                    <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

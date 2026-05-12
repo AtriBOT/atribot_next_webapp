@@ -10,7 +10,7 @@ export interface Kit {
   components?: Component[] | null;
   learningOutcomes?: LearningOutcome[] | null;
   testimonials?: string[] | null;
-  faqs?: FAQ[] | null;
+  faqs?: string[] | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
