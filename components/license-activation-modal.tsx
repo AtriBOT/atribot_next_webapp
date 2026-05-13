@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckCircle2, XCircle, Key } from "lucide-react";
 import { toast } from "sonner";
+import { useClerk } from "@clerk/nextjs";
 
 interface LicenseActivationModalProps {
   open: boolean;
@@ -16,12 +17,15 @@ interface LicenseActivationModalProps {
 export function LicenseActivationModal({ open, onOpenChange, onSuccess }: LicenseActivationModalProps) {
   const [licenseKey, setLicenseKey] = useState("");
   const [error, setError] = useState("");
+  const [authError, setAuthError] = useState(false);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { openSignIn } = useClerk();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setAuthError(false);
     setIsLoading(true);
 
     try {
@@ -54,6 +58,11 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
           onSuccess?.(data.courseId);
         }, 1500);
       } else {
+        if (res.status === 401) {
+          setAuthError(true);
+          setIsLoading(false);
+          return;
+        }
         setError(data.error || "Failed to activate license key.");
       }
     } catch (err) {
@@ -117,6 +126,22 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
             <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg">
               <XCircle className="w-4 h-4 flex-shrink-0" />
               {error}
+            </div>
+          )}
+
+          {authError && (
+            <div className="flex items-center justify-between gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg">
+              <div className="flex items-center gap-2">
+                <XCircle className="w-4 h-4 flex-shrink-0" />
+                <span>Please sign in to activate your kit.</span>
+              </div>
+              <button 
+                type="button"
+                onClick={() => openSignIn()}
+                className="text-blue-600 hover:text-blue-700 font-semibold underline underline-offset-2"
+              >
+                Sign In
+              </button>
             </div>
           )}
 
