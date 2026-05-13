@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Edit, Trash2, MoreHorizontal, Eye } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MoreHorizontal, Eye, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { getAllCourses, deleteCourse } from "./actions";
+import { getAllCourses, deleteCourse, updateCourse } from "./actions";
 
 interface Course {
   id: number;
@@ -42,6 +42,7 @@ interface Course {
   description: string;
   image: string | null;
   whatYouWillLearn: string[] | null;
+  order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +53,8 @@ export default function LearnPage() {
   const [courseToDelete, setCourseToDelete] = useState<number | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [draggedCourse, setDraggedCourse] = useState<Course | null>(null);
+  const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
     loadCourses();
@@ -95,6 +98,48 @@ export default function LearnPage() {
     return new Date(date).toLocaleDateString();
   };
 
+  const handleDragStart = (course: Course) => {
+    setDraggedCourse(course);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetCourse: Course) => {
+    e.preventDefault();
+    if (!draggedCourse || draggedCourse.id === targetCourse.id) return;
+
+    setReordering(true);
+    try {
+      // Swap orders
+      const newCourses = [...courses];
+      const draggedIndex = newCourses.findIndex(c => c.id === draggedCourse.id);
+      const targetIndex = newCourses.findIndex(c => c.id === targetCourse.id);
+      
+      if (draggedIndex !== -1 && targetIndex !== -1) {
+        // Swap order values
+        const tempOrder = newCourses[draggedIndex].order;
+        newCourses[draggedIndex].order = newCourses[targetIndex].order;
+        newCourses[targetIndex].order = tempOrder;
+        
+        // Update both courses in database
+        await Promise.all([
+          updateCourse(draggedCourse.id, { order: newCourses[draggedIndex].order }),
+          updateCourse(targetCourse.id, { order: newCourses[targetIndex].order })
+        ]);
+        
+        // Refresh data to ensure correct ordering
+        await loadCourses();
+      }
+    } catch (error) {
+      console.error("Error updating course order:", error);
+    } finally {
+      setDraggedCourse(null);
+      setReordering(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -108,56 +153,6 @@ export default function LearnPage() {
             New Course
           </Button>
         </Link>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">Total Courses</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{courses.length}</p>
-              </div>
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <span className="text-blue-600 font-bold">{courses.length}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">With Images</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {courses.filter(c => c.image).length}
-                </p>
-              </div>
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <span className="text-green-600 font-bold">
-                  {courses.filter(c => c.image).length}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">With Learning Outcomes</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {courses.filter(c => c.whatYouWillLearn && c.whatYouWillLearn.length > 0).length}
-                </p>
-              </div>
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <span className="text-purple-600 font-bold">
-                  {courses.filter(c => c.whatYouWillLearn && c.whatYouWillLearn.length > 0).length}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <Card>
@@ -180,6 +175,7 @@ export default function LearnPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Order</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Slug</TableHead>
                   <TableHead>Image</TableHead>
@@ -190,13 +186,34 @@ export default function LearnPage() {
               <TableBody>
                 {filteredCourses.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
                       No courses found
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredCourses.map((course) => (
-                    <TableRow key={course.id}>
+                    <TableRow 
+                      key={course.id}
+                      className={`${
+                        draggedCourse?.id === course.id ? 'opacity-50' : ''
+                      } ${
+                        reordering ? 'cursor-wait' : 'cursor-move'
+                      }`}
+                      draggable={!reordering}
+                      onDragStart={() => handleDragStart(course)}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, course)}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {reordering ? (
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
+                          ) : (
+                            <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
+                          )}
+                          {course.order}
+                        </div>
+                      </TableCell>
                       <TableCell className="font-medium">{course.name}</TableCell>
                       <TableCell className="text-sm text-gray-500">{course.slug}</TableCell>
                       <TableCell>

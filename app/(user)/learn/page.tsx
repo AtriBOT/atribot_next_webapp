@@ -8,7 +8,7 @@ export default async function Learn() {
   const courses = await getAllCourses();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in-up">
+    <div className="max-w-7xl mx-auto px-4 py-4 md:px-10 md:py-10 animate-fade-in-up">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Learn</h2>
         <div className="flex items-center justify-center gap-2 mb-4">

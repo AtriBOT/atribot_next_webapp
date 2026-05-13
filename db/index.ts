@@ -7,7 +7,7 @@ const connectionString = neon(process.env.DATABASE_URL!);
 export const db = drizzle({ client: connectionString });
 
 export async function getAllKits() {
-  const kits = await db.select().from(kitsTable).orderBy(kitsTable.id);
+  const kits = await db.select().from(kitsTable).orderBy(kitsTable.order);
   return kits;
 }
 

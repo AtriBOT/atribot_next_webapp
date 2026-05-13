@@ -18,6 +18,7 @@ export async function getAllKits() {
     components: kitsTable.components,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
+    order: kitsTable.order,
     courseId: kitsTable.courseId,
     createdAt: kitsTable.createdAt,
     updatedAt: kitsTable.updatedAt,
@@ -34,7 +35,7 @@ export async function getAllKits() {
   })
   .from(kitsTable)
   .leftJoin(coursesTable, eq(kitsTable.courseId, coursesTable.id))
-  .orderBy(desc(kitsTable.createdAt));
+  .orderBy(kitsTable.order);
   
   // Transform the data to include learningOutcomes from course data
   return kitsData.map(kit => ({
@@ -56,6 +57,7 @@ export async function getKitById(id: number) {
     components: kitsTable.components,
     testimonials: kitsTable.testimonials,
     faqs: kitsTable.faqs,
+    order: kitsTable.order,
     courseId: kitsTable.courseId,
     createdAt: kitsTable.createdAt,
     updatedAt: kitsTable.updatedAt,
@@ -94,7 +96,15 @@ export async function createKit(data: {
   learningOutcomes?: string[];
   testimonials?: string[];
   faqs?: string[];
+  order?: number;
 }) {
+  // If no order is provided, set it to the next available order
+  if (data.order === undefined) {
+    const allKits = await getAllKits();
+    const maxOrder = Math.max(...allKits.map(k => k.order), 0);
+    data.order = maxOrder + 1;
+  }
+  
   const [kit] = await db.insert(kitsTable).values({
     ...data,
     updatedAt: new Date(),
@@ -116,6 +126,7 @@ export async function updateKit(id: number, data: {
   learningOutcomes?: string[];
   testimonials?: string[];
   faqs?: string[];
+  order?: number;
   courseId?: number | null;
 }) {
   const [kit] = await db.update(kitsTable)

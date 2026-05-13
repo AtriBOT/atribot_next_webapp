@@ -30,6 +30,7 @@ export const coursesTable = pgTable("courses", {
   description: text("description").notNull(),
   image: varchar("image", { length: 500 }),
   whatYouWillLearn: text("what_you_will_learn").array(),
+  order: integer("order").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -59,6 +60,7 @@ export const kitsTable = pgTable("kits", {
   components: text("components").array(),
     testimonials: text("testimonials").array(),
   faqs: text("faqs").array(),
+  order: integer("order").notNull().default(0),
   courseId: integer("course_id").references(() => coursesTable.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

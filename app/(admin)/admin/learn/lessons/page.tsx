@@ -2,12 +2,27 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, Edit, Trash2, Eye, GripVertical, Play } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Eye, GripVertical, Play, MoreHorizontal, Filter } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { getAllLessons, getAllCourses, updateLesson } from "../actions";
 
 export default function LessonsPage() {
@@ -25,6 +40,7 @@ function LessonsPageContent() {
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState<string>("");
   const [draggedLesson, setDraggedLesson] = useState<any>(null);
 
   const courseId = searchParams.get('course');
@@ -54,10 +70,12 @@ function LessonsPageContent() {
     }
   };
 
-  const filteredLessons = lessons.filter(lesson =>
-    lesson.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    lesson.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredLessons = lessons.filter(lesson => {
+    const matchesSearch = lesson.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         lesson.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCourse = !selectedCourse || lesson.courseId.toString() === selectedCourse;
+    return matchesSearch && matchesCourse;
+  });
 
   const handleDelete = async (id: number) => {
     if (confirm("Are you sure you want to delete this lesson?")) {
@@ -148,78 +166,120 @@ function LessonsPageContent() {
               className="pl-10"
             />
           </div>
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <select
+              value={selectedCourse}
+              onChange={(e) => setSelectedCourse(e.target.value)}
+              className="pl-10 pr-8 py-2 border border-gray-300 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">All Courses</option>
+              {courses.map((course) => (
+                <option key={course.id} value={course.id.toString()}>
+                  {course.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* Lessons Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredLessons
-            .sort((a, b) => a.order - b.order)
-            .map((lesson) => (
-              <div 
-                key={lesson.id} 
-                className={`flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-all ${
-                  draggedLesson?.id === lesson.id ? 'opacity-50' : ''
-                }`}
-                draggable
-                onDragStart={() => handleDragStart(lesson)}
-                onDragOver={handleDragOver}
-                onDrop={(e) => handleDrop(e, lesson)}
-              >
-                <div className="flex items-center gap-3 mr-4">
-                  <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
-                  <div className="w-20 h-14 rounded overflow-hidden bg-gray-100 relative">
-                    {lesson.image ? (
-                      <img
-                        src={lesson.image}
-                        alt={lesson.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Play className="h-6 w-6 text-gray-400" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="font-semibold text-gray-900">{lesson.title}</h3>
-                    <Badge variant={lesson.isPremium ? "destructive" : "secondary"}>
-                      {lesson.isPremium ? "Premium" : "Free"}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-gray-600 line-clamp-2">{lesson.description}</p>
-                  <div className="flex items-center gap-4 text-xs text-gray-500">
-                    <span>
-                      Course: {courses.find(c => c.id === lesson.courseId)?.name || `ID ${lesson.courseId}`}
-                    </span>
-                    <span>Order: {lesson.order}</span>
-                    <span>Duration: {lesson.duration}</span>
-                    {lesson.videoUrl && (
-                      <Badge variant="outline" className="text-xs">
-                        <Play className="h-3 w-3 mr-1" />
-                        Has Video
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Link href={`/admin/learn/lessons/${lesson.id}/edit`}>
-                    <Button variant="outline" size="sm">
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleDelete(lesson.id)}
-                    className="text-red-600 hover:text-red-700"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
+        {/* Lessons Table */}
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Title</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Duration</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Video</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredLessons.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                    No lessons found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredLessons
+                  .sort((a, b) => a.order - b.order)
+                  .map((lesson) => (
+                    <TableRow 
+                      key={lesson.id}
+                      className={`${
+                        draggedLesson?.id === lesson.id ? 'opacity-50' : ''
+                      }`}
+                      draggable
+                      onDragStart={() => handleDragStart(lesson)}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, lesson)}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
+                          {lesson.order}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{lesson.title}</div>
+                          <div className="text-sm text-gray-500 line-clamp-1">{lesson.description}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {courses.find(c => c.id === lesson.courseId)?.name || `ID ${lesson.courseId}`}
+                      </TableCell>
+                      <TableCell>{lesson.duration}</TableCell>
+                      <TableCell>
+                        <Badge variant={lesson.isPremium ? "destructive" : "secondary"}>
+                          {lesson.isPremium ? "Premium" : "Free"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {lesson.videoUrl ? (
+                          <Badge variant="outline" className="text-xs">
+                            <Play className="h-3 w-3 mr-1" />
+                            Has Video
+                          </Badge>
+                        ) : (
+                          <span className="text-gray-400 text-sm">No Video</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem asChild>
+                              <Link href={`/admin/learn/lessons/${lesson.id}/edit`}>
+                                <Edit className="h-4 w-4 mr-2" />
+                                Edit
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-red-600"
+                              onClick={() => handleDelete(lesson.id)}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+              )}
+            </TableBody>
+          </Table>
         </div>
       </div>
     </Suspense>

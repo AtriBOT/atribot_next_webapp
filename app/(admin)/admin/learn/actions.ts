@@ -13,9 +13,10 @@ export async function getAllCourses() {
     description: coursesTable.description,
     image: coursesTable.image,
     whatYouWillLearn: coursesTable.whatYouWillLearn,
+    order: coursesTable.order,
     createdAt: coursesTable.createdAt,
     updatedAt: coursesTable.updatedAt
-  }).from(coursesTable).orderBy(desc(coursesTable.createdAt));
+  }).from(coursesTable).orderBy(coursesTable.order);
   return courses;
 }
 
@@ -30,7 +31,15 @@ export async function createCourse(data: {
   description: string;
   image?: string;
   whatYouWillLearn?: string[];
+  order?: number;
 }) {
+  // If no order is provided, set it to the next available order
+  if (data.order === undefined) {
+    const allCourses = await getAllCourses();
+    const maxOrder = Math.max(...allCourses.map(c => c.order), 0);
+    data.order = maxOrder + 1;
+  }
+  
   const [course] = await db.insert(coursesTable).values({
     ...data,
     updatedAt: new Date(),
@@ -47,6 +56,7 @@ export async function updateCourse(id: number, data: {
   description?: string;
   image?: string;
   whatYouWillLearn?: string[];
+  order?: number;
 }) {
   const [course] = await db.update(coursesTable)
     .set({

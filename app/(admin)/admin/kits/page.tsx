@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Edit, Trash2, MoreHorizontal } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MoreHorizontal, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +33,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { getAllKits, deleteKit } from "./actions";
+import { getAllKits, deleteKit, updateKit } from "./actions";
 
 interface Kit {
   id: number;
@@ -45,6 +45,7 @@ interface Kit {
   components: string[] | null;
   testimonials: string[] | null;
   faqs: string[] | null;
+  order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -55,6 +56,8 @@ export default function KitsPage() {
   const [kitToDelete, setKitToDelete] = useState<number | null>(null);
   const [kits, setKits] = useState<Kit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [draggedKit, setDraggedKit] = useState<Kit | null>(null);
+  const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
     loadKits();
@@ -101,6 +104,48 @@ export default function KitsPage() {
     return new Date(date).toLocaleDateString();
   };
 
+  const handleDragStart = (kit: Kit) => {
+    setDraggedKit(kit);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetKit: Kit) => {
+    e.preventDefault();
+    if (!draggedKit || draggedKit.id === targetKit.id) return;
+
+    setReordering(true);
+    try {
+      // Swap orders
+      const newKits = [...kits];
+      const draggedIndex = newKits.findIndex(k => k.id === draggedKit.id);
+      const targetIndex = newKits.findIndex(k => k.id === targetKit.id);
+      
+      if (draggedIndex !== -1 && targetIndex !== -1) {
+        // Swap order values
+        const tempOrder = newKits[draggedIndex].order;
+        newKits[draggedIndex].order = newKits[targetIndex].order;
+        newKits[targetIndex].order = tempOrder;
+        
+        // Update both kits in database
+        await Promise.all([
+          updateKit(draggedKit.id, { order: newKits[draggedIndex].order }),
+          updateKit(targetKit.id, { order: newKits[targetIndex].order })
+        ]);
+        
+        // Refresh data to ensure correct ordering
+        await loadKits();
+      }
+    } catch (error) {
+      console.error("Error updating kit order:", error);
+    } finally {
+      setDraggedKit(null);
+      setReordering(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -114,56 +159,6 @@ export default function KitsPage() {
             New Kit
           </Button>
         </Link>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">Total Kits</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{kits.length}</p>
-              </div>
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <span className="text-blue-600 font-bold">{kits.length}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">With Components</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {kits.filter(k => k.components && k.components.length > 0).length}
-                </p>
-              </div>
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <span className="text-green-600 font-bold">
-                  {kits.filter(k => k.components && k.components.length > 0).length}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">With Components</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {kits.filter(k => k.components && k.components.length > 0).length}
-                </p>
-              </div>
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <span className="text-purple-600 font-bold">
-                  {kits.filter(k => k.components && k.components.length > 0).length}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <Card>
@@ -186,6 +181,7 @@ export default function KitsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Order</TableHead>
                   <TableHead>Kit Name</TableHead>
                   <TableHead>Slug</TableHead>
                   <TableHead>Price</TableHead>
@@ -198,19 +194,40 @@ export default function KitsPage() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={8} className="text-center py-8 text-gray-500">
                       Loading...
                     </TableCell>
                   </TableRow>
                 ) : filteredKits.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={8} className="text-center py-8 text-gray-500">
                       No kits found
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredKits.map((kit) => (
-                    <TableRow key={kit.id}>
+                    <TableRow 
+                      key={kit.id}
+                      className={`${
+                        draggedKit?.id === kit.id ? 'opacity-50' : ''
+                      } ${
+                        reordering ? 'cursor-wait' : 'cursor-move'
+                      }`}
+                      draggable={!reordering}
+                      onDragStart={() => handleDragStart(kit)}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, kit)}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {reordering ? (
+                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
+                          ) : (
+                            <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
+                          )}
+                          {kit.order}
+                        </div>
+                      </TableCell>
                       <TableCell className="font-medium">{kit.name}</TableCell>
                       <TableCell className="text-sm text-gray-500">{kit.slug}</TableCell>
                       <TableCell>{formatPrice(kit.price)}</TableCell>
