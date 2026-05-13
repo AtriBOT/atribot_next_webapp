@@ -32,12 +32,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { getUsers, updateUserRole, deleteUser } from "./_actions";
+import { getUsers, updateUserRole, deleteUser, syncAllUsers } from "./_actions";
+import { toast } from "sonner";
+import { RefreshCw } from "lucide-react";
 
 export default function UsersPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
 
@@ -80,7 +83,22 @@ export default function UsersPage() {
     const result = await updateUserRole(id, newRole);
     if (result.success) {
       await fetchUsers();
+      toast.success(`Role updated to ${newRole}`);
+    } else {
+      toast.error(result.error || "Failed to update role");
     }
+  };
+
+  const handleSync = async () => {
+    setSyncing(true);
+    const result = await syncAllUsers();
+    if (result.success) {
+      await fetchUsers();
+      toast.success(`Successfully synced ${result.count} users from Clerk`);
+    } else {
+      toast.error(result.error || "Failed to sync users");
+    }
+    setSyncing(false);
   };
 
   const getFullName = (user: any) => {
@@ -94,6 +112,15 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold text-gray-900">Users</h1>
           <p className="text-gray-500 mt-1">Manage registered users and profiles</p>
         </div>
+        <Button 
+          onClick={handleSync} 
+          disabled={syncing}
+          variant="outline"
+          className="flex items-center gap-2"
+        >
+          <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+          {syncing ? 'Syncing...' : 'Sync from Clerk'}
+        </Button>
       </div>
 
       <Card>
@@ -144,7 +171,15 @@ export default function UsersPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={user.role === "admin" ? "default" : "secondary"}>
+                          <Badge 
+                            variant={
+                              user.role === "admin" ? "default" : 
+                              user.role === "editor" ? "secondary" : "outline"
+                            }
+                            className={
+                              user.role === "editor" ? "bg-blue-100 text-blue-700 hover:bg-blue-100" : ""
+                            }
+                          >
                             {user.role}
                           </Badge>
                         </TableCell>
@@ -167,6 +202,10 @@ export default function UsersPage() {
                               <DropdownMenuItem onClick={() => handleRoleChange(user.id, user.role === "admin" ? "user" : "admin")}>
                                 <Shield className="h-4 w-4 mr-2" />
                                 {user.role === "admin" ? "Remove Admin" : "Make Admin"}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleRoleChange(user.id, user.role === "editor" ? "user" : "editor")}>
+                                <Shield className="h-4 w-4 mr-2" />
+                                {user.role === "editor" ? "Remove Editor" : "Make Editor"}
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem

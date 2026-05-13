@@ -8,7 +8,7 @@ export const usersTable = pgTable("users", {
   firstName: varchar("first_name", { length: 255 }),
   lastName: varchar("last_name", { length: 255 }),
   imageUrl: varchar("image_url", { length: 500 }),
-  role: varchar("role", { length: 50 }).default("user").notNull(),
+  role: varchar("role", { length: 50 }).default("user").notNull(), // 'user', 'admin', 'editor'
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

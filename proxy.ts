@@ -1,6 +1,55 @@
-import { clerkMiddleware } from '@clerk/nextjs/server';
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
+import { db } from './db';
+import { usersTable } from './db/schema';
+import { eq } from 'drizzle-orm';
 
-export default clerkMiddleware();
+const isAdminRoute = createRouteMatcher(['/admin(.*)']);
+const isDashboardRoute = createRouteMatcher(['/dashboard(.*)']);
+const isArticleRoute = createRouteMatcher(['/admin/articles(.*)']);
+const ALLOWED_ADMIN_ID = 'user_3DUbGOnsj2vzdCDEfr86msi6wWo';
+
+export default clerkMiddleware(async (auth, req) => {
+  const isDashboard = isDashboardRoute(req);
+  const isAdmin = isAdminRoute(req);
+
+  if (isAdmin || isDashboard) {
+    const { userId } = await auth();
+    
+    // 1. Always allow super admin
+    if (userId === ALLOWED_ADMIN_ID) return;
+
+    // 2. If no user, redirect to home
+    if (!userId) {
+      return NextResponse.redirect(new URL('/', req.url));
+    }
+
+    // 3. Check DB for role
+    const [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.clerkId, userId))
+      .limit(1);
+
+    if (!user) {
+      return NextResponse.redirect(new URL('/', req.url));
+    }
+
+    // 4. Admin role has full access
+    if (user.role === 'admin') return;
+
+    // 5. Editor role access
+    if (user.role === 'editor') {
+      // Editor can access all dashboard routes
+      if (isDashboard) return;
+      // Editor can only access article routes in admin panel
+      if (isAdmin && isArticleRoute(req)) return;
+    }
+
+    // Otherwise, redirect to home
+    return NextResponse.redirect(new URL('/', req.url));
+  }
+});
 
 export const config = {
   matcher: [

@@ -16,23 +16,81 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getUserByClerkId } from "./admin/users/_actions";
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const navigation = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    { name: "Articles", href: "/admin/articles", icon: FileText },
-    { name: "Learn", href: "/admin/learn", icon: GraduationCap },
-    { name: "Kits", href: "/admin/kits", icon: Package },
-    { name: "License Keys", href: "/admin/licenses", icon: Key },
-    { name: "Users", href: "/admin/users", icon: Users },
-    { name: "Contact Us", href: "/admin/contact", icon: MessageSquare },
-    { name: "Settings", href: "/admin/settings", icon: Settings },
+  const { user, isLoaded } = useUser();
+  const router = useRouter();
+  const [dbUser, setDbUser] = useState<any>(null);
+  const [checkingRole, setCheckingRole] = useState(true);
+  const ALLOWED_ADMIN_ID = 'user_3DUbGOnsj2vzdCDEfr86msi6wWo';
+
+  useEffect(() => {
+    async function checkRole() {
+      if (!isLoaded) return;
+
+      if (!user) {
+        router.push("/");
+        return;
+      }
+
+      // Super admin bypass
+      if (user.id === ALLOWED_ADMIN_ID) {
+        setDbUser({ role: 'admin' });
+        setCheckingRole(false);
+        return;
+      }
+
+      const result = await getUserByClerkId(user.id);
+      if (result.success && result.data) {
+        const role = result.data.role;
+        if (role === 'admin' || role === 'editor') {
+          setDbUser(result.data);
+        } else {
+          router.push("/");
+        }
+      } else {
+        router.push("/");
+      }
+      setCheckingRole(false);
+    }
+
+    checkRole();
+  }, [isLoaded, user, router]);
+
+  if (!isLoaded || checkingRole) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  if (!user || !dbUser) {
+    return null;
+  }
+
+  const allNavigation = [
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin'] },
+    { name: "Articles", href: "/admin/articles", icon: FileText, roles: ['admin', 'editor'] },
+    { name: "Learn", href: "/admin/learn", icon: GraduationCap, roles: ['admin'] },
+    { name: "Kits", href: "/admin/kits", icon: Package, roles: ['admin'] },
+    { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
+    { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
+    { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin'] },
+    { name: "Settings", href: "/admin/settings", icon: Settings, roles: ['admin'] },
   ];
+
+  const navigation = allNavigation.filter(item => 
+    user.id === ALLOWED_ADMIN_ID || item.roles.includes(dbUser.role)
+  );
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -62,8 +120,12 @@ export default function AdminLayout({
           <div className="flex items-center gap-3 px-3 py-2">
             <UserButton />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">Admin</p>
-              <p className="text-xs text-gray-500 truncate">admin@atribot.com</p>
+              <p className="text-sm font-medium text-gray-900 truncate">
+                {user.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin'}
+              </p>
+              <p className="text-xs text-gray-500 truncate">
+                {user.emailAddresses[0]?.emailAddress || 'admin@atribot.com'}
+              </p>
             </div>
           </div>
         </div>
@@ -103,8 +165,12 @@ export default function AdminLayout({
                 <div className="flex items-center gap-3 px-3 py-2">
                   <UserButton />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">Admin</p>
-                    <p className="text-xs text-gray-500 truncate">admin@atribot.com</p>
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {user.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin'}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">
+                      {user.emailAddresses[0]?.emailAddress || 'admin@atribot.com'}
+                    </p>
                   </div>
                 </div>
               </div>
