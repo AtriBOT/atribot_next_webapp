@@ -10,6 +10,7 @@ import {
   MessageSquare, 
   Settings,
   Menu,
+  Key,
   X,
   LogOut
 } from "lucide-react";
@@ -27,6 +28,7 @@ export default function AdminLayout({
     { name: "Articles", href: "/admin/articles", icon: FileText },
     { name: "Learn", href: "/admin/learn", icon: GraduationCap },
     { name: "Kits", href: "/admin/kits", icon: Package },
+    { name: "License Keys", href: "/admin/licenses", icon: Key },
     { name: "Users", href: "/admin/users", icon: Users },
     { name: "Contact Us", href: "/admin/contact", icon: MessageSquare },
     { name: "Settings", href: "/admin/settings", icon: Settings },

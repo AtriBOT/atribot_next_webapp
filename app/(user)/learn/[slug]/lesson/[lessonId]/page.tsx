@@ -7,8 +7,9 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
-import { LicenseKeyModal } from "@/components/license-key-modal";
-import { hasValidLicense } from "@/lib/license-key";
+import { LicenseActivationModal } from "@/components/license-activation-modal";
+import { useAuth } from "@clerk/nextjs";
+import { toast } from "sonner";
 
 export default function LessonPage({ 
   params 
@@ -21,6 +22,7 @@ export default function LessonPage({
   const [loading, setLoading] = useState(true);
   const [hasValidKey, setHasValidKey] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
+  const { isLoaded, userId } = useAuth();
 
   useEffect(() => {
     const loadData = async () => {
@@ -105,11 +107,31 @@ export default function LessonPage({
     };
 
     loadData();
-    setHasValidKey(hasValidLicense());
   }, [resolvedParams.slug, resolvedParams.lessonId]);
 
-  const handleLicenseSuccess = () => {
-    setHasValidKey(true);
+  useEffect(() => {
+    const checkAccess = async () => {
+      if (course?.id && userId) {
+        try {
+          const res = await fetch(`/api/licenses/check?courseId=${course.id}`);
+          const data = await res.json();
+          setHasValidKey(data.hasAccess);
+        } catch (error) {
+          console.error("Error checking access:", error);
+        }
+      }
+    };
+    if (isLoaded && course?.id) {
+      checkAccess();
+    }
+  }, [course?.id, userId, isLoaded]);
+
+  const handleLicenseSuccess = (activatedCourseId: number) => {
+    if (course?.id && activatedCourseId === parseInt(course.id)) {
+      setHasValidKey(true);
+    } else {
+      toast.success("License activated for another course!");
+    }
   };
 
   if (loading) {
@@ -270,13 +292,13 @@ export default function LessonPage({
               </div>
             </div>
           </div>
-        </div>
+      </div>
 
-        <LicenseKeyModal
-          open={isLicenseModalOpen}
-          onOpenChange={setIsLicenseModalOpen}
-          onSuccess={handleLicenseSuccess}
-        />
-      </>
+      <LicenseActivationModal
+        open={isLicenseModalOpen}
+        onOpenChange={setIsLicenseModalOpen}
+        onSuccess={handleLicenseSuccess}
+      />
+    </>
   );
 }

@@ -4,62 +4,78 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { validateLicenseKey, saveLicenseKey, hasValidLicense } from "@/lib/license-key";
 import { CheckCircle2, XCircle, Key } from "lucide-react";
+import { toast } from "sonner";
 
-interface LicenseKeyModalProps {
+interface LicenseActivationModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
+  onSuccess?: (courseId: number) => void;
 }
 
-export function LicenseKeyModal({ open, onOpenChange, onSuccess }: LicenseKeyModalProps) {
+export function LicenseActivationModal({ open, onOpenChange, onSuccess }: LicenseActivationModalProps) {
   const [licenseKey, setLicenseKey] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
-    // Simulate validation delay
-    setTimeout(() => {
+    try {
       const trimmedKey = licenseKey.trim().toUpperCase();
       
-      if (trimmedKey.length !== 12) {
-        setError("License key must be exactly 12 characters");
+      // Basic format check: XXXX-XXXX-XXXX-XXXX (19 chars including dashes)
+      const keyPattern = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+      if (!keyPattern.test(trimmedKey)) {
+        setError("Invalid format. Key should be XXXX-XXXX-XXXX-XXXX");
         setIsLoading(false);
         return;
       }
 
-      if (!validateLicenseKey(trimmedKey)) {
-        setError("Invalid license key. Please check and try again.");
-        setIsLoading(false);
-        return;
-      }
+      const res = await fetch('/api/licenses/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: trimmedKey })
+      });
 
-      // Save valid license key
-      saveLicenseKey(trimmedKey);
-      setSuccess(true);
+      const data = await res.json();
+
+      if (res.ok) {
+        setSuccess(true);
+        toast.success(data.message || "License activated successfully!");
+        
+        setTimeout(() => {
+          onOpenChange(false);
+          setSuccess(false);
+          setLicenseKey("");
+          onSuccess?.(data.courseId);
+        }, 1500);
+      } else {
+        setError(data.error || "Failed to activate license key.");
+      }
+    } catch (err) {
+      setError("An error occurred. Please try again.");
+    } finally {
       setIsLoading(false);
-      
-      // Close modal after success
-      setTimeout(() => {
-        onOpenChange(false);
-        setSuccess(false);
-        setLicenseKey("");
-        onSuccess?.();
-      }, 1500);
-    }, 500);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.toUpperCase();
-    // Only allow alphanumeric characters and limit to 12
-    const filtered = value.replace(/[^A-Z0-9]/g, "").slice(0, 12);
-    setLicenseKey(filtered);
+    let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    
+    // Auto-insert dashes
+    let formatted = "";
+    for (let i = 0; i < value.length && i < 16; i++) {
+      if (i > 0 && i % 4 === 0) {
+        formatted += "-";
+      }
+      formatted += value[i];
+    }
+    
+    setLicenseKey(formatted);
     setError("");
   };
 
@@ -69,10 +85,10 @@ export function LicenseKeyModal({ open, onOpenChange, onSuccess }: LicenseKeyMod
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Key className="w-5 h-5 text-blue-600" />
-            Enter License Key
+            Activate Your Kit
           </DialogTitle>
           <DialogDescription>
-            Enter your 12-character license key to unlock premium video content
+            Enter your 16-character license key to unlock premium content for this course.
           </DialogDescription>
         </DialogHeader>
 
@@ -86,14 +102,14 @@ export function LicenseKeyModal({ open, onOpenChange, onSuccess }: LicenseKeyMod
               type="text"
               value={licenseKey}
               onChange={handleInputChange}
-              placeholder="XXXXXXXXXXXX"
-              maxLength={12}
+              placeholder="XXXX-XXXX-XXXX-XXXX"
+              maxLength={19}
               className="text-center text-lg tracking-widest font-mono uppercase"
               disabled={isLoading || success}
               autoFocus
             />
             <p className="text-xs text-gray-500">
-              Enter exactly 12 alphanumeric characters
+              You can find the key inside your Atribot Kit box.
             </p>
           </div>
 
@@ -107,7 +123,7 @@ export function LicenseKeyModal({ open, onOpenChange, onSuccess }: LicenseKeyMod
           {success && (
             <div className="flex items-center gap-2 text-green-600 text-sm bg-green-50 p-3 rounded-lg">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-              License key validated successfully!
+              License validated successfully!
             </div>
           )}
 
@@ -123,10 +139,10 @@ export function LicenseKeyModal({ open, onOpenChange, onSuccess }: LicenseKeyMod
             </Button>
             <Button
               type="submit"
-              disabled={licenseKey.length !== 12 || isLoading || success}
-              className="flex-1 bg-blue-600 hover:bg-blue-700"
+              disabled={licenseKey.length !== 19 || isLoading || success}
+              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
             >
-              {isLoading ? "Validating..." : success ? "Success!" : "Submit"}
+              {isLoading ? "Activating..." : success ? "Success!" : "Activate"}
             </Button>
           </div>
         </form>

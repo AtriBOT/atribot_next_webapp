@@ -35,7 +35,7 @@ export default async function Kits() {
 
                 {/* Content */}
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{kit.name}</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2 truncate" title={kit.name}>{kit.name}</h3>
                   <p className="text-gray-600 text-sm line-clamp-2">
                     {kit.description.split(' ').slice(0, 20).join(' ')}{kit.description.split(' ').length > 20 ? '...' : ''}
                   </p>

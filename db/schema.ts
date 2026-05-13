@@ -1,4 +1,5 @@
-import { boolean, integer, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp, varchar, uuid, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -11,6 +12,20 @@ export const usersTable = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const licenseKeys = pgTable('license_keys', {
+  id: uuid('id').default(sql`gen_random_uuid()`).primaryKey(),
+  key: varchar('key', { length: 64 }).notNull().unique(),
+  courseId: integer('course_id').notNull().references(() => coursesTable.id, { onDelete: 'cascade' }),
+  used: boolean('used').default(false).notNull(),
+  assignedUserId: varchar('assigned_user_id', { length: 128 }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  activatedAt: timestamp('activated_at', { withTimezone: true }),
+  deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+}, (table) => ({
+  licenseKeysCourseIdx: index('license_keys_course_idx').on(table.courseId),
+  licenseKeysAssignedIdx: index('license_keys_assigned_idx').on(table.assignedUserId),
+}));
 
 export const contactsTable = pgTable("contacts", {
   id: serial("id").primaryKey(),

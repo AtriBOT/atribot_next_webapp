@@ -9,9 +9,10 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PlayCircle, ShoppingCart, Package, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
-import { LicenseKeyModal } from "@/components/license-key-modal";
 import { KitPopup } from "@/components/kit-popup";
-import { hasValidLicense, clearLicenseKey } from "@/lib/license-key";
+import { LicenseActivationModal } from "@/components/license-activation-modal";
+import { useAuth } from "@clerk/nextjs";
+import { toast } from "sonner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,11 +29,12 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   const [course, setCourse] = useState<Course | null>(null);
   const [kit, setKit] = useState<Kit | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
   const [hasValidKey, setHasValidKey] = useState(false);
+  const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
   const [isDeactivateDialogOpen, setIsDeactivateDialogOpen] = useState(false);
   const [isKitPopupOpen, setIsKitPopupOpen] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const { isLoaded, userId } = useAuth();
 
   const limitWords = (text: string, wordLimit: number) => {
     const words = text.trim().split(/\s+/).filter(word => word.length > 0);
@@ -118,17 +120,56 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
     };
 
     loadCourse();
-    setHasValidKey(hasValidLicense());
   }, [resolvedParams.slug]);
 
-  const handleLicenseSuccess = () => {
-    setHasValidKey(true);
+  useEffect(() => {
+    const checkAccess = async () => {
+      if (course?.id && userId) {
+        try {
+          const res = await fetch(`/api/licenses/check?courseId=${course.id}`);
+          const data = await res.json();
+          setHasValidKey(data.hasAccess);
+        } catch (error) {
+          console.error("Error checking access:", error);
+        }
+      }
+    };
+    if (isLoaded && course?.id) {
+      checkAccess();
+    }
+  }, [course?.id, userId, isLoaded]);
+
+  const handleLicenseSuccess = (activatedCourseId: number) => {
+    if (course?.id && activatedCourseId === parseInt(course.id)) {
+      setHasValidKey(true);
+    } else {
+      // If they activated a key for a different course, we should probably tell them
+      toast.success("License activated for another course!");
+    }
   };
 
-  const handleDeactivateLicense = () => {
-    clearLicenseKey();
-    setHasValidKey(false);
-    setIsDeactivateDialogOpen(false);
+  const handleDeactivateLicense = async () => {
+    if (!course?.id) return;
+
+    try {
+      const res = await fetch('/api/licenses/deactivate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId: course.id })
+      });
+
+      if (res.ok) {
+        setHasValidKey(false);
+        setIsDeactivateDialogOpen(false);
+        toast.success("License deactivated successfully.");
+      } else {
+        const data = await res.json();
+        toast.error(data.error || "Failed to deactivate license.");
+      }
+    } catch (error) {
+      console.error("Error deactivating license:", error);
+      toast.error("An error occurred. Please try again.");
+    }
   };
 
   if (loading) {
@@ -185,7 +226,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                       <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
                     </Button>
                   </Link>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3 pt-2">
                     <Button 
                       variant="outline" 
                       className={`rounded-xl py-4 text-sm ${hasValidKey ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:border-red-300' : 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300'}`}
@@ -261,8 +302,14 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
         </div>
       </div>
 
-      <LicenseKeyModal 
-        open={isLicenseModalOpen} 
+      <KitPopup 
+        kit={kit}
+        open={isKitPopupOpen}
+        onOpenChange={setIsKitPopupOpen}
+      />
+
+      <LicenseActivationModal 
+        open={isLicenseModalOpen}
         onOpenChange={setIsLicenseModalOpen}
         onSuccess={handleLicenseSuccess}
       />
@@ -272,23 +319,17 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
           <AlertDialogHeader>
             <AlertDialogTitle>Deactivate License?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove your license key and you will lose access to premium video content. You can always re-enter your license key later.
+              This will remove your access to premium content for this course on this account. You can reuse the key to reactivate it later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeactivateLicense} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={handleDeactivateLicense} className="bg-red-600 hover:bg-red-700 text-white">
               Deactivate
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <KitPopup 
-        kit={kit}
-        open={isKitPopupOpen}
-        onOpenChange={setIsKitPopupOpen}
-      />
     </div>
   );
 }
