@@ -13,6 +13,81 @@ export const usersTable = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Posts Tables - Writing Helpers 
+export const tableComponents = pgTable("table_components", { 
+  id: serial("id").primaryKey(), 
+  image: varchar("image", { length: 512 }), 
+  name: varchar("name", { length: 255 }).notNull(), 
+  postLink: varchar("post_link", { length: 512 }), 
+  affiliateLink: varchar("affiliate_link", { length: 512 }), 
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+}); 
+
+export const tableTools = pgTable("table_tools", { 
+  id: serial("id").primaryKey(), 
+  image: varchar("image", { length: 512 }), 
+  name: varchar("name", { length: 255 }).notNull(), 
+  affiliateLink: varchar("affiliate_link", { length: 512 }), 
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+}); 
+
+export const tableSoftware = pgTable("table_software", { 
+  id: serial("id").primaryKey(), 
+  image: varchar("image", { length: 512 }), 
+  name: varchar("name", { length: 255 }).notNull(), 
+  link: varchar("link", { length: 512 }), 
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+});
+
+export const categories = pgTable("categories", { 
+  id: serial("id").primaryKey(), 
+  name: varchar("name", { length: 255 }).notNull(), 
+  slug: varchar("slug", { length: 255 }).notNull().unique(), 
+  description: text("description"), 
+  type: varchar("type", { length: 50 }).notNull().default("tutorial"), // component, tutorial, project 
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+}); 
+
+export const tutorials = pgTable("tutorials", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const projects = pgTable("projects", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const components = pgTable("components", { 
+  id: serial("id").primaryKey(), 
+  title: varchar("title", { length: 255 }).notNull(), 
+  slug: varchar("slug", { length: 255 }).notNull().unique(), 
+  excerpt: text("excerpt"), 
+  featuredImage: varchar("featured_image", { length: 512 }), 
+  categoryId: integer("category_id").references(() => categories.id), 
+  published: boolean("published").default(false).notNull(), 
+  
+  // New hardware specific fields 
+  introduction: text("introduction"), 
+  mainParts: text("main_parts"), 
+  pinout: text("pinout"), 
+  specifications: text("specifications"), 
+  workingPrinciple: text("working_principle"), 
+  advantageDisadvantage: text("advantage_disadvantage"), 
+  applications: text("applications"), 
+
+  // Links to other posts 
+  tutorialId: integer("tutorial_id").references(() => tutorials.id), 
+  projectId: integer("project_id").references(() => projects.id), 
+
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+  updatedAt: timestamp("updated_at").defaultNow().notNull(), 
+});
+
 export const licenseKeys = pgTable('license_keys', {
   id: uuid('id').default(sql`gen_random_uuid()`).primaryKey(),
   key: varchar('key', { length: 64 }).notNull().unique(),
