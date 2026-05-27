@@ -158,9 +158,9 @@ export default function LessonPage({
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
             {/* Main Content - Video Player */}
             <div className="lg:col-span-2">
+            <div className="mx-auto relative sticky top-20 space-y-6">
                 {/* Video Player */}
-
-                  <div className="aspect-video bg-gray-900 flex items-center justify-center mx-auto relative sticky top-20 space-y-6">
+                  <div className="aspect-video bg-gray-900 flex items-center justify-center ">
                   {currentLesson.isPremium && !hasValidKey ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 z-10">
                       <Lock className="w-16 h-16 text-gray-400 mb-4" />
@@ -192,8 +192,9 @@ export default function LessonPage({
 
                 </div>
 
-               
+               <h1 className="text-2xl font-bold text-gray-900">{currentLesson.title}</h1>
 
+            </div>
             </div>
 
             {/* Sidebar - Playlist */}
