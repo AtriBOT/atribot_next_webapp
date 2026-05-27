@@ -4,13 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
-import { Orbitron } from "next/font/google";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-
-const orbitron = Orbitron({ subsets: ["latin"] });
 
 export default function Header() {
   const { isSignedIn } = useAuth();
@@ -56,7 +53,7 @@ export default function Header() {
                 className="h-8 w-auto"
                 priority
               />
-              <span className={`text-2xl font-bold ${orbitron.className}`}>Atri<span className="text-blue-600">BOT</span></span>
+              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
             </Link>
 
             <nav className="hidden md:flex items-center space-x-1">
@@ -102,7 +99,7 @@ export default function Header() {
                     <SheetTitle>
                        <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
                       <Image src="/logos/atribot-black.svg" alt="AtriBOT" width={100} height={28} className="h-7 w-auto" priority />
-                      <span className={`text-xl font-bold ${orbitron.className}`}>Atri<span className="text-blue-600">BOT</span></span>
+                      <span className="text-xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
                     </Link>
                       </SheetTitle>
                   </SheetHeader>

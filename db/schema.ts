@@ -67,6 +67,7 @@ export const components = pgTable("components", {
   title: varchar("title", { length: 255 }).notNull(), 
   slug: varchar("slug", { length: 255 }).notNull().unique(), 
   excerpt: text("excerpt"), 
+  content: text("content").default("").notNull(),
   featuredImage: varchar("featured_image", { length: 512 }), 
   categoryId: integer("category_id").references(() => categories.id), 
   published: boolean("published").default(false).notNull(), 

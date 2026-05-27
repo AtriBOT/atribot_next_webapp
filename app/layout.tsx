@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import {Nunito } from "next/font/google";
-import { ClerkProvider, Show, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
+import { ClerkProvider } from '@clerk/nextjs'
 import "./globals.css";
-
-const nunito = Nunito();
-
 
 export const metadata: Metadata = {
   title: "AtriBOT",
@@ -18,8 +14,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-     
-      <body className={`${nunito.className} min-h-full flex flex-col`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200..1000&family=Orbitron:wght@400..900&display=swap" rel="stylesheet" />
+      </head>
+      <body className="font-nunito min-h-full flex flex-col">
        <ClerkProvider>
           {children}
         </ClerkProvider>  

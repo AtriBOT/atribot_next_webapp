@@ -42,6 +42,7 @@ export default function NewComponentPage() {
     featuredImage: "",
     categoryId: "",
     published: false,
+    content: "",
     introduction: "",
     mainParts: "",
     pinout: "",
@@ -85,12 +86,18 @@ export default function NewComponentPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.title || !formData.slug) {
+      toast.error("Title and Slug are required");
+      return;
+    }
+
     setLoading(true);
 
     // Prepare data for insertion
     const dataToSubmit = {
       ...formData,
-      categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
+      categoryId: formData.categoryId && formData.categoryId !== "none" ? parseInt(formData.categoryId) : null,
       tutorialId: formData.tutorialId && formData.tutorialId !== "none" ? parseInt(formData.tutorialId) : null,
       projectId: formData.projectId && formData.projectId !== "none" ? parseInt(formData.projectId) : null,
     };
@@ -205,6 +212,7 @@ export default function NewComponentPage() {
                           <SelectValue placeholder="Select a category" />
                         </SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
                           {categories.map((cat) => (
                             <SelectItem key={cat.id} value={cat.id.toString()}>
                               {cat.name}

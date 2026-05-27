@@ -69,6 +69,16 @@ export async function getComponents() {
   }
 }
 
+export async function getPublishedComponents() {
+  try {
+    const data = await db.select().from(components).where(eq(components.published, true)).orderBy(components.createdAt);
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error fetching published components:", error);
+    return { success: false, error: "Failed to fetch components" };
+  }
+}
+
 export async function getComponentById(id: number) {
   try {
     const data = await db.select().from(components).where(eq(components.id, id));
@@ -80,9 +90,47 @@ export async function getComponentById(id: number) {
   }
 }
 
+export async function getComponentBySlug(slug: string) {
+  try {
+    const data = await db.select().from(components).where(eq(components.slug, slug));
+    if (data.length === 0) return { success: false, error: "Component not found" };
+    return { success: true, data: data[0] };
+  } catch (error) {
+    console.error("Error fetching component by slug:", error);
+    return { success: false, error: "Failed to fetch component" };
+  }
+}
+
+export async function getRelatedComponentsByCategory(categoryId: number, currentComponentId: number) {
+  try {
+    const data = await db
+      .select()
+      .from(components)
+      .where(
+        and(
+          eq(components.categoryId, categoryId),
+          eq(components.published, true)
+        )
+      )
+      .limit(5);
+    
+    // Filter out current component and return
+    return { 
+      success: true, 
+      data: data.filter(c => c.id !== currentComponentId) 
+    };
+  } catch (error) {
+    console.error("Error fetching related components:", error);
+    return { success: false, error: "Failed to fetch related components" };
+  }
+}
+
 export async function createComponent(data: any) {
   try {
-    const [component] = await db.insert(components).values(data).returning();
+    const [component] = await db.insert(components).values({
+      ...data,
+      content: data.content || "",
+    }).returning();
     revalidatePath("/dashboard/components/posts");
     return { success: true, data: component };
   } catch (error) {

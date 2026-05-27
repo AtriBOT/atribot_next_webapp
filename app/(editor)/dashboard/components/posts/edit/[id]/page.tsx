@@ -16,11 +16,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-//import { getComponentById, updateComponent, getCategories, getTutorials, getProjects } from "../../_actions";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+import { getComponentById, updateComponent, getCategories, getTutorials, getProjects } from "../../../_actions";
 import { toast } from "sonner";
 import Image from "next/image";
 import TiptapEditor from "@/components/editor/TiptapEditor";
-import { updateComponent } from "../../../_actions";
 
 export default function EditComponentPage() {
   const router = useRouter();
@@ -29,6 +34,7 @@ export default function EditComponentPage() {
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState("basic");
   const [categories, setCategories] = useState<any[]>([]);
   const [tutorials, setTutorials] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
@@ -40,6 +46,7 @@ export default function EditComponentPage() {
     featuredImage: "",
     categoryId: "",
     published: false,
+    content: "",
     introduction: "",
     mainParts: "",
     pinout: "",
@@ -51,7 +58,7 @@ export default function EditComponentPage() {
     projectId: "",
   });
 
- {/* useEffect(() => {
+  useEffect(() => {
     async function fetchData() {
       setLoading(true);
       const [component, cats, tuts, projs] = await Promise.all([
@@ -74,6 +81,7 @@ export default function EditComponentPage() {
           featuredImage: d.featuredImage || "",
           categoryId: d.categoryId ? d.categoryId.toString() : "",
           published: d.published,
+          content: d.content || "",
           introduction: d.introduction || "",
           mainParts: d.mainParts || "",
           pinout: d.pinout || "",
@@ -91,10 +99,16 @@ export default function EditComponentPage() {
       setLoading(false);
     }
     fetchData();
-  }, [id, router]); */}
+  }, [id, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.title || !formData.slug) {
+      toast.error("Title and Slug are required");
+      return;
+    }
+
     setSubmitting(true);
 
     const dataToSubmit = {
@@ -116,6 +130,28 @@ export default function EditComponentPage() {
     setSubmitting(false);
   };
 
+  const tabs = [
+    { id: "basic", title: "Basic Information" },
+    { id: "intro", title: "Introduction" },
+    { id: "parts", title: "Main Parts" },
+    { id: "pinout", title: "Pinout" },
+    { id: "specs", title: "Specifications" },
+    { id: "principle", title: "Working Principle" },
+    { id: "advantages", title: "Advantages & Disadvantages" },
+    { id: "apps", title: "Applications" },
+    { id: "related", title: "Related Content" },
+  ];
+
+  const currentTabIndex = tabs.findIndex(t => t.id === activeTab);
+  const nextTab = () => {
+    const nextIndex = Math.min(currentTabIndex + 1, tabs.length - 1);
+    setActiveTab(tabs[nextIndex].id);
+  };
+  const prevTab = () => {
+    const prevIndex = Math.max(currentTabIndex - 1, 0);
+    setActiveTab(tabs[prevIndex].id);
+  };
+
   if (loading) {
     return (
       <div className="flex h-[400px] items-center justify-center">
@@ -125,7 +161,8 @@ export default function EditComponentPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/dashboard/components/posts">
@@ -133,244 +170,320 @@ export default function EditComponentPage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Edit Component Post</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Edit Component Post</h1>
+            <p className="text-sm text-gray-500">{tabs.find(t => t.id === activeTab)?.title}</p>
+          </div>
         </div>
-        <Button onClick={handleSubmit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
-          {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Update Post
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleSubmit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
+            {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            Update Post
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">Post Title</Label>
-                <Input
-                  id="title"
-                  required
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="e.g. Ultrasonic Sensor HC-SR04"
-                />
-              </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="w-full justify-start overflow-x-auto bg-transparent border-b rounded-none h-auto p-0 mb-6">
+          {tabs.map((tab) => (
+            <TabsTrigger
+              key={tab.id}
+              value={tab.id}
+              className="data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none bg-transparent px-4 py-2"
+            >
+              {tab.title}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-              <div className="space-y-2">
-                <Label htmlFor="slug">Slug</Label>
-                <Input
-                  id="slug"
-                  required
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="ultrasonic-sensor-hc-sr04"
-                />
-              </div>
+        <div className="mt-6">
+          <TabsContent value="basic">
+            <Card>
+              <CardHeader>
+                <CardTitle>Basic Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Post Title</Label>
+                      <Input
+                        id="title"
+                        required
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        placeholder="e.g. Ultrasonic Sensor HC-SR04"
+                      />
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="excerpt">Excerpt (Brief summary)</Label>
-                <Textarea
-                  id="excerpt"
-                  value={formData.excerpt}
-                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                  placeholder="A short summary of the component..."
-                  rows={2}
-                />
-              </div>
-            </CardContent>
-          </Card>
+                    <div className="space-y-2">
+                      <Label htmlFor="slug">Slug</Label>
+                      <Input
+                        id="slug"
+                        required
+                        value={formData.slug}
+                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                        placeholder="ultrasonic-sensor-hc-sr04"
+                      />
+                    </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Hardware Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="introduction">Introduction</Label>
+                    <div className="space-y-2">
+                      <Label htmlFor="categoryId">Category</Label>
+                      <Select
+                        value={formData.categoryId || "none"}
+                        onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id.toString()}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="published">Status</Label>
+                      <Select
+                        value={formData.published ? "true" : "false"}
+                        onValueChange={(value) => setFormData({ ...formData, published: value === "true" })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="false">Draft</SelectItem>
+                          <SelectItem value="true">Published</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Featured Image</Label>
+                      <div className="flex flex-col gap-3">
+                        <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
+                          {formData.featuredImage ? (
+                            <Image
+                              src={formData.featuredImage}
+                              alt="Preview"
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <div className="flex items-center justify-center h-full">
+                              <ImageIcon className="h-10 w-10 text-gray-300" />
+                            </div>
+                          )}
+                        </div>
+                        <Input
+                          value={formData.featuredImage}
+                          onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
+                          placeholder="Paste image URL here"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="excerpt">Excerpt (Brief summary)</Label>
+                  <Textarea
+                    id="excerpt"
+                    value={formData.excerpt}
+                    onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                    placeholder="A short summary of the component..."
+                    rows={3}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="intro">
+            <Card>
+              <CardHeader>
+                <CardTitle>Introduction</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.introduction}
                   onChange={(content) => setFormData({ ...formData, introduction: content })}
                   placeholder="Introduction to the hardware..."
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="mainParts">Main Parts</Label>
+          <TabsContent value="parts">
+            <Card>
+              <CardHeader>
+                <CardTitle>Main Parts</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.mainParts}
                   onChange={(content) => setFormData({ ...formData, mainParts: content })}
                   placeholder="Key internal or external parts..."
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="pinout">Pinout Details</Label>
+          <TabsContent value="pinout">
+            <Card>
+              <CardHeader>
+                <CardTitle>Pinout Details</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.pinout}
                   onChange={(content) => setFormData({ ...formData, pinout: content })}
                   placeholder="VCC, GND, TRIG, ECHO..."
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="specifications">Specifications</Label>
+          <TabsContent value="specs">
+            <Card>
+              <CardHeader>
+                <CardTitle>Technical Specifications</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.specifications}
                   onChange={(content) => setFormData({ ...formData, specifications: content })}
                   placeholder="Voltage, Current, Range, etc..."
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="workingPrinciple">Working Principle</Label>
+          <TabsContent value="principle">
+            <Card>
+              <CardHeader>
+                <CardTitle>Working Principle</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.workingPrinciple}
                   onChange={(content) => setFormData({ ...formData, workingPrinciple: content })}
                   placeholder="How does it work?"
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="advantageDisadvantage">Advantages & Disadvantages</Label>
+          <TabsContent value="advantages">
+            <Card>
+              <CardHeader>
+                <CardTitle>Advantages & Disadvantages</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.advantageDisadvantage}
                   onChange={(content) => setFormData({ ...formData, advantageDisadvantage: content })}
                   placeholder="Pros and Cons..."
                 />
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="applications">Applications</Label>
+          <TabsContent value="apps">
+            <Card>
+              <CardHeader>
+                <CardTitle>Applications</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <TiptapEditor
                   content={formData.applications}
                   onChange={(content) => setFormData({ ...formData, applications: content })}
                   placeholder="Where is it used?"
                 />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Settings</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Featured Image URL</Label>
-                <div className="flex flex-col gap-3">
-                  <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
-                    {formData.featuredImage ? (
-                      <Image
-                        src={formData.featuredImage}
-                        alt="Preview"
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <ImageIcon className="h-10 w-10 text-gray-300" />
-                      </div>
-                    )}
+          <TabsContent value="related">
+            <Card>
+              <CardHeader>
+                <CardTitle>Related Content</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="tutorialId">Related Tutorial</Label>
+                    <Select
+                      value={formData.tutorialId || "none"}
+                      onValueChange={(value) => setFormData({ ...formData, tutorialId: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select tutorial" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {tutorials.map((tut) => (
+                          <SelectItem key={tut.id} value={tut.id.toString()}>
+                            {tut.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Input
-                    value={formData.featuredImage}
-                    onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
-                    placeholder="Paste image URL here"
-                  />
+
+                  <div className="space-y-2">
+                    <Label htmlFor="projectId">Related Project</Label>
+                    <Select
+                      value={formData.projectId || "none"}
+                      onValueChange={(value) => setFormData({ ...formData, projectId: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select project" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">None</SelectItem>
+                        {projects.map((proj) => (
+                          <SelectItem key={proj.id} value={proj.id.toString()}>
+                            {proj.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-              </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </div>
+      </Tabs>
 
-              <div className="space-y-2">
-                <Label htmlFor="categoryId">Category</Label>
-                <Select
-                  value={formData.categoryId || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id.toString()}>
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="published">Status</Label>
-                <Select
-                  value={formData.published ? "true" : "false"}
-                  onValueChange={(value) => setFormData({ ...formData, published: value === "true" })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="false">Draft</SelectItem>
-                    <SelectItem value="true">Published</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Related Content</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="tutorialId">Related Tutorial</Label>
-                <Select
-                  value={formData.tutorialId || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, tutorialId: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select tutorial" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {tutorials.map((tut) => (
-                      <SelectItem key={tut.id} value={tut.id.toString()}>
-                        {tut.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="projectId">Related Project</Label>
-                <Select
-                  value={formData.projectId || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, projectId: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select project" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">None</SelectItem>
-                    {projects.map((proj) => (
-                      <SelectItem key={proj.id} value={proj.id.toString()}>
-                        {proj.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Footer Navigation */}
+      <div className="flex items-center justify-between pt-6 border-t">
+        <Button
+          variant="ghost"
+          onClick={prevTab}
+          disabled={currentTabIndex === 0}
+        >
+          Previous Section
+        </Button>
+        <div className="flex gap-2">
+          {currentTabIndex < tabs.length - 1 ? (
+            <Button onClick={nextTab} className="bg-blue-600 hover:bg-blue-700 min-w-[120px]">
+              Next Section
+            </Button>
+          ) : (
+            <Button onClick={handleSubmit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700 min-w-[120px]">
+              {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              Update Post
+            </Button>
+          )}
         </div>
       </div>
     </div>
