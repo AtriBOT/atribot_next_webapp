@@ -177,7 +177,7 @@ export default function LessonPage({
                     </div>
                   ) : currentLesson.videoUrl ? (
                     <iframe
-                      src={`${currentLesson.videoUrl}?autoplay=true`}
+                      src={`${currentLesson.videoUrl}?autoplay=true&accent-color=%232b7fff`}
                       className="w-full h-full"
                       allowFullScreen
                       allow="autoplay"
@@ -193,7 +193,7 @@ export default function LessonPage({
                 </div>
 
                <h1 className="text-2xl font-bold text-gray-900">{currentLesson.title}</h1>
-
+              <p className="text-gray-600">{currentLesson.description}</p>
             </div>
             </div>
 
@@ -238,14 +238,10 @@ export default function LessonPage({
                             )}
                             {isCompleted && !isCurrentLesson && (
                               <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                                <CheckCircle2 className="w-5 h-5 text-green-400" />
+                                <CheckCircle2 className="w-5 h-5 text-white" />
                               </div>
                             )}
-                            {lesson.isPremium && !isCompleted && (
-                              <div className={`absolute top-1 right-1 rounded-full p-1 ${hasValidKey ? 'bg-green-600' : 'bg-black/70'}`}>
-                                {hasValidKey ? <LockOpen className="w-3 h-3 text-white" /> : <Lock className="w-3 h-3 text-white" />}
-                              </div>
-                            )}
+                          
                           </div>
 
                           {/* Content */}
@@ -257,7 +253,7 @@ export default function LessonPage({
                                     Lesson {lesson.id}
                                   </p>
                                   {lesson.isPremium && (
-                                    hasValidKey ? <LockOpen className="w-3 h-3 text-green-600" /> : <Lock className="w-3 h-3 text-gray-400" />
+                                    hasValidKey ? <LockOpen className="w-3 h-3 text-blue-600" /> : <Lock className="w-3 h-3 text-gray-400" />
                                   )}
                                 </div>
                                 <h3 className={`

@@ -241,7 +241,7 @@ function LessonsPageContent() {
                       <TableCell>
                         <div>
                           <div className="font-medium">{lesson.title}</div>
-                          <div className="text-sm text-gray-500 line-clamp-1">{lesson.description}</div>
+                      
                         </div>
                       </TableCell>
                       <TableCell>
