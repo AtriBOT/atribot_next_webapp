@@ -24,6 +24,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import { CourseDetailSkeleton } from "@/components/learn/skeletons";
+
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
   const [course, setCourse] = useState<Course | null>(null);
@@ -173,11 +175,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Loading course...</div>
-      </div>
-    );
+    return <CourseDetailSkeleton />;
   }
 
   if (!course) {

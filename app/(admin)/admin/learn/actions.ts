@@ -85,6 +85,25 @@ export async function deleteCourse(id: number) {
   return { success: true };
 }
 
+export async function updateLessonsOrder(updates: { id: number, order: number }[]) {
+  try {
+    await Promise.all(
+      updates.map(update => 
+        db.update(lessonsTable)
+          .set({ order: update.order, updatedAt: new Date() })
+          .where(eq(lessonsTable.id, update.id))
+      )
+    );
+    
+    revalidatePath("/admin/learn");
+    revalidatePath("/learn");
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating lessons order:", error);
+    return { success: false, error: "Failed to update order" };
+  }
+}
+
 // Lesson management functions
 export async function getAllLessons() {
   const lessons = await db.select({

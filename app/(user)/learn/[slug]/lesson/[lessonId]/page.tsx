@@ -11,6 +11,8 @@ import { LicenseActivationModal } from "@/components/license-activation-modal";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
+import { LessonDetailSkeleton } from "@/components/learn/skeletons";
+
 export default function LessonPage({ 
   params 
 }: { 
@@ -135,11 +137,7 @@ export default function LessonPage({
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-gray-500">Loading lesson...</div>
-      </div>
-    );
+    return <LessonDetailSkeleton />;
   }
 
   if (!course || !currentLesson) {
@@ -157,12 +155,12 @@ export default function LessonPage({
     <>
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-6xl mx-auto px-0 py-0 md:px-6 md:py-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
             {/* Main Content - Video Player */}
             <div className="lg:col-span-2">
                 {/* Video Player */}
 
-                  <div className="aspect-video bg-gray-900 flex items-center justify-center mx-auto relative">
+                  <div className="aspect-video bg-gray-900 flex items-center justify-center mx-auto relative sticky top-20 space-y-6">
                   {currentLesson.isPremium && !hasValidKey ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 z-10">
                       <Lock className="w-16 h-16 text-gray-400 mb-4" />
@@ -191,21 +189,10 @@ export default function LessonPage({
                       <p className="text-gray-400">Video coming soon</p>
                     </div>
                   )}
+
                 </div>
 
-                {/* Lesson Info */}
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div>
-                      <h1 className="text-2xl font-bold text-gray-900 mb-2">
-                        {currentLesson.title}
-                      </h1>
-                    </div>
-                  </div>
-                  <p className="text-gray-700 leading-relaxed">
-                    {currentLesson.description}
-                  </p>
-                </div>
+               
 
             </div>
 

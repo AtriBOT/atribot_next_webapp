@@ -15,15 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { getAllLessons, getAllCourses, updateLesson } from "../actions";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { getAllLessons, getAllCourses, updateLesson, updateLessonsOrder } from "../actions";
 
 export default function LessonsPage() {
   return (
@@ -100,30 +93,46 @@ function LessonsPageContent() {
 
   const handleDrop = async (e: React.DragEvent, targetLesson: any) => {
     e.preventDefault();
-    if (!draggedLesson || draggedLesson.id === targetLesson.id) return;
+    if (!draggedLesson || draggedLesson.id === targetLesson.id || searchTerm) return;
 
     try {
-      // Swap orders
-      const newLessons = [...lessons];
-      const draggedIndex = newLessons.findIndex(l => l.id === draggedLesson.id);
-      const targetIndex = newLessons.findIndex(l => l.id === targetLesson.id);
+      // Get all lessons in the current view (should be sorted by order)
+      const currentItems = [...filteredLessons].sort((a, b) => a.order - b.order);
       
-      if (draggedIndex !== -1 && targetIndex !== -1) {
-        // Swap order values
-        const tempOrder = newLessons[draggedIndex].order;
-        newLessons[draggedIndex].order = newLessons[targetIndex].order;
-        newLessons[targetIndex].order = tempOrder;
-        
-        // Update both lessons in database
-        await Promise.all([
-          updateLesson(draggedLesson.id, { order: newLessons[draggedIndex].order }),
-          updateLesson(targetLesson.id, { order: newLessons[targetIndex].order })
-        ]);
-        
-        setLessons(newLessons);
+      const draggedIdx = currentItems.findIndex(l => l.id === draggedLesson.id);
+      const targetIdx = currentItems.findIndex(l => l.id === targetLesson.id);
+      
+      if (draggedIdx === -1 || targetIdx === -1) return;
+      
+      // Reorder the array
+      const newItems = [...currentItems];
+      const [removed] = newItems.splice(draggedIdx, 1);
+      newItems.splice(targetIdx, 0, removed);
+      
+      // Calculate updates
+      const updates: { id: number, order: number }[] = [];
+      const updatedLessons = [...lessons];
+
+      newItems.forEach((item, index) => {
+        const newOrder = index + 1;
+        if (item.order !== newOrder) {
+          updates.push({ id: item.id, order: newOrder });
+          
+          // Update in local state for optimistic UI
+          const lessonIdx = updatedLessons.findIndex(l => l.id === item.id);
+          if (lessonIdx !== -1) {
+            updatedLessons[lessonIdx] = { ...updatedLessons[lessonIdx], order: newOrder };
+          }
+        }
+      });
+      
+      if (updates.length > 0) {
+        setLessons(updatedLessons);
+        await updateLessonsOrder(updates);
       }
     } catch (error) {
       console.error("Error updating lesson order:", error);
+      loadData();
     } finally {
       setDraggedLesson(null);
     }
@@ -156,31 +165,36 @@ function LessonsPageContent() {
         </div>
 
         {/* Search and Filter */}
-        <div className="flex items-center gap-4 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Search lessons..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+        <div className="flex flex-col gap-2 mb-6">
+          <div className="flex items-center gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Input
+                placeholder="Search lessons..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <select
+                value={selectedCourse}
+                onChange={(e) => setSelectedCourse(e.target.value)}
+                className="pl-10 pr-8 py-2 border border-gray-300 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="">All Courses</option>
+                {courses.map((course) => (
+                  <option key={course.id} value={course.id.toString()}>
+                    {course.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <select
-              value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              className="pl-10 pr-8 py-2 border border-gray-300 rounded-md bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">All Courses</option>
-              {courses.map((course) => (
-                <option key={course.id} value={course.id.toString()}>
-                  {course.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {searchTerm && (
+            <p className="text-xs text-amber-600">Drag-and-drop ordering is disabled while searching.</p>
+          )}
         </div>
 
         {/* Lessons Table */}
@@ -212,8 +226,8 @@ function LessonsPageContent() {
                       key={lesson.id}
                       className={`${
                         draggedLesson?.id === lesson.id ? 'opacity-50' : ''
-                      }`}
-                      draggable
+                      } ${searchTerm ? 'cursor-not-allowed' : ''}`}
+                      draggable={!searchTerm}
                       onDragStart={() => handleDragStart(lesson)}
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, lesson)}

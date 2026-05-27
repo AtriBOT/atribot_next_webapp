@@ -77,9 +77,15 @@ export default function EditLessonPage() {
     setSaving(true);
 
     try {
+      if (!formData.courseId) {
+        alert("Please select a course before saving.");
+        setSaving(false);
+        return;
+      }
+
       const lessonData = {
         ...formData,
-        courseId: formData.courseId ? parseInt(formData.courseId) : undefined,
+        courseId: parseInt(formData.courseId),
         order: parseInt(formData.order.toString()),
       };
 
@@ -146,18 +152,6 @@ export default function EditLessonPage() {
                       </option>
                     ))}
                   </select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="order">Order</Label>
-                  <Input
-                    id="order"
-                    name="order"
-                    type="number"
-                    value={formData.order}
-                    onChange={handleInputChange}
-                    placeholder="1"
-                  />
                 </div>
 
                 <div className="space-y-2">
@@ -244,10 +238,6 @@ export default function EditLessonPage() {
                 <div>
                   <p className="font-semibold text-gray-900 mb-2">Course:</p>
                   <p>Select which course this lesson belongs to.</p>
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900 mb-2">Order:</p>
-                  <p>Determines the lesson order within the course.</p>
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900 mb-2">Premium Content:</p>
