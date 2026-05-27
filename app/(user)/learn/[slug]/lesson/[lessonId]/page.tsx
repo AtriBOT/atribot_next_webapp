@@ -155,10 +155,10 @@ export default function LessonPage({
     <>
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-6xl mx-auto px-0 py-0 md:px-6 md:py-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 ">
             {/* Main Content - Video Player */}
             <div className="lg:col-span-2">
-            <div className="mx-auto relative sticky top-20 space-y-6">
+            <div className="mx-auto relative sticky top-16 lg:top-20 space-y-6 p-0 m-0 ">
                 {/* Video Player */}
                   <div className="aspect-video bg-gray-900 flex items-center justify-center ">
                   {currentLesson.isPremium && !hasValidKey ? (

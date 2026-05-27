@@ -266,11 +266,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                           alt={lesson.title}
                           className="w-full h-full object-cover"
                         />
-                        {lesson.isPremium && (
-                          <div className={`absolute top-1 right-1 rounded-full p-1 ${hasValidKey ? 'bg-green-600' : 'bg-black/70'}`}>
-                            {hasValidKey ? <LockOpen className="w-3 h-3 text-white" /> : <Lock className="w-3 h-3 text-white" />}
-                          </div>
-                        )}
+                      
                       </div>
 
                       {/* Content */}
