@@ -61,8 +61,21 @@ export async function deleteCategory(id: number) {
 // --- Components ---
 export async function getComponents() {
   try {
-    const data = await db.select().from(components).orderBy(components.createdAt);
-    return { success: true, data };
+    const data = await db
+      .select({
+        component: components,
+        category: categories,
+      })
+      .from(components)
+      .leftJoin(categories, eq(components.categoryId, categories.id))
+      .orderBy(components.createdAt);
+    
+    const result = data.map((d) => ({
+      ...d.component,
+      categorySlug: d.category?.slug,
+    }));
+
+    return { success: true, data: result };
   } catch (error) {
     console.error("Error fetching components:", error);
     return { success: false, error: "Failed to fetch components" };
@@ -71,8 +84,22 @@ export async function getComponents() {
 
 export async function getPublishedComponents() {
   try {
-    const data = await db.select().from(components).where(eq(components.published, true)).orderBy(components.createdAt);
-    return { success: true, data };
+    const data = await db
+      .select({
+        component: components,
+        category: categories,
+      })
+      .from(components)
+      .leftJoin(categories, eq(components.categoryId, categories.id))
+      .where(eq(components.published, true))
+      .orderBy(components.createdAt);
+
+    const result = data.map((d) => ({
+      ...d.component,
+      categorySlug: d.category?.slug,
+    }));
+
+    return { success: true, data: result };
   } catch (error) {
     console.error("Error fetching published components:", error);
     return { success: false, error: "Failed to fetch components" };
@@ -92,9 +119,29 @@ export async function getComponentById(id: number) {
 
 export async function getComponentBySlug(slug: string) {
   try {
-    const data = await db.select().from(components).where(eq(components.slug, slug));
+    const data = await db
+      .select({
+        component: components,
+        category: categories,
+        tutorial: tutorials,
+        project: projects,
+      })
+      .from(components)
+      .leftJoin(categories, eq(components.categoryId, categories.id))
+      .leftJoin(tutorials, eq(components.tutorialId, tutorials.id))
+      .leftJoin(projects, eq(components.projectId, projects.id))
+      .where(eq(components.slug, slug));
+
     if (data.length === 0) return { success: false, error: "Component not found" };
-    return { success: true, data: data[0] };
+    
+    const result = {
+      ...data[0].component,
+      category: data[0].category,
+      tutorial: data[0].tutorial,
+      project: data[0].project,
+    };
+
+    return { success: true, data: result };
   } catch (error) {
     console.error("Error fetching component by slug:", error);
     return { success: false, error: "Failed to fetch component" };
@@ -122,6 +169,36 @@ export async function getRelatedComponentsByCategory(categoryId: number, current
   } catch (error) {
     console.error("Error fetching related components:", error);
     return { success: false, error: "Failed to fetch related components" };
+  }
+}
+
+export async function getCategoryBySlug(slug: string) {
+  try {
+    const data = await db.select().from(categories).where(eq(categories.slug, slug));
+    if (data.length === 0) return { success: false, error: "Category not found" };
+    return { success: true, data: data[0] };
+  } catch (error) {
+    console.error("Error fetching category by slug:", error);
+    return { success: false, error: "Failed to fetch category" };
+  }
+}
+
+export async function getComponentsByCategory(categoryId: number) {
+  try {
+    const data = await db
+      .select()
+      .from(components)
+      .where(
+        and(
+          eq(components.categoryId, categoryId),
+          eq(components.published, true)
+        )
+      )
+      .orderBy(components.createdAt);
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error fetching components by category:", error);
+    return { success: false, error: "Failed to fetch components" };
   }
 }
 

@@ -8,7 +8,7 @@ import Image from "next/image";
 
 export default async function Articles() {
   const result = await getPublishedComponents();
-  const articles = result.success ? result.data : [];
+  const articles = (result.success && result.data) ? result.data : [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -65,9 +65,9 @@ export default async function Articles() {
                   {article.excerpt || "Learn about the technical details, pinout, and working principle of this hardware component."}
                 </p>
 
-                <Link href={`/articles/${article.slug}`} className="mt-auto">
+                <Link href={`/components/${article.categorySlug || 'uncategorized'}/${article.slug}`} className="mt-auto">
                   <Button className="w-full bg-white hover:bg-blue-50 text-blue-600 border border-blue-200 hover:border-blue-300 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn">
-                    Read Article
+                    Read Documentation
                     <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                   </Button>
                 </Link>

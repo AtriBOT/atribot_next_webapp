@@ -139,7 +139,7 @@ export default function ComponentsListPage() {
                       <TableCell className="font-medium text-gray-900">
                         <div>
                           <p>{item.title}</p>
-                          <p className="text-xs text-gray-400">/{item.slug}</p>
+                          <p className="text-xs text-gray-400">/{item.categorySlug || "uncategorized"}/{item.slug}</p>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -173,7 +173,7 @@ export default function ComponentsListPage() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
-                          <a href={`/components/${item.slug}`} target="_blank" rel="noopener noreferrer">
+                          <a href={`/components/${item.categorySlug || "uncategorized"}/${item.slug}`} target="_blank" rel="noopener noreferrer">
                             <Button
                               variant="ghost"
                               size="icon"
