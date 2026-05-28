@@ -6,11 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutDashboard, 
   FileText, 
-  Settings, 
-  Users, 
   Layers, 
-  MessageSquare, 
-  HelpCircle, 
   LogOut, 
   ChevronDown, 
   BookOpen, 
@@ -20,7 +16,6 @@ import {
   Wrench, 
   Monitor,
   Menu,
-  Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -253,21 +248,6 @@ export default function EditorLayout({
 
         {/* Main Content Area */}
         <div className="lg:pl-64 flex flex-col min-h-screen">
-          {/* Desktop Header */}
-          <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center border-b border-gray-200 bg-white px-8">
-            <div className="flex flex-1 items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-800">Editor Dashboard</h2>
-              <div className="flex items-center gap-4">
-                <button className="rounded-full bg-gray-100 p-2 text-gray-500 hover:bg-gray-200">
-                  <span className="sr-only">Notifications</span>
-                  <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                </button>
-                <div className="h-8 w-8 rounded-full">
-                  <UserButton />
-                </div>
-              </div>
-            </div>
-          </header>
 
           <main className="p-4 lg:p-8 flex-1">
             {children}

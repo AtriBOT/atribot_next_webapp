@@ -121,7 +121,7 @@ export default async function ComponentsRootPage() {
                     </p>
 
                     <Link href={`/components/${component.categorySlug || 'uncategorized'}/${component.slug}`} className="mt-auto">
-                      <Button className="w-full bg-gray-50 hover:bg-blue-600 text-gray-900 hover:text-white border-none rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 group/btn py-6 font-bold shadow-none hover:shadow-lg hover:shadow-blue-200">
+                      <Button className="w-full bg-gray-50 border border-gray-300 hover:bg-blue-600 text-gray-900 board hover:text-white border rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 group/btn py-6 font-bold shadow-none hover:shadow-lg hover:shadow-blue-200">
                         View Documentation
                         <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                       </Button>

@@ -69,7 +69,7 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
   const sections = [
     { id: 'introduction', title: 'Introduction', content: component.introduction, icon: Cpu },
     { id: 'main-parts', title: 'Main Parts', content: component.mainParts, icon: Layers },
-    { id: 'pinout', title: 'Pinout', content: component.pinout, icon: List },
+    { id: 'pinouts', title: 'Pinouts', content: component.pinout, icon: List },
     { id: 'specifications', title: 'Specifications', content: component.specifications, icon: Zap },
     { id: 'working-principle', title: 'Working Principle', content: component.workingPrinciple, icon: CheckCircle2 },
     { id: 'advantage-disadvantage', title: 'Advantages & Disadvantages', content: component.advantageDisadvantage, icon: List },
@@ -164,7 +164,7 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
 
               <div className="flex items-center gap-2 text-sm font-bold text-gray-400 uppercase tracking-wider">
                 <Calendar className="h-4 w-4" />
-                <span>Last updated {new Date(component.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                <span>Last updated {new Date(component.updatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
               </div>
             </header>
 

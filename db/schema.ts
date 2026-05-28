@@ -52,7 +52,19 @@ export const tutorials = pgTable("tutorials", {
   id: serial("id").primaryKey(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  excerpt: text("excerpt"), 
+  featuredImage: varchar("featured_image", { length: 512 }), 
+  categoryId: integer("category_id").references(() => categories.id), 
+  published: boolean("published").default(false).notNull(), 
+  introduction: text("introduction"), 
+  componentsRequired: text("components_required"), 
+  toolsRequired: text("tools_required"), 
+  softwareRequired: text("software_required"), 
+  stepByStep: text("step_by_step"),
+  circuitDiagram: text("circuit_diagram"), 
+  codeExplanation: text("code_explanation"), 
+  createdAt: timestamp("created_at").defaultNow().notNull(), 
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const projects = pgTable("projects", {

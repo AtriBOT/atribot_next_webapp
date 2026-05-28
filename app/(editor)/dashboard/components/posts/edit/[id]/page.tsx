@@ -134,7 +134,7 @@ export default function EditComponentPage() {
     { id: "basic", title: "Basic Information" },
     { id: "intro", title: "Introduction" },
     { id: "parts", title: "Main Parts" },
-    { id: "pinout", title: "Pinout" },
+    { id: "pinouts", title: "Pinouts" },
     { id: "specs", title: "Specifications" },
     { id: "principle", title: "Working Principle" },
     { id: "advantages", title: "Advantages & Disadvantages" },
@@ -171,7 +171,7 @@ export default function EditComponentPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Edit Component Post</h1>
+            <h5 className="text-lg font-bold text-gray-900">Edit Component Post</h5>
             <p className="text-sm text-gray-500">{tabs.find(t => t.id === activeTab)?.title}</p>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function EditComponentPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full justify-start overflow-x-auto bg-transparent border-b rounded-none h-auto p-0 mb-6">
+        <TabsList className="w-full justify-start overflow-x-auto overflow-y-hidden bg-transparent border-b rounded-none h-auto p-0 mb-0">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.id}
@@ -336,7 +336,7 @@ export default function EditComponentPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="pinout">
+          <TabsContent value="pinouts">
             <Card>
               <CardHeader>
                 <CardTitle>Pinout Details</CardTitle>
