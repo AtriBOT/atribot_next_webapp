@@ -308,6 +308,106 @@ const CircuitDiagramSection = ({
   );
 };
 
+interface CodeSnippetItem {
+  title: string;
+  code: string;
+  language: string;
+}
+
+const CodeSnippetSection = ({ 
+  items, 
+  onChange 
+}: { 
+  items: CodeSnippetItem[]; 
+  onChange: (items: CodeSnippetItem[]) => void;
+}) => {
+  const addItem = () => {
+    onChange([...items, { title: "", code: "", language: "cpp" }]);
+  };
+
+  const removeItem = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const updateItem = (index: number, field: keyof CodeSnippetItem, value: string) => {
+    const newItems = [...items];
+    newItems[index] = { ...newItems[index], [field]: value };
+    onChange(newItems);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b bg-gray-50/50 py-4">
+        <CardTitle className="text-center text-lg font-medium text-gray-700">Source Code Snippets</CardTitle>
+      </CardHeader>
+      <CardContent className="p-6 space-y-6">
+        {items.map((item, index) => (
+          <div key={index} className="relative border rounded-lg overflow-hidden bg-white shadow-sm">
+            {/* Header / Title Bar */}
+            <div className="flex items-center justify-between p-2 bg-gray-50/50 border-b">
+              <div className="flex items-center gap-4 flex-1">
+                <div className="flex-1">
+                  <Input
+                    value={item.title}
+                    onChange={(e) => updateItem(index, 'title', e.target.value)}
+                    placeholder="File name or headline (e.g. main.ino)"
+                    className="h-8 bg-white text-sm font-medium"
+                  />
+                </div>
+                <div className="w-32">
+                  <Select
+                    value={item.language}
+                    onValueChange={(value) => updateItem(index, 'language', value)}
+                  >
+                    <SelectTrigger className="h-8 bg-white text-xs">
+                      <SelectValue placeholder="Language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cpp">C++ / Arduino</SelectItem>
+                      <SelectItem value="python">Python</SelectItem>
+                      <SelectItem value="javascript">JavaScript</SelectItem>
+                      <SelectItem value="css">CSS</SelectItem>
+                      <SelectItem value="html">HTML</SelectItem>
+                      <SelectItem value="json">JSON</SelectItem>
+                      <SelectItem value="bash">Bash / Shell</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="ml-2 h-8 w-8 p-0 text-gray-400 hover:text-red-600"
+                onClick={() => removeItem(index)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Code Editor Area */}
+            <div className="relative">
+              <Textarea
+                value={item.code}
+                onChange={(e) => updateItem(index, 'code', e.target.value)}
+                placeholder="Paste your code here..."
+                className="min-h-[200px] max-h-[400px] font-mono text-sm p-4 resize-y border-none focus-visible:ring-0 rounded-none bg-slate-950 text-slate-50 placeholder:text-slate-500"
+                spellCheck={false}
+              />
+            </div>
+          </div>
+        ))}
+
+        <Button 
+          onClick={addItem} 
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+        >
+          <Plus className="mr-2 h-5 w-5" /> Add Another Code Snippet
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
 export default function CreateTutorialForm({ initialData, isEditing = false }: CreateTutorialFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -327,6 +427,26 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
     }
   };
 
+  const parseCodeSnippets = (data: any) => {
+    try {
+      if (typeof data === 'string' && data.startsWith('[')) {
+        const parsed = JSON.parse(data);
+        return parsed.map((item: any) => ({
+          title: item.title || "",
+          code: item.code || item.content || "",
+          language: item.language || "cpp"
+        }));
+      }
+      // Backward compatibility: if it's a string but not JSON, wrap it in an array
+      if (typeof data === 'string' && data.trim() !== "") {
+        return [{ title: "Source Code", code: data, language: "cpp" }];
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  };
+
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
     slug: initialData?.slug || "",
@@ -340,7 +460,7 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
     softwareRequired: parseJsonData(initialData?.softwareRequired),
     stepByStep: initialData?.stepByStep || "",
     circuitDiagram: parseJsonData(initialData?.circuitDiagram),
-    codeExplanation: initialData?.codeExplanation || "",
+    codeSnippets: parseCodeSnippets(initialData?.codeExplanation),
   });
 
   useEffect(() => {
@@ -393,6 +513,7 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
       toolsRequired: JSON.stringify(formData.toolsRequired),
       softwareRequired: JSON.stringify(formData.softwareRequired),
       circuitDiagram: JSON.stringify(formData.circuitDiagram),
+      codeExplanation: JSON.stringify(formData.codeSnippets),
     };
 
     const result = isEditing 
@@ -442,7 +563,7 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full justify-start overflow-x-auto bg-transparent border-b rounded-none h-auto p-0 mb-6">
+        <TabsList className="w-full justify-start overflow-y-hidden bg-transparent border-b rounded-none h-auto p-0 ">
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.id}
@@ -626,18 +747,10 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
           </TabsContent>
 
           <TabsContent value="code">
-            <Card>
-              <CardHeader>
-                <CardTitle>Code & Explanation</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <TiptapEditor
-                  content={formData.codeExplanation}
-                  onChange={(content) => setFormData({ ...formData, codeExplanation: content })}
-                  placeholder="Paste your code and provide an explanation..."
-                />
-              </CardContent>
-            </Card>
+            <CodeSnippetSection
+              items={formData.codeSnippets}
+              onChange={(items) => setFormData({ ...formData, codeSnippets: items })}
+            />
           </TabsContent>
         </div>
       </Tabs>

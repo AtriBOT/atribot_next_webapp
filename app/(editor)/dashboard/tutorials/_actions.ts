@@ -205,6 +205,16 @@ export async function getTutorialBySlug(slug: string) {
       }
     }
 
+    // Resolve code snippets
+    let resolvedCode: any[] = [];
+    if (tutorial.codeExplanation && tutorial.codeExplanation.startsWith('[')) {
+      try {
+        resolvedCode = JSON.parse(tutorial.codeExplanation);
+      } catch (e) {
+        resolvedCode = [];
+      }
+    }
+
     const result = {
       ...tutorial,
       category: data[0].category,
@@ -212,6 +222,7 @@ export async function getTutorialBySlug(slug: string) {
       resolvedTools: tools,
       resolvedSoftware: software,
       resolvedCircuits: resolvedCircuits,
+      resolvedCode: resolvedCode,
     };
 
     return { success: true, data: result };

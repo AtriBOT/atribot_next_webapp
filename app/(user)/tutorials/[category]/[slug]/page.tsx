@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, Calendar, Wrench, Code, ExternalLink, ShoppingCart, ListOrdered, MessageSquare } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
+import CodeBlock from "@/components/user/CodeBlock";
 
 interface TutorialPageProps {
   params: Promise<{
@@ -70,8 +71,14 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
     if (!items || items.length === 0) return null;
     return (
       <div className="not-prose mt-8 border border-gray-100 rounded-3xl overflow-hidden bg-white shadow-sm">
+        <div className="flex items-center justify-between px-6 py-3 bg-gray-50/50 border-b border-gray-100 md:hidden">
+          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+            Swipe right to view full table
+          </span>
+          <ChevronRight className="h-3 w-3 text-gray-400 animate-pulse" />
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+            <table className="min-w-full border-collapse w-max">
             <thead>
               <tr className="bg-gray-50/30 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
                 <th className="px-6 py-4 text-left w-20 hidden md:table-cell">Image</th>
@@ -89,8 +96,8 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
 
                 return (
                   <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-6 py-4 hidden md:table-cell">
-                      <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden relative">
+                    <td className="px-2 py-2 hidden md:table-cell">
+                      <div className="w-15 h-15 flex items-center justify-center overflow-hidden relative">
                         {image ? (
                           <Image src={image} alt={item.item?.name || ''} fill className="object-contain p-1" />
                         ) : (
@@ -98,7 +105,7 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                         )}
                       </div>
                     </td>
-                    <td className="px-4 md:px-6 py-4">
+                    <td className="px-2 md:px-6 py-2">
                       <div className="flex flex-col">
                         {postLink ? (
                           <a
@@ -196,12 +203,7 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
         : (tutorial.softwareRequired && !tutorial.softwareRequired.startsWith('[') ? tutorial.softwareRequired : null), 
       icon: Code 
     },
-    { 
-      id: 'step-by-step', 
-      title: 'Step by Step Instructions', 
-      content: tutorial.stepByStep, 
-      icon: ListOrdered 
-    },
+    
     { 
       id: 'circuit-diagram', 
       title: 'Circuit Diagram', 
@@ -214,16 +216,17 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
             return (
               <div key={idx} className="m-4">
                 <div className="">
+                  {comment && (
+                   <h3 className="text-xl font-bold mb-4">
+                      {comment}
+                    </h3>
+                )}
                   <img
                     src={url}
                     alt={`Circuit Diagram ${idx + 1}`}
                     className="w-full h-auto rounded-2xl"
                   />
-                   {comment && (
-                   <p className="text-sm text-gray-700 leading-relaxed italic text-center">
-                      {comment}
-                    </p>
-                )}
+                   
                 </div>
                
               </div>
@@ -233,7 +236,30 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
       ) : tutorial.circuitDiagram, 
       icon: Zap 
     },
-    { id: 'code-explanation', title: 'Code & Explanation', content: tutorial.codeExplanation, icon: CheckCircle2 },
+    { 
+      id: 'code-explanation', 
+      title: 'Source Code', 
+      content: tutorial.resolvedCode && tutorial.resolvedCode.length > 0 ? (
+        <div className="space-y-4 mt-6">
+          {tutorial.resolvedCode.map((item: any, idx: number) => (
+            <CodeBlock 
+              key={idx}
+              title={item.title}
+              code={item.code}
+              language={item.language}
+            />
+          ))}
+        </div>
+      ) : tutorial.codeExplanation, 
+      icon: CheckCircle2 
+    },
+
+{ 
+      id: 'step-by-step', 
+      title: 'Step by Step Instructions', 
+      content: tutorial.stepByStep, 
+      icon: ListOrdered 
+    },
   ].filter(s => s.content && s.content !== "<p></p>" && s.content !== "" && (typeof s.content !== 'string' || s.content.trim() !== ""));
 
   const breadcrumbSchema = {
@@ -346,9 +372,18 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                   <h2 className="text-3xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 tracking-tight">
                     {section.title}
                   </h2>
-                  <div className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed">
+            <div className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed">
                     {typeof section.content === 'string' ? (
-                      <div dangerouslySetInnerHTML={{ __html: section.content }} />
+                      <div dangerouslySetInnerHTML={{ 
+                        __html: section.content.replace(/<table/g, `
+                          <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
+                            <span>Swipe right to view full table</span>
+                            <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                          </div>
+                          <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
+                            <table
+                        `).replace(/<\/table>/g, '</table></div>') 
+                      }} />
                     ) : (
                       section.content
                     )}

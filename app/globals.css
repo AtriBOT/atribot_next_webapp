@@ -133,6 +133,18 @@
   html {
     @apply font-sans;
   }
+  /* Custom table styles for prose */
+  .prose table {
+    @apply border-collapse min-w-full;
+    width: max-content;
+    max-width: none;
+  }
+  .prose thead th {
+    @apply whitespace-nowrap px-4 py-2;
+  }
+  .prose tbody td {
+    @apply px-4 py-2;
+  }
 }
 
 @keyframes fade-in-up {

@@ -188,7 +188,16 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                   </h2>
                   <div 
                     className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed" 
-                    dangerouslySetInnerHTML={{ __html: section.content as string }}
+                    dangerouslySetInnerHTML={{ 
+                      __html: typeof section.content === 'string' ? section.content.replace(/<table/g, `
+                        <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
+                          <span>Swipe right to view full table</span>
+                          <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </div>
+                        <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
+                          <table
+                      `).replace(/<\/table>/g, '</table></div>') : ''
+                    }}
                   />
                 </section>
               ))}
@@ -196,7 +205,16 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
               {component.content && component.content !== "<p></p>" && (
                 <div 
                   className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed" 
-                  dangerouslySetInnerHTML={{ __html: component.content as string }}
+                  dangerouslySetInnerHTML={{ 
+                    __html: typeof component.content === 'string' ? component.content.replace(/<table/g, `
+                      <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
+                        <span>Swipe right to view full table</span>
+                        <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                      </div>
+                      <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
+                        <table
+                    `).replace(/<\/table>/g, '</table></div>') : ''
+                  }}
                 />
               )}
             </div>

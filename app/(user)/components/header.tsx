@@ -2,12 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu } from "lucide-react";
+import { Search, Menu, MoreHorizontal, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 
 export default function Header() {
   const { isSignedIn } = useAuth();
@@ -43,7 +51,7 @@ export default function Header() {
     <>
       <header className="sticky top-0 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-16 gap-4">
             <Link href="/" className="flex items-center transition-opacity duration-200 gap-2">
               <Image
                 src="/logos/atribot-black.svg"
@@ -53,16 +61,40 @@ export default function Header() {
                 className="h-8 w-auto"
                 priority
               />
-              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
+              <span className="text-2xl font-bold">Atri<span className="text-blue-600">BOT</span></span>
             </Link>
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Home</Link>
               <Link href="/articles" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Articles</Link>
               <Link href="/learn" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Learn</Link>
-              <Link href="/kits" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
-              <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
-              <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
+              
+              <div className="hidden lg:flex items-center space-x-1">
+                <Link href="/kits" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
+                <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
+                <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
+              </div>
+
+              <div className="lg:hidden">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+                      More <MoreHorizontal className="ml-1 h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem asChild>
+                      <Link href="/kits" className="w-full">Kits</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/about-us" className="w-full">About</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/contact-us" className="w-full">Contact</Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </nav>
 
             <div className="hidden md:flex items-center gap-3">
@@ -73,7 +105,7 @@ export default function Header() {
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-64 pl-10 rounded-full"
+                  className="lg:w-48 md:w-28 xl:w-64 pl-10 rounded-full transition-all duration-200"
                 />
               </div>
               {!isSignedIn && (
@@ -84,42 +116,77 @@ export default function Header() {
               {isSignedIn && <UserButton />}
             </div>
 
-            <div className="flex md:hidden items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={() => setMobileSearchOpen(!mobileSearchOpen)}>
-                <Search className="h-5 w-5" />
+            <div className="flex md:hidden items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+                className="h-10 w-10 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+              >
+                <Search className="h-6 w-6" />
               </Button>
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <Menu className="h-6 w-6" />
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    className="h-10 w-10 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                  >
+                    <Menu className="h-7 w-7" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-80">
-                  <SheetHeader>
-                    <SheetTitle>
-                       <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-                      <Image src="/logos/atribot-black.svg" alt="AtriBOT" width={100} height={28} className="h-7 w-auto" priority />
-                      <span className="text-xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
-                    </Link>
+                <SheetContent side="right" className="w-[300px] p-0 border-l-0">
+                  <div className="flex flex-col h-full bg-white">
+                    {/* Accessibility Description */}
+                    <SheetDescription className="sr-only">
+                      Mobile navigation menu for AtriBOT
+                    </SheetDescription>
+
+                    {/* Sidebar Header */}
+                    <div className="flex items-center justify-between p-4 border-b border-gray-100">
+                      <SheetTitle className="text-sm font-black text-gray-900 uppercase tracking-widest">
+                        Menu
                       </SheetTitle>
-                  </SheetHeader>
-                  <div className="flex flex-col h-full mt-4">
-                   
-                    <nav className="flex flex-col space-y-1 flex-1">
-                      <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Home</Link>
-                      <Link href="/articles" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Articles</Link>
-                      <Link href="/learn" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Learn</Link>
-                      <Link href="/kits" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Kits</Link>
-                      <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>About</Link>
-                      <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200" onClick={() => setMobileMenuOpen(false)}>Contact</Link>
-                    </nav>
-                    <div className="pt-4 border-t px-4 py-2">
-                      {!isSignedIn && (
+                     
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8">
+                      {/* Main Links */}
+                      <div className="space-y-1">
+                        {[
+                          { label: "Home", href: "/" },
+                          { label: "Articles", href: "/articles" },
+                          { label: "Learn", href: "/learn" },
+                          { label: "Kits", href: "/kits" },
+                          { label: "About", href: "/about-us" },
+                          { label: "Contact", href: "/contact-us" },
+                        ].map((link) => (
+                          <Link
+                            key={link.label}
+                            href={link.href}
+                            className="block px-4 py-3 text-lg font-bold text-gray-900 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Footer Section (Sign In / User) */}
+                    <div className="p-4 border-t border-gray-100">
+                      {!isSignedIn ? (
                         <SignInButton mode="modal">
-                          <Button className="w-full">Sign In</Button>
+                          <Button className="w-full h-12 text-base font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-all">
+                            Sign In
+                          </Button>
                         </SignInButton>
+                      ) : (
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl">
+                          <span className="text-sm font-medium text-gray-600 px-2">Account</span>
+                          <UserButton />
+                        </div>
                       )}
-                      {isSignedIn && <div className="flex justify-center"><UserButton /></div>}
                     </div>
                   </div>
                 </SheetContent>
