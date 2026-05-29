@@ -196,24 +196,31 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             <Link 
               key={tut.id} 
               href={`/tutorials/${tut.categorySlug || 'uncategorized'}/${tut.slug}`}
-              className="group flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-2xl hover:shadow-lg hover:border-green-100 transition-all"
+              className="group flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-2xl hover:shadow-xl hover:border-green-100 transition-all duration-300"
             >
-              <div className="relative h-16 w-24 flex-shrink-0 rounded-lg overflow-hidden bg-green-50">
+              <div className="relative h-20 w-32 flex-shrink-0 rounded-xl overflow-hidden bg-green-50 border border-gray-50 shadow-inner">
                 {tut.featuredImage ? (
-                  <Image src={tut.featuredImage} alt={tut.title} fill className="object-cover group-hover:scale-105 transition-transform" />
+                  <Image 
+                    src={tut.featuredImage} 
+                    alt={tut.title} 
+                    fill 
+                    className="object-cover group-hover:scale-110 transition-transform duration-500" 
+                  />
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <BookOpen className="h-6 w-6 text-green-200" />
+                    <BookOpen className="h-8 w-8 text-green-200" />
                   </div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                <h4 className="text-sm md:text-base font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 leading-tight mb-2">
                   {tut.title}
                 </h4>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Tutorial</span>
-                  <ArrowRight className="h-3 w-3 text-green-600 group-hover:translate-x-1 transition-transform" />
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-black text-green-600 bg-green-50 px-2 py-0.5 rounded uppercase tracking-widest">
+                    Tutorial
+                  </span>
+                  <ArrowRight className="h-3 w-3 text-green-600 group-hover:translate-x-1 transition-transform duration-300" />
                 </div>
               </div>
             </Link>
@@ -251,30 +258,32 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       id: 'circuit-diagram', 
       title: 'Circuit Diagram', 
       content: project.resolvedCircuits && project.resolvedCircuits.length > 0 ? (
-        <div className="space-y-8 mt-6">
+        <div className="space-y-12 mt-8">
           {project.resolvedCircuits.map((item: any, idx: number) => {
             const url = typeof item === 'string' ? item : item.url;
             const comment = typeof item === 'string' ? null : item.comment;
             
             return (
-              <div key={idx} className="m-4">
-                <div className="">
-                  {comment && (
-                   <h3 className="text-xl font-bold mb-4">
-                      {comment}
-                    </h3>
+              <div key={idx} className="group">
+                {comment && (
+                  <h3 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-2">
+                    <div className="w-1.5 h-6 bg-green-500 rounded-full" />
+                    {comment}
+                  </h3>
                 )}
+                <div className="relative overflow-hidden rounded-3xl border border-gray-100 shadow-sm group-hover:shadow-xl group-hover:border-green-100 transition-all duration-500">
                   <img
                     src={url}
                     alt={`Circuit Diagram ${idx + 1}`}
-                    className="w-full h-auto rounded-2xl"
+                    className="w-full h-auto object-contain bg-gray-50/50 group-hover:scale-[1.02] transition-transform duration-700"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
               </div>
             );
           })}
         </div>
-      ) : project.circuitDiagram, 
+      ) : (project.circuitDiagram && !project.circuitDiagram.startsWith('[') ? project.circuitDiagram : null), 
       icon: Zap 
     },
     { 
@@ -291,7 +300,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             />
           ))}
         </div>
-      ) : project.codeExplanation, 
+      ) : (project.codeExplanation && !project.codeExplanation.startsWith('[') ? project.codeExplanation : null), 
       icon: CheckCircle2 
     },
     { 
@@ -300,7 +309,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       content: project.stepByStep, 
       icon: ListOrdered 
     },
-  ].filter(s => s.content && s.content !== "<p></p>" && s.content !== "" && (typeof s.content !== 'string' || s.content.trim() !== ""));
+  ].filter(s => {
+    if (!s.content) return false;
+    if (typeof s.content === 'string') {
+      const trimmed = s.content.trim();
+      return trimmed !== "" && trimmed !== "<p></p>" && trimmed !== "[]";
+    }
+    return true;
+  });
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",

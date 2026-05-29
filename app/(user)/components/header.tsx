@@ -66,11 +66,10 @@ export default function Header() {
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Home</Link>
-              <Link href="/articles" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Articles</Link>
+            
               <Link href="/tutorials" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Tutorials</Link>
               <Link href="/projects" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Projects</Link>
               <Link href="/learn" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Learn</Link>
-              
               <div className="hidden lg:flex items-center space-x-1">
                 <Link href="/kits" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
                 <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
@@ -157,7 +156,7 @@ export default function Header() {
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
-                          { label: "Articles", href: "/articles" },
+                
                           { label: "Tutorials", href: "/tutorials" },
                           { label: "Projects", href: "/projects" },
                           { label: "Learn", href: "/learn" },
