@@ -7,6 +7,14 @@ import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, 
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 import CodeBlock from "@/components/user/CodeBlock";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface TutorialPageProps {
   params: Promise<{
@@ -78,16 +86,16 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
           <ChevronRight className="h-3 w-3 text-gray-400 animate-pulse" />
         </div>
         <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse w-max">
-            <thead>
-              <tr className="bg-gray-50/30 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                <th className="px-6 py-4 text-left w-20 hidden md:table-cell">Image</th>
-                <th className="px-4 md:px-6 py-4 text-left">Item Name</th>
-                {type === 'component' && <th className="px-4 md:px-6 py-4 text-center w-20 md:w-24">Qty</th>}
-                <th className="px-4 md:px-6 py-4 text-right w-16 md:w-auto">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gray-50/30">
+                <TableHead className="px-6 py-4 w-20 hidden md:table-cell uppercase text-[11px] font-black tracking-widest">Image</TableHead>
+                <TableHead className="px-4 md:px-6 py-4 uppercase text-[11px] font-black tracking-widest">Item Name</TableHead>
+                {type === 'component' && <TableHead className="px-4 md:px-6 py-4 text-center w-20 md:w-24 uppercase text-[11px] font-black tracking-widest">Qty</TableHead>}
+                <TableHead className="px-4 md:px-6 py-4 text-right w-16 md:w-auto uppercase text-[11px] font-black tracking-widest">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {items.map((item: any, idx: number) => {
                 const linkedData = item.item;
                 const buyLink = linkedData?.affiliateLink || linkedData?.link;
@@ -95,8 +103,8 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                 const postLink = type === 'component' ? linkedData?.postLink : null;
 
                 return (
-                  <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="px-2 py-2 hidden md:table-cell">
+                  <TableRow key={idx} className="hover:bg-gray-50/50 transition-colors border-gray-50">
+                    <TableCell className="px-2 py-2 hidden md:table-cell">
                       <div className="w-15 h-15 flex items-center justify-center overflow-hidden relative">
                         {image ? (
                           <Image src={image} alt={item.item?.name || ''} fill className="object-contain p-1" />
@@ -104,8 +112,8 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                           <Icon className="h-5 w-5 text-gray-300" />
                         )}
                       </div>
-                    </td>
-                    <td className="px-2 md:px-6 py-2">
+                    </TableCell>
+                    <TableCell className="px-2 md:px-6 py-2">
                       <div className="flex flex-col">
                         {postLink ? (
                           <a
@@ -122,15 +130,15 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                         )}
                         {item.comment && <span className="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{item.comment}</span>}
                       </div>
-                    </td>
+                    </TableCell>
                     {type === 'component' && (
-                      <td className="px-4 md:px-6 py-4 text-center">
+                      <TableCell className="px-4 md:px-6 py-4 text-center">
                         <span className="inline-flex items-center justify-center min-w-[24px] md:min-w-[28px] h-6 md:h-7 px-1.5 md:px-2 bg-blue-50 text-blue-700 text-[10px] md:text-xs font-black rounded-lg border border-blue-100">
                           {item.quantity}
                         </span>
-                      </td>
+                      </TableCell>
                     )}
-                    <td className="px-4 md:px-6 py-4 text-right">
+                    <TableCell className="px-4 md:px-6 py-4 text-right">
                       {buyLink ? (
                         <a
                           href={buyLink}
@@ -166,12 +174,12 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                           </span>
                         </button>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </div>
     );
@@ -380,9 +388,14 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
                             <span>Swipe right to view full table</span>
                             <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                           </div>
-                          <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
-                            <table
-                        `).replace(/<\/table>/g, '</table></div>') 
+                          <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
+                            <table class="w-full caption-bottom text-sm"
+                        `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
+                          .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+                          .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
+                          .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
+                          .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
+                          .replace(/<\/table>/g, '</table></div>') 
                       }} />
                     ) : (
                       section.content

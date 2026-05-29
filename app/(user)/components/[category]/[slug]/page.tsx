@@ -6,6 +6,14 @@ import Link from "next/link";
 import { Cpu, List, Zap, CheckCircle2, Package, Rocket, BookOpen, Layers, Home, ChevronRight, Calendar } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface ComponentPageProps {
   params: Promise<{
@@ -194,9 +202,14 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                           <span>Swipe right to view full table</span>
                           <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                         </div>
-                        <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
-                          <table
-                      `).replace(/<\/table>/g, '</table></div>') : ''
+                        <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
+                          <table class="w-full caption-bottom text-sm"
+                      `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
+                        .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+                        .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
+                        .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
+                        .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
+                        .replace(/<\/table>/g, '</table></div>') : ''
                     }}
                   />
                 </section>
@@ -211,9 +224,14 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                         <span>Swipe right to view full table</span>
                         <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                       </div>
-                      <div class="overflow-x-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8">
-                        <table
-                    `).replace(/<\/table>/g, '</table></div>') : ''
+                      <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
+                        <table class="w-full caption-bottom text-sm"
+                    `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
+                      .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+                      .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
+                      .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
+                      .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
+                      .replace(/<\/table>/g, '</table></div>') : ''
                   }}
                 />
               )}

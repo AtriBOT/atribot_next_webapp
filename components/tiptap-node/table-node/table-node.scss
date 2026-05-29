@@ -25,6 +25,10 @@
       text-align: left;
       background-color: #f1f3f5;
     }
+    tr td p {
+      margin: 0;
+      padding: 0;
+    }
 
     .selectedCell:after {
       z-index: 2;
@@ -49,7 +53,8 @@
     }
 
     p {
-      margin: 0;
+      margin: 2px 0;
+      padding: 2px;
     }
   }
 }
