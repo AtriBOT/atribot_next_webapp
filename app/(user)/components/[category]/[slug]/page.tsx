@@ -203,7 +203,7 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                           <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                         </div>
                         <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
-                          <table class="w-full caption-bottom text-sm"
+                          <table class="w-full caption-bottom text-sm p-0 m-0"
                       `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
                         .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
                         .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')

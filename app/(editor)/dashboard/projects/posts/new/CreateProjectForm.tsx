@@ -1,0 +1,801 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Save, Loader2, Image as ImageIcon, BookOpen } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+import { createProject, updateProject, getProjectCategories } from "../../_actions";
+import { getTutorials } from "../../../tutorials/_actions";
+import { getTableComponents, getTableTools, getTableSoftware } from "../../../posts-tables/_actions";
+import { toast } from "sonner";
+import Image from "next/image";
+import TiptapEditor from "@/components/editor/TiptapEditor";
+import { Plus, X, ChevronUp, ChevronDown } from "lucide-react";
+
+interface CreateProjectFormProps {
+  initialData?: any;
+  isEditing?: boolean;
+}
+
+interface RequirementItem {
+  itemId: string;
+  quantity: number;
+  comment: string;
+}
+
+const RequirementSection = ({ 
+  title, 
+  items, 
+  options, 
+  onChange, 
+  type 
+}: { 
+  title: string; 
+  items: RequirementItem[]; 
+  options: any[]; 
+  onChange: (items: RequirementItem[]) => void;
+  type: string;
+}) => {
+  const addItem = () => {
+    onChange([...items, { itemId: "", quantity: 1, comment: "" }]);
+  };
+
+  const removeItem = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const updateItem = (index: number, field: keyof RequirementItem, value: any) => {
+    const newItems = [...items];
+    newItems[index] = { ...newItems[index], [field]: value };
+    onChange(newItems);
+  };
+
+  const moveItem = (index: number, direction: 'up' | 'down') => {
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === items.length - 1) return;
+    const newItems = [...items];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    [newItems[index], newItems[targetIndex]] = [newItems[targetIndex], newItems[index]];
+    onChange(newItems);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b bg-gray-50/50 py-4">
+        <CardTitle className="text-center text-lg font-medium text-gray-700">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="p-6 space-y-6">
+        {items.map((item, index) => {
+          const selectedOption = options.find(o => o.id.toString() === item.itemId);
+          return (
+            <div key={index} className="relative border rounded-lg overflow-hidden">
+              <div className="flex items-center justify-between p-2 bg-gray-50/50 border-b">
+                <div className="flex gap-1">
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-8 w-8"
+                    onClick={() => moveItem(index, 'up')}
+                    disabled={index === 0}
+                  >
+                    <ChevronUp className="h-4 w-4" />
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="icon" 
+                    className="h-8 w-8"
+                    onClick={() => moveItem(index, 'down')}
+                    disabled={index === items.length - 1}
+                  >
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Button 
+                  variant="destructive" 
+                  size="sm" 
+                  onClick={() => removeItem(index)}
+                >
+                  <X className="mr-1 h-3.3 w-3.3" /> Delete
+                </Button>
+              </div>
+
+              <div className="p-4 grid grid-cols-12 gap-4 items-center">
+                <div className="col-span-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  * {type}
+                </div>
+                
+                <div className="col-span-8">
+                  <Select
+                    value={item.itemId}
+                    onValueChange={(value) => updateItem(index, 'itemId', value)}
+                  >
+                    <SelectTrigger className="h-12">
+                      <SelectValue placeholder={`Select a ${type.toLowerCase()}`}>
+                        {selectedOption && (
+                          <div className="flex items-center gap-3">
+                            {selectedOption.image && (
+                              <div className="relative h-8 w-8 rounded border overflow-hidden">
+                                <Image src={selectedOption.image} alt="" fill className="object-cover" />
+                              </div>
+                            )}
+                            <span>{selectedOption.name}</span>
+                          </div>
+                        )}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {options.map((opt) => (
+                        <SelectItem key={opt.id} value={opt.id.toString()}>
+                          <div className="flex items-center gap-3">
+                            {opt.image && (
+                              <div className="relative h-8 w-8 rounded border overflow-hidden">
+                                <Image src={opt.image} alt="" fill className="object-cover" />
+                              </div>
+                            )}
+                            <span>{opt.name}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="col-span-2 flex items-center gap-2">
+                  <span className="text-gray-400">×</span>
+                  <Input
+                    type="number"
+                    min="1"
+                    value={item.quantity}
+                    onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                    className="h-12 text-center font-bold text-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="px-4 py-2 bg-gray-50/30 border-t">
+                {item.comment !== undefined ? (
+                  <div className="space-y-2 py-2">
+                    <Label className="text-[10px] font-bold text-gray-400 uppercase">Comment</Label>
+                    <Input
+                      value={item.comment}
+                      onChange={(e) => updateItem(index, 'comment', e.target.value)}
+                      placeholder="Add a comment..."
+                      className="h-8 text-sm"
+                    />
+                  </div>
+                ) : (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-blue-600 text-[10px] font-bold uppercase tracking-wider p-0 h-auto hover:bg-transparent"
+                    onClick={() => updateItem(index, 'comment', '')}
+                  >
+                    Add Comment
+                  </Button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        <Button 
+          onClick={addItem} 
+          className="w-full bg-green-700 hover:bg-green-800 text-white font-bold h-12 uppercase"
+        >
+          <Plus className="mr-2 h-5 w-5" /> Add Another {type}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+const KnowledgeRequiredSection = ({ 
+  items, 
+  options, 
+  onChange 
+}: { 
+  items: string[]; 
+  options: any[]; 
+  onChange: (items: string[]) => void;
+}) => {
+  const addItem = () => {
+    onChange([...items, ""]);
+  };
+
+  const removeItem = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const updateItem = (index: number, value: string) => {
+    const newItems = [...items];
+    newItems[index] = value;
+    onChange(newItems);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b bg-gray-50/50 py-4">
+        <CardTitle className="text-center text-lg font-medium text-gray-700">Knowledge Required (Tutorials)</CardTitle>
+      </CardHeader>
+      <CardContent className="p-6 space-y-4">
+        {items.map((itemId, index) => {
+          const selectedOption = options.find(o => o.id.toString() === itemId);
+          return (
+            <div key={index} className="flex items-center gap-4">
+              <div className="flex-1">
+                <Select
+                  value={itemId}
+                  onValueChange={(value) => updateItem(index, value)}
+                >
+                  <SelectTrigger className="h-12">
+                    <SelectValue placeholder="Select a tutorial" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {options.map((opt) => (
+                      <SelectItem key={opt.id} value={opt.id.toString()}>
+                        {opt.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button 
+                variant="destructive" 
+                size="icon" 
+                onClick={() => removeItem(index)}
+                className="h-12 w-12"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+          );
+        })}
+
+        <Button 
+          onClick={addItem} 
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+        >
+          <Plus className="mr-2 h-5 w-5" /> Add Related Tutorial
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+const CircuitDiagramSection = ({ 
+  items, 
+  onChange 
+}: { 
+  items: any[]; 
+  onChange: (items: any[]) => void;
+}) => {
+  const addItem = () => {
+    onChange([...items, { url: "", comment: "" }]);
+  };
+
+  const removeItem = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const updateItem = (index: number, field: string, value: string) => {
+    const newItems = [...items];
+    newItems[index] = { ...newItems[index], [field]: value };
+    onChange(newItems);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b bg-gray-50/50 py-4">
+        <CardTitle className="text-center text-lg font-medium text-gray-700">Circuit Diagrams</CardTitle>
+      </CardHeader>
+      <CardContent className="p-6 space-y-6">
+        {items.map((item, index) => (
+          <div key={index} className="relative border rounded-lg overflow-hidden bg-white p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Circuit {index + 1}</span>
+              <Button 
+                variant="destructive" 
+                size="sm" 
+                className="h-8 bg-red-600 hover:bg-red-700 uppercase font-bold text-xs"
+                onClick={() => removeItem(index)}
+              >
+                <X className="mr-1 h-3.3 w-3.3" /> Remove
+              </Button>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold text-gray-400 uppercase">Image URL</Label>
+              <Input
+                value={item.url}
+                onChange={(e) => updateItem(index, 'url', e.target.value)}
+                placeholder="https://example.com/circuit.jpg"
+                className="h-12"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[10px] font-bold text-gray-400 uppercase">Comment</Label>
+              <Input
+                value={item.comment}
+                onChange={(e) => updateItem(index, 'comment', e.target.value)}
+                placeholder="Add a comment about this circuit diagram..."
+                className="h-10 text-sm"
+              />
+            </div>
+
+            {item.url && (
+              <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
+                <Image
+                  src={item.url}
+                  alt={`Circuit ${index + 1}`}
+                  fill
+                  className="object-contain"
+                />
+              </div>
+            )}
+          </div>
+        ))}
+
+        <Button 
+          onClick={addItem} 
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+        >
+          <Plus className="mr-2 h-5 w-5" /> Add Another Circuit
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+const CodeSnippetSection = ({ 
+  items, 
+  onChange 
+}: { 
+  items: any[]; 
+  onChange: (items: any[]) => void;
+}) => {
+  const addItem = () => {
+    onChange([...items, { title: "", code: "", language: "cpp" }]);
+  };
+
+  const removeItem = (index: number) => {
+    onChange(items.filter((_, i) => i !== index));
+  };
+
+  const updateItem = (index: number, field: string, value: string) => {
+    const newItems = [...items];
+    newItems[index] = { ...newItems[index], [field]: value };
+    onChange(newItems);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b bg-gray-50/50 py-4">
+        <CardTitle className="text-center text-lg font-medium text-gray-700">Source Code Snippets</CardTitle>
+      </CardHeader>
+      <CardContent className="p-6 space-y-6">
+        {items.map((item, index) => (
+          <div key={index} className="relative border rounded-lg overflow-hidden bg-white shadow-sm">
+            <div className="flex items-center justify-between p-2 bg-gray-50/50 border-b">
+              <div className="flex items-center gap-4 flex-1">
+                <div className="flex-1">
+                  <Input
+                    value={item.title}
+                    onChange={(e) => updateItem(index, 'title', e.target.value)}
+                    placeholder="File name or headline (e.g. main.ino)"
+                    className="h-8 bg-white text-sm font-medium"
+                  />
+                </div>
+                <div className="w-32">
+                  <Select
+                    value={item.language}
+                    onValueChange={(value) => updateItem(index, 'language', value)}
+                  >
+                    <SelectTrigger className="h-8 bg-white text-xs">
+                      <SelectValue placeholder="Language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cpp">C++ / Arduino</SelectItem>
+                      <SelectItem value="python">Python</SelectItem>
+                      <SelectItem value="javascript">JavaScript</SelectItem>
+                      <SelectItem value="css">CSS</SelectItem>
+                      <SelectItem value="html">HTML</SelectItem>
+                      <SelectItem value="json">JSON</SelectItem>
+                      <SelectItem value="bash">Bash / Shell</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="ml-2 h-8 w-8 p-0 text-gray-400 hover:text-red-600"
+                onClick={() => removeItem(index)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="relative">
+              <Textarea
+                value={item.code}
+                onChange={(e) => updateItem(index, 'code', e.target.value)}
+                placeholder="Paste your code here..."
+                className="min-h-[200px] max-h-[400px] font-mono text-sm p-4 resize-y border-none focus-visible:ring-0 rounded-none bg-slate-950 text-slate-50 placeholder:text-slate-500"
+                spellCheck={false}
+              />
+            </div>
+          </div>
+        ))}
+
+        <Button 
+          onClick={addItem} 
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+        >
+          <Plus className="mr-2 h-5 w-5" /> Add Another Code Snippet
+        </Button>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default function CreateProjectForm({ initialData, isEditing = false }: CreateProjectFormProps) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("basic");
+  const [categories, setCategories] = useState<any[]>([]);
+  const [tutorials, setTutorials] = useState<any[]>([]);
+  
+  const [tableComponents, setTableComponents] = useState<any[]>([]);
+  const [tableTools, setTableTools] = useState<any[]>([]);
+  const [tableSoftware, setTableSoftware] = useState<any[]>([]);
+
+  const parseJsonData = (data: any) => {
+    try {
+      return typeof data === 'string' && data.startsWith('[') ? JSON.parse(data) : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  const [formData, setFormData] = useState({
+    title: initialData?.title || "",
+    slug: initialData?.slug || "",
+    excerpt: initialData?.excerpt || "",
+    featuredImage: initialData?.featuredImage || "",
+    categoryId: initialData?.categoryId?.toString() || "",
+    published: initialData?.published || false,
+    introduction: initialData?.introduction || "",
+    componentsRequired: parseJsonData(initialData?.componentsRequired),
+    toolsRequired: parseJsonData(initialData?.toolsRequired),
+    softwareRequired: parseJsonData(initialData?.softwareRequired),
+    knowledgeRequired: parseJsonData(initialData?.knowledgeRequired),
+    stepByStep: initialData?.stepByStep || "",
+    circuitDiagram: parseJsonData(initialData?.circuitDiagram),
+    codeSnippets: parseJsonData(initialData?.codeExplanation),
+  });
+
+  useEffect(() => {
+    async function fetchData() {
+      const [catRes, tutRes, compRes, toolRes, softRes] = await Promise.all([
+        getProjectCategories(),
+        getTutorials(),
+        getTableComponents(),
+        getTableTools(),
+        getTableSoftware()
+      ]);
+
+      if (catRes.success) setCategories(catRes.data || []);
+      if (tutRes.success) setTutorials(tutRes.data || []);
+      if (compRes.success) setTableComponents(compRes.data || []);
+      if (toolRes.success) setTableTools(toolRes.data || []);
+      if (softRes.success) setTableSoftware(softRes.data || []);
+    }
+    fetchData();
+  }, []);
+
+  const generateSlug = (title: string) => {
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  };
+
+  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const title = e.target.value;
+    setFormData((prev) => ({
+      ...prev,
+      title,
+      slug: prev.slug === generateSlug(prev.title) ? generateSlug(title) : prev.slug,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.title || !formData.slug) {
+      toast.error("Title and Slug are required");
+      return;
+    }
+
+    setLoading(true);
+
+    const dataToSubmit = {
+      ...formData,
+      categoryId: formData.categoryId && formData.categoryId !== "none" ? parseInt(formData.categoryId) : null,
+      componentsRequired: JSON.stringify(formData.componentsRequired),
+      toolsRequired: JSON.stringify(formData.toolsRequired),
+      softwareRequired: JSON.stringify(formData.softwareRequired),
+      knowledgeRequired: JSON.stringify(formData.knowledgeRequired),
+      circuitDiagram: JSON.stringify(formData.circuitDiagram),
+      codeExplanation: JSON.stringify(formData.codeSnippets),
+    };
+
+    const result = isEditing 
+      ? await updateProject(initialData.id, dataToSubmit)
+      : await createProject(dataToSubmit);
+
+    if (result.success) {
+      toast.success(isEditing ? "Project updated successfully" : "Project created successfully");
+      router.push("/dashboard/projects/posts");
+    } else {
+      toast.error(result.error || "Failed to save project");
+    }
+    setLoading(false);
+  };
+
+  const tabs = [
+    { id: "basic", title: "Basic Info" },
+    { id: "intro", title: "Introduction" },
+    { id: "knowledge", title: "Knowledge" },
+    { id: "components", title: "Components" },
+    { id: "tools", title: "Tools" },
+    { id: "software", title: "Software" },
+    { id: "steps", title: "Step by Step" },
+    { id: "circuit", title: "Circuit" },
+    { id: "code", title: "Code" },
+  ];
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/dashboard/projects/posts">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Project" : "New Project"}</h1>
+            <p className="text-sm text-gray-500">{tabs.find(t => t.id === activeTab)?.title}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleSubmit} disabled={loading} className="bg-green-600 hover:bg-green-700">
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {isEditing ? "Update Project" : "Publish Project"}
+          </Button>
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="w-full justify-start overflow-y-hidden bg-transparent border-b rounded-none h-auto p-0 ">
+          {tabs.map((tab) => (
+            <TabsTrigger
+              key={tab.id}
+              value={tab.id}
+              className="data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none bg-transparent px-4 py-2"
+            >
+              {tab.title}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <div className="mt-6">
+          <TabsContent value="basic">
+            <Card>
+              <CardHeader>
+                <CardTitle>Basic Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Project Title</Label>
+                      <Input
+                        id="title"
+                        required
+                        value={formData.title}
+                        onChange={handleTitleChange}
+                        placeholder="e.g. Smart Home Automation System"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="slug">Slug</Label>
+                      <Input
+                        id="slug"
+                        required
+                        value={formData.slug}
+                        onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                        placeholder="smart-home-automation-system"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="categoryId">Category</Label>
+                      <Select
+                        value={formData.categoryId}
+                        onValueChange={(value) => setFormData({ ...formData, categoryId: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.id} value={cat.id.toString()}>
+                              {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="published">Status</Label>
+                      <Select
+                        value={formData.published ? "true" : "false"}
+                        onValueChange={(value) => setFormData({ ...formData, published: value === "true" })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="false">Draft</SelectItem>
+                          <SelectItem value="true">Published</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Featured Image URL</Label>
+                      <Input
+                        value={formData.featuredImage}
+                        onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
+                        placeholder="https://example.com/image.jpg"
+                      />
+                    </div>
+                    {formData.featuredImage && (
+                      <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
+                        <Image
+                          src={formData.featuredImage}
+                          alt="Preview"
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="excerpt">Excerpt</Label>
+                  <Textarea
+                    id="excerpt"
+                    value={formData.excerpt}
+                    onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                    placeholder="Brief description of the project..."
+                    rows={3}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="intro">
+            <Card>
+              <CardHeader>
+                <CardTitle>Introduction</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TiptapEditor
+                  content={formData.introduction}
+                  onChange={(content) => setFormData({ ...formData, introduction: content })}
+                  placeholder="Write an introduction for this project..."
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="knowledge">
+            <KnowledgeRequiredSection
+              items={formData.knowledgeRequired}
+              options={tutorials}
+              onChange={(items) => setFormData({ ...formData, knowledgeRequired: items })}
+            />
+          </TabsContent>
+
+          <TabsContent value="components">
+            <RequirementSection
+              title="Hardware components"
+              type="COMPONENT"
+              items={formData.componentsRequired}
+              options={tableComponents}
+              onChange={(items) => setFormData({ ...formData, componentsRequired: items })}
+            />
+          </TabsContent>
+
+          <TabsContent value="tools">
+            <RequirementSection
+              title="Tools Required"
+              type="TOOL"
+              items={formData.toolsRequired}
+              options={tableTools}
+              onChange={(items) => setFormData({ ...formData, toolsRequired: items })}
+            />
+          </TabsContent>
+
+          <TabsContent value="software">
+            <RequirementSection
+              title="Software Required"
+              type="SOFTWARE"
+              items={formData.softwareRequired}
+              options={tableSoftware}
+              onChange={(items) => setFormData({ ...formData, softwareRequired: items })}
+            />
+          </TabsContent>
+
+          <TabsContent value="steps">
+            <Card>
+              <CardHeader>
+                <CardTitle>Step by Step Instructions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TiptapEditor
+                  content={formData.stepByStep}
+                  onChange={(content) => setFormData({ ...formData, stepByStep: content })}
+                  placeholder="Provide step-by-step instructions for this project..."
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="circuit">
+            <CircuitDiagramSection
+              items={formData.circuitDiagram}
+              onChange={(items) => setFormData({ ...formData, circuitDiagram: items })}
+            />
+          </TabsContent>
+
+          <TabsContent value="code">
+            <CodeSnippetSection
+              items={formData.codeSnippets}
+              onChange={(items) => setFormData({ ...formData, codeSnippets: items })}
+            />
+          </TabsContent>
+        </div>
+      </Tabs>
+    </div>
+  );
+}
