@@ -46,30 +46,36 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12 max-w-7xl">
+      <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
         <Tabs defaultValue="tutorials" className="w-full">
-          <div className="flex justify-center mb-10">
-            <TabsList className="inline-flex h-12 items-center justify-center rounded-xl bg-white p-1 text-gray-500 shadow-sm border">
+          <div className="flex justify-center mb-6 md:mb-10 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-hide">
+            <TabsList className="inline-flex h-11 md:h-12 items-center justify-center rounded-xl bg-white p-1 text-gray-500 shadow-sm border min-w-max">
               <TabsTrigger 
                 value="tutorials" 
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 md:px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
               >
-                <BookOpen className="w-4 h-4 mr-2" />
-                Tutorials ({data?.tutorials?.length || 0})
+                <BookOpen className="w-4 h-4 mr-1.5 md:mr-2" />
+                <span className="hidden sm:inline">Tutorials</span>
+                <span className="sm:hidden">Tuts</span>
+                <span className="ml-1 text-[10px] md:text-xs opacity-80">({data?.tutorials?.length || 0})</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="projects" 
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 md:px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
               >
-                <Rocket className="w-4 h-4 mr-2" />
-                Projects ({data?.projects?.length || 0})
+                <Rocket className="w-4 h-4 mr-1.5 md:mr-2" />
+                <span className="hidden sm:inline">Projects</span>
+                <span className="sm:hidden">Proj</span>
+                <span className="ml-1 text-[10px] md:text-xs opacity-80">({data?.projects?.length || 0})</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="components" 
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-4 md:px-6 py-2 text-sm font-medium transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
               >
-                <Wrench className="w-4 h-4 mr-2" />
-                Components ({data?.components?.length || 0})
+                <Wrench className="w-4 h-4 mr-1.5 md:mr-2" />
+                <span className="hidden sm:inline">Components</span>
+                <span className="sm:hidden">Comp</span>
+                <span className="ml-1 text-[10px] md:text-xs opacity-80">({data?.components?.length || 0})</span>
               </TabsTrigger>
             </TabsList>
           </div>

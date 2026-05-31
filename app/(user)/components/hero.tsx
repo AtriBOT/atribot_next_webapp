@@ -30,12 +30,12 @@ export default function Hero() {
                <ShoppingCart className="mr-2 h-4 w-4" /> Buy Our Kits
               </Button>
               </Link>
-              <Link href="/Courses">
+              <Link href="/courses">
               <Button
                 variant="outline"
                 size="lg"
               >
-                <BookOpen className="mr-2 h-4 w-4" /> Learn More
+                <BookOpen className="mr-2 h-4 w-4" /> Explore Courses
               </Button>
               </Link>
             </div>
