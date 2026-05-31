@@ -2,7 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Edit, Trash2, MoreHorizontal, Eye, GripVertical } from "lucide-react";
+import { 
+  Plus, 
+  Search, 
+  Edit, 
+  Trash2, 
+  MoreHorizontal,
+  Filter,
+  Video,
+  GripVertical
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,42 +41,79 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
-import { getAllCourses, deleteCourse, updateCourse } from "./actions";
+import { getCourses, deleteCourse, updateCourse, updateCoursesOrder } from "./_actions";
+import { toast } from "sonner";
 
-interface Course {
-  id: number;
-  slug: string;
-  name: string;
-  description: string;
-  image: string | null;
-  whatYouWillLearn: string[] | null;
-  order: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export default function LearnPage() {
+export default function CoursesPage() {
+  const [courses, setCourses] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [courseToDelete, setCourseToDelete] = useState<number | null>(null);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [draggedCourse, setDraggedCourse] = useState<Course | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [draggedCourse, setDraggedCourse] = useState<any>(null);
   const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
-    loadCourses();
+    fetchCourses();
   }, []);
 
-  const loadCourses = async () => {
+  const fetchCourses = async () => {
+    setIsLoading(true);
     try {
-      const data = await getAllCourses();
+      const data = await getCourses();
       setCourses(data);
     } catch (error) {
-      console.error("Error loading courses:", error);
+      toast.error("Failed to fetch courses");
     } finally {
-      setLoading(false);
+      setIsLoading(false);
+    }
+  };
+
+  const handleDragStart = (course: any) => {
+    setDraggedCourse(course);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetCourse: any) => {
+    e.preventDefault();
+    if (!draggedCourse || draggedCourse.id === targetCourse.id) return;
+
+    setReordering(true);
+    try {
+      const newCourses = [...courses];
+      const draggedIndex = newCourses.findIndex(c => c.id === draggedCourse.id);
+      const targetIndex = newCourses.findIndex(c => c.id === targetCourse.id);
+      
+      if (draggedIndex !== -1 && targetIndex !== -1) {
+        // Remove dragged item from its original position
+        const [movedItem] = newCourses.splice(draggedIndex, 1);
+        // Insert it at the target position
+        newCourses.splice(targetIndex, 0, movedItem);
+        
+        // Prepare bulk update data - assign new orders based on the new array index
+        const updates = newCourses.map((course, index) => ({
+          id: course.id,
+          order: index
+        }));
+        
+        // Optimistically update UI
+        setCourses(newCourses.map((c, i) => ({ ...c, order: i })));
+        
+        // Update database
+        await updateCoursesOrder(updates);
+        
+        toast.success("Order updated");
+      }
+    } catch (error) {
+      console.error("Error updating course order:", error);
+      toast.error("Failed to update order");
+      fetchCourses(); // Revert on error
+    } finally {
+      setDraggedCourse(null);
+      setReordering(false);
     }
   };
 
@@ -82,72 +128,29 @@ export default function LearnPage() {
   };
 
   const confirmDelete = async () => {
-    if (courseToDelete) {
-      try {
-        await deleteCourse(courseToDelete);
-        await loadCourses();
-        setDeleteDialogOpen(false);
-        setCourseToDelete(null);
-      } catch (error) {
-        console.error("Error deleting course:", error);
-      }
-    }
-  };
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString();
-  };
-
-  const handleDragStart = (course: Course) => {
-    setDraggedCourse(course);
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
-
-  const handleDrop = async (e: React.DragEvent, targetCourse: Course) => {
-    e.preventDefault();
-    if (!draggedCourse || draggedCourse.id === targetCourse.id) return;
-
-    setReordering(true);
+    if (!courseToDelete) return;
+    
     try {
-      // Swap orders
-      const newCourses = [...courses];
-      const draggedIndex = newCourses.findIndex(c => c.id === draggedCourse.id);
-      const targetIndex = newCourses.findIndex(c => c.id === targetCourse.id);
-      
-      if (draggedIndex !== -1 && targetIndex !== -1) {
-        // Swap order values
-        const tempOrder = newCourses[draggedIndex].order;
-        newCourses[draggedIndex].order = newCourses[targetIndex].order;
-        newCourses[targetIndex].order = tempOrder;
-        
-        // Update both courses in database
-        await Promise.all([
-          updateCourse(draggedCourse.id, { order: newCourses[draggedIndex].order }),
-          updateCourse(targetCourse.id, { order: newCourses[targetIndex].order })
-        ]);
-        
-        // Refresh data to ensure correct ordering
-        await loadCourses();
-      }
+      await deleteCourse(courseToDelete);
+      toast.success("Course deleted successfully");
+      fetchCourses();
     } catch (error) {
-      console.error("Error updating course order:", error);
+      toast.error("Failed to delete course");
     } finally {
-      setDraggedCourse(null);
-      setReordering(false);
+      setDeleteDialogOpen(false);
+      setCourseToDelete(null);
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Courses</h1>
-          <p className="text-gray-500 mt-1">Manage your learning courses</p>
+          <p className="text-gray-500 mt-1">Manage your online courses and curriculum</p>
         </div>
-        <Link href="/admin/learn/new">
+        <Link href="/admin/courses/create">
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             New Course
@@ -155,18 +158,24 @@ export default function LearnPage() {
         </Link>
       </div>
 
+      {/* Courses Table */}
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <CardTitle>All Courses</CardTitle>
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Search courses..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-none">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Search courses..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 w-full sm:w-64"
+                />
+              </div>
+              <Button variant="outline" size="icon">
+                <Filter className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         </CardHeader>
@@ -175,18 +184,23 @@ export default function LearnPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Course Name</TableHead>
                   <TableHead>Slug</TableHead>
-                  <TableHead>Image</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>Order</TableHead>
+                  <TableHead>Created At</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredCourses.length === 0 ? (
+                {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                      Loading courses...
+                    </TableCell>
+                  </TableRow>
+                ) : filteredCourses.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
                       No courses found
                     </TableCell>
                   </TableRow>
@@ -204,26 +218,19 @@ export default function LearnPage() {
                       onDragOver={handleDragOver}
                       onDrop={(e) => handleDrop(e, course)}
                     >
-                      <TableCell>
+                      <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
                           {reordering ? (
                             <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600"></div>
                           ) : (
                             <GripVertical className="h-4 w-4 text-gray-400 cursor-move" />
                           )}
-                          {course.order}
+                          {course.name}
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium">{course.name}</TableCell>
-                      <TableCell className="text-sm text-gray-500">{course.slug}</TableCell>
-                      <TableCell>
-                        {course.image ? (
-                          <Badge variant="outline">Has Image</Badge>
-                        ) : (
-                          <span className="text-gray-400">No Image</span>
-                        )}
-                      </TableCell>
-                      <TableCell>{formatDate(course.createdAt)}</TableCell>
+                      <TableCell>{course.slug}</TableCell>
+                      <TableCell>{course.order}</TableCell>
+                      <TableCell>{new Date(course.createdAt).toLocaleDateString()}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -233,26 +240,25 @@ export default function LearnPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
-                              <Link href={`/admin/learn/${course.id}/edit`}>
+                              <Link href={`/admin/courses/${course.id}/edit`} className="flex items-center">
                                 <Edit className="h-4 w-4 mr-2" />
-                                Edit
+                                Edit Course
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link href={`/admin/learn/lessons?course=${course.id}`}>
-                                <Eye className="h-4 w-4 mr-2" />
+                              <Link href={`/admin/courses/${course.id}/lessons`} className="flex items-center">
+                                <Video className="h-4 w-4 mr-2" />
                                 Manage Lessons
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-red-600"
+                            <DropdownMenuItem 
+                              className="text-red-600 focus:text-red-600"
                               onClick={() => handleDelete(course.id)}
                             >
                               <Trash2 className="h-4 w-4 mr-2" />
-                              Delete
+                              Delete Course
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -266,12 +272,14 @@ export default function LearnPage() {
         </CardContent>
       </Card>
 
+      {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the course.
+              This action cannot be undone. This will permanently delete the course
+              and all of its lessons.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -16,6 +16,8 @@ import {
   Wrench, 
   Monitor,
   Menu,
+  Users,
+  User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -65,6 +67,11 @@ const menuItems = [
       { icon: Layers, label: "Categories", href: "/dashboard/projects/categories" }, 
     ] 
   }, 
+  { 
+    icon: User, 
+    label: "Profile", 
+    href: "/dashboard/profile", 
+  },
 ];
 
 

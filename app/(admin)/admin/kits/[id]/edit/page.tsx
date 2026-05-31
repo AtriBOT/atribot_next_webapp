@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getKitById, updateKit } from "../../actions";
-import { getAllCourses } from "../../../learn/actions";
+import { getAllCourses } from "../../../courses/_actions";
 import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
 import { ComponentManager } from "@/components/admin/ComponentManager";
 import { TestimonialManager } from "@/components/admin/TestimonialManager";

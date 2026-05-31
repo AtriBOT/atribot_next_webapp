@@ -1,5 +1,5 @@
 
-import { getAllCourses } from "../../../app/(admin)/admin/learn/actions";
+import { getAllCourses } from "../../(admin)/admin/courses/_actions";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";

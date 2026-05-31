@@ -1,9 +1,10 @@
 "use server";
 
 import { db } from "@/db";
-import { categories, components, tutorials, projects } from "@/db/schema";
+import { categories, components, tutorials, projects, authorProfiles, usersTable } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth } from "@clerk/nextjs/server";
 
 // --- Categories ---
 export async function getCategories(type?: string) {
@@ -61,18 +62,25 @@ export async function deleteCategory(id: number) {
 // --- Components ---
 export async function getComponents() {
   try {
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
     const data = await db
       .select({
         component: components,
         category: categories,
+        author: authorProfiles,
       })
       .from(components)
       .leftJoin(categories, eq(components.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(components.authorId, authorProfiles.userId))
+      .where(eq(components.authorId, dbUserId))
       .orderBy(components.createdAt);
     
     const result = data.map((d) => ({
       ...d.component,
       categorySlug: d.category?.slug,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -88,15 +96,18 @@ export async function getPublishedComponents() {
       .select({
         component: components,
         category: categories,
+        author: authorProfiles,
       })
       .from(components)
       .leftJoin(categories, eq(components.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(components.authorId, authorProfiles.userId))
       .where(eq(components.published, true))
       .orderBy(components.createdAt);
 
     const result = data.map((d) => ({
       ...d.component,
       categorySlug: d.category?.slug,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -108,7 +119,11 @@ export async function getPublishedComponents() {
 
 export async function getComponentById(id: number) {
   try {
-    const data = await db.select().from(components).where(eq(components.id, id));
+    const data = await db
+      .select()
+      .from(components)
+      .where(eq(components.id, id));
+
     if (data.length === 0) return { success: false, error: "Component not found" };
     return { success: true, data: data[0] };
   } catch (error) {
@@ -125,11 +140,13 @@ export async function getComponentBySlug(slug: string) {
         category: categories,
         tutorial: tutorials,
         project: projects,
+        author: authorProfiles,
       })
       .from(components)
       .leftJoin(categories, eq(components.categoryId, categories.id))
       .leftJoin(tutorials, eq(components.tutorialId, tutorials.id))
       .leftJoin(projects, eq(components.projectId, projects.id))
+      .leftJoin(authorProfiles, eq(components.authorId, authorProfiles.userId))
       .where(eq(components.slug, slug));
 
     if (data.length === 0) return { success: false, error: "Component not found" };
@@ -139,6 +156,7 @@ export async function getComponentBySlug(slug: string) {
       category: data[0].category,
       tutorial: data[0].tutorial,
       project: data[0].project,
+      author: data[0].author,
     };
 
     return { success: true, data: result };
@@ -202,11 +220,23 @@ export async function getComponentsByCategory(categoryId: number) {
   }
 }
 
+async function getDbUserId() {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return null;
+  
+  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
+  return user[0]?.id || null;
+}
+
 export async function createComponent(data: any) {
   try {
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
     const [component] = await db.insert(components).values({
       ...data,
       content: data.content || "",
+      authorId: dbUserId
     }).returning();
     revalidatePath("/dashboard/components/posts");
     return { success: true, data: component };
@@ -223,6 +253,9 @@ export async function updateComponent(id: number, data: any) {
       .set({ ...data, updatedAt: new Date() })
       .where(eq(components.id, id))
       .returning();
+
+    if (!component) return { success: false, error: "Component not found" };
+
     revalidatePath("/dashboard/components/posts");
     return { success: true, data: component };
   } catch (error) {
@@ -233,7 +266,13 @@ export async function updateComponent(id: number, data: any) {
 
 export async function deleteComponent(id: number) {
   try {
-    await db.delete(components).where(eq(components.id, id));
+    const [deletedComponent] = await db
+      .delete(components)
+      .where(eq(components.id, id))
+      .returning();
+
+    if (!deletedComponent) return { success: false, error: "Component not found" };
+
     revalidatePath("/dashboard/components/posts");
     return { success: true };
   } catch (error) {
@@ -245,7 +284,14 @@ export async function deleteComponent(id: number) {
 // --- Helpers for Tutorial/Project Links ---
 export async function getTutorials() {
   try {
-    const data = await db.select().from(tutorials).orderBy(tutorials.title);
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
+    const data = await db
+      .select()
+      .from(tutorials)
+      .where(eq(tutorials.authorId, dbUserId))
+      .orderBy(tutorials.title);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: "Failed to fetch tutorials" };
@@ -254,7 +300,14 @@ export async function getTutorials() {
 
 export async function getProjects() {
   try {
-    const data = await db.select().from(projects).orderBy(projects.title);
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
+    const data = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.authorId, dbUserId))
+      .orderBy(projects.title);
     return { success: true, data };
   } catch (error) {
     return { success: false, error: "Failed to fetch projects" };

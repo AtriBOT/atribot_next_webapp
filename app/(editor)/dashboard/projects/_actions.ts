@@ -1,9 +1,10 @@
 "use server";
 
 import { db } from "@/db";
-import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware } from "@/db/schema";
+import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable } from "@/db/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth } from "@clerk/nextjs/server";
 
 // --- Categories ---
 export async function getProjectCategories() {
@@ -60,19 +61,26 @@ export async function deleteProjectCategory(id: number) {
 // --- Projects ---
 export async function getProjects() {
   try {
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
     const data = await db
       .select({
         project: projects,
         category: categories,
+        author: authorProfiles,
       })
       .from(projects)
       .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
+      .where(eq(projects.authorId, dbUserId))
       .orderBy(projects.createdAt);
     
     const result = data.map((d) => ({
       ...d.project,
       categorySlug: d.category?.slug,
       categoryName: d.category?.name,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -88,9 +96,11 @@ export async function getPublishedProjects() {
       .select({
         project: projects,
         category: categories,
+        author: authorProfiles,
       })
       .from(projects)
       .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
       .where(eq(projects.published, true))
       .orderBy(projects.createdAt);
 
@@ -98,6 +108,7 @@ export async function getPublishedProjects() {
       ...d.project,
       categorySlug: d.category?.slug,
       categoryName: d.category?.name,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -109,7 +120,11 @@ export async function getPublishedProjects() {
 
 export async function getProjectById(id: number) {
   try {
-    const data = await db.select().from(projects).where(eq(projects.id, id));
+    const data = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, id));
+
     if (data.length === 0) return { success: false, error: "Project not found" };
     return { success: true, data: data[0] };
   } catch (error) {
@@ -118,9 +133,23 @@ export async function getProjectById(id: number) {
   }
 }
 
+async function getDbUserId() {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return null;
+  
+  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
+  return user[0]?.id || null;
+}
+
 export async function createProject(data: any) {
   try {
-    const [project] = await db.insert(projects).values(data).returning();
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
+    const [project] = await db.insert(projects).values({
+      ...data,
+      authorId: dbUserId
+    }).returning();
     revalidatePath("/dashboard/projects/posts");
     return { success: true, data: project };
   } catch (error) {
@@ -136,6 +165,9 @@ export async function updateProject(id: number, data: any) {
       .set({ ...data, updatedAt: new Date() })
       .where(eq(projects.id, id))
       .returning();
+
+    if (!project) return { success: false, error: "Project not found" };
+
     revalidatePath("/dashboard/projects/posts");
     return { success: true, data: project };
   } catch (error) {
@@ -146,7 +178,13 @@ export async function updateProject(id: number, data: any) {
 
 export async function deleteProject(id: number) {
   try {
-    await db.delete(projects).where(eq(projects.id, id));
+    const [deletedProject] = await db
+      .delete(projects)
+      .where(eq(projects.id, id))
+      .returning();
+
+    if (!deletedProject) return { success: false, error: "Project not found" };
+
     revalidatePath("/dashboard/projects/posts");
     return { success: true };
   } catch (error) {
@@ -161,14 +199,17 @@ export async function getProjectBySlug(slug: string) {
       .select({
         project: projects,
         category: categories,
+        author: authorProfiles,
       })
       .from(projects)
       .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
       .where(eq(projects.slug, slug));
 
     if (data.length === 0) return { success: false, error: "Project not found" };
     
     const project = data[0].project;
+    const author = data[0].author;
     
     // Resolve requirements
     const parseReqs = async (jsonStr: string | null, table: any) => {
@@ -201,7 +242,20 @@ export async function getProjectBySlug(slug: string) {
       try {
         const knowledgeIds = JSON.parse(project.knowledgeRequired).map((id: string) => parseInt(id)).filter((id: any) => !isNaN(id));
         if (knowledgeIds.length > 0) {
-          resolvedKnowledge = await db.select().from(tutorials).where(inArray(tutorials.id, knowledgeIds));
+          const tutorialsData = await db
+            .select({
+              tutorial: tutorials,
+              category: categories,
+            })
+            .from(tutorials)
+            .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+            .where(inArray(tutorials.id, knowledgeIds));
+          
+          resolvedKnowledge = tutorialsData.map(d => ({
+            ...d.tutorial,
+            category: d.category,
+            categorySlug: d.category?.slug,
+          }));
         }
       } catch (e) {
         resolvedKnowledge = [];
@@ -231,6 +285,7 @@ export async function getProjectBySlug(slug: string) {
     const result = {
       ...project,
       category: data[0].category,
+      author: author,
       resolvedComponents: components,
       resolvedTools: tools,
       resolvedSoftware: software,

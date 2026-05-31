@@ -2,13 +2,17 @@
 
 import { db } from "@/db";
 import { tableComponents, tableTools, tableSoftware } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth } from "@clerk/nextjs/server";
 
 // --- Components ---
 export async function getTableComponents() {
   try {
-    const components = await db.select().from(tableComponents).orderBy(tableComponents.createdAt);
+    const components = await db
+      .select()
+      .from(tableComponents)
+      .orderBy(tableComponents.createdAt);
     return { success: true, data: components };
   } catch (error) {
     console.error("Error fetching table components:", error);
@@ -18,7 +22,15 @@ export async function getTableComponents() {
 
 export async function createTableComponent(data: any) {
   try {
-    const [component] = await db.insert(tableComponents).values(data).returning();
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [component] = await db.insert(tableComponents).values({
+      name: data.name,
+      image: data.image || null,
+      postLink: data.postLink || null,
+      affiliateLink: data.affiliateLink || null,
+    }).returning();
     revalidatePath("/dashboard/posts-tables/components");
     return { success: true, data: component };
   } catch (error) {
@@ -29,11 +41,22 @@ export async function createTableComponent(data: any) {
 
 export async function updateTableComponent(id: number, data: any) {
   try {
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
     const [component] = await db
       .update(tableComponents)
-      .set(data)
+      .set({
+        name: data.name,
+        image: data.image || null,
+        postLink: data.postLink || null,
+        affiliateLink: data.affiliateLink || null,
+      })
       .where(eq(tableComponents.id, id))
       .returning();
+    
+    if (!component) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/components");
     return { success: true, data: component };
   } catch (error) {
@@ -44,7 +67,16 @@ export async function updateTableComponent(id: number, data: any) {
 
 export async function deleteTableComponent(id: number) {
   try {
-    await db.delete(tableComponents).where(eq(tableComponents.id, id));
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [deleted] = await db
+      .delete(tableComponents)
+      .where(eq(tableComponents.id, id))
+      .returning();
+
+    if (!deleted) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/components");
     return { success: true };
   } catch (error) {
@@ -56,7 +88,10 @@ export async function deleteTableComponent(id: number) {
 // --- Tools ---
 export async function getTableTools() {
   try {
-    const tools = await db.select().from(tableTools).orderBy(tableTools.createdAt);
+    const tools = await db
+      .select()
+      .from(tableTools)
+      .orderBy(tableTools.createdAt);
     return { success: true, data: tools };
   } catch (error) {
     console.error("Error fetching table tools:", error);
@@ -66,7 +101,14 @@ export async function getTableTools() {
 
 export async function createTableTool(data: any) {
   try {
-    const [tool] = await db.insert(tableTools).values(data).returning();
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [tool] = await db.insert(tableTools).values({
+      name: data.name,
+      image: data.image || null,
+      affiliateLink: data.affiliateLink || null,
+    }).returning();
     revalidatePath("/dashboard/posts-tables/tools");
     return { success: true, data: tool };
   } catch (error) {
@@ -77,11 +119,21 @@ export async function createTableTool(data: any) {
 
 export async function updateTableTool(id: number, data: any) {
   try {
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
     const [tool] = await db
       .update(tableTools)
-      .set(data)
+      .set({
+        name: data.name,
+        image: data.image || null,
+        affiliateLink: data.affiliateLink || null,
+      })
       .where(eq(tableTools.id, id))
       .returning();
+
+    if (!tool) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/tools");
     return { success: true, data: tool };
   } catch (error) {
@@ -92,7 +144,16 @@ export async function updateTableTool(id: number, data: any) {
 
 export async function deleteTableTool(id: number) {
   try {
-    await db.delete(tableTools).where(eq(tableTools.id, id));
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [deleted] = await db
+      .delete(tableTools)
+      .where(eq(tableTools.id, id))
+      .returning();
+
+    if (!deleted) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/tools");
     return { success: true };
   } catch (error) {
@@ -104,7 +165,10 @@ export async function deleteTableTool(id: number) {
 // --- Software ---
 export async function getTableSoftware() {
   try {
-    const software = await db.select().from(tableSoftware).orderBy(tableSoftware.createdAt);
+    const software = await db
+      .select()
+      .from(tableSoftware)
+      .orderBy(tableSoftware.createdAt);
     return { success: true, data: software };
   } catch (error) {
     console.error("Error fetching table software:", error);
@@ -114,7 +178,14 @@ export async function getTableSoftware() {
 
 export async function createTableSoftware(data: any) {
   try {
-    const [item] = await db.insert(tableSoftware).values(data).returning();
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [item] = await db.insert(tableSoftware).values({
+      name: data.name,
+      image: data.image || null,
+      link: data.link || null,
+    }).returning();
     revalidatePath("/dashboard/posts-tables/software");
     return { success: true, data: item };
   } catch (error) {
@@ -125,11 +196,21 @@ export async function createTableSoftware(data: any) {
 
 export async function updateTableSoftware(id: number, data: any) {
   try {
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
     const [item] = await db
       .update(tableSoftware)
-      .set(data)
+      .set({
+        name: data.name,
+        image: data.image || null,
+        link: data.link || null,
+      })
       .where(eq(tableSoftware.id, id))
       .returning();
+
+    if (!item) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/software");
     return { success: true, data: item };
   } catch (error) {
@@ -140,7 +221,16 @@ export async function updateTableSoftware(id: number, data: any) {
 
 export async function deleteTableSoftware(id: number) {
   try {
-    await db.delete(tableSoftware).where(eq(tableSoftware.id, id));
+    const { userId: clerkId } = await auth();
+    if (!clerkId) return { success: false, error: "Unauthorized" };
+
+    const [deleted] = await db
+      .delete(tableSoftware)
+      .where(eq(tableSoftware.id, id))
+      .returning();
+
+    if (!deleted) return { success: false, error: "Not found" };
+
     revalidatePath("/dashboard/posts-tables/software");
     return { success: true };
   } catch (error) {

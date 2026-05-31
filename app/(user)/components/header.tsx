@@ -159,7 +159,7 @@ export default function Header() {
                 
                           { label: "Tutorials", href: "/tutorials" },
                           { label: "Projects", href: "/projects" },
-                          { label: "Learn", href: "/learn" },
+                          { label: "Courses", href: "/courses" },
                           { label: "Kits", href: "/kits" },
                           { label: "About", href: "/about-us" },
                           { label: "Contact", href: "/contact-us" },

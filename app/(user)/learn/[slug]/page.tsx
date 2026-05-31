@@ -2,7 +2,7 @@
 
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../course";
-import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/learn/actions";
+import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/courses/_actions";
 import { getKitByCourseId } from "../../../(admin)/admin/kits/actions";
 import { Kit } from "@/app/(user)/kits/index";
 import { notFound } from "next/navigation";
@@ -251,46 +251,49 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
           <div className="lg:col-span-2">
             <div className="space-y-3">
               <h2 className="text-xl font-bold text-gray-900 mb-4">Course Lessons</h2>
-              {[...course.lessons].sort((a, b) => a.order - b.order).map((lesson) => (
-                <Link
-                  key={lesson.id}
-                  href={`/learn/${course.slug}/lesson/${lesson.id}`}
-                  className="block"
-                >
-                  <div className="rounded-lg border p-2 transition-all cursor-pointer hover:shadow-md bg-white border-gray-200 hover:border-blue-300">
-                    <div className="flex gap-4">
-                      {/* Thumbnail */}
-                      <div className="flex-shrink-0 h-20 rounded-md overflow-hidden bg-gray-100 relative">
-                        <img
-                          src={lesson.image}
-                          alt={lesson.title}
-                          className="w-full h-full object-cover"
-                        />
-                      
-                      </div>
+              {(() => {
+                const sortedLessons = [...course.lessons].sort((a, b) => a.order - b.order);
+                return sortedLessons.map((lesson, index) => (
+                  <Link
+                    key={lesson.id}
+                    href={`/learn/${course.slug}/lesson/${lesson.id}`}
+                    className="block"
+                  >
+                    <div className="rounded-lg border p-2 transition-all cursor-pointer hover:shadow-md bg-white border-gray-200 hover:border-blue-300">
+                      <div className="flex gap-4">
+                        {/* Thumbnail */}
+                        <div className="flex-shrink-0 h-20 rounded-md overflow-hidden bg-gray-100 relative">
+                          <img
+                            src={lesson.image}
+                            alt={lesson.title}
+                            className="w-full h-full object-cover"
+                          />
+                        
+                        </div>
 
-                      {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-xs font-semibold text-blue-600">Lesson {lesson.id}</span>
-                              {lesson.isPremium && (
-                                hasValidKey ? <LockOpen className="w-3 h-3 text-green-600" /> : <Lock className="w-3 h-3 text-gray-400" />
-                              )}
+                        {/* Content */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs font-semibold text-blue-600">Lesson {index + 1}</span>
+                                {lesson.isPremium && (
+                                  hasValidKey ? <LockOpen className="w-3 h-3 text-green-600" /> : <Lock className="w-3 h-3 text-gray-400" />
+                                )}
+                              </div>
+                              <h3 className="font-semibold text-gray-900 text-sm mb-1">{lesson.title}</h3>
+                              <p className="text-xs text-gray-600 line-clamp-2">{lesson.description}</p>
                             </div>
-                            <h3 className="font-semibold text-gray-900 text-sm mb-1">{lesson.title}</h3>
-                            <p className="text-xs text-gray-600 line-clamp-2">{lesson.description}</p>
-                          </div>
-                          <div className="flex-shrink-0 text-xs text-gray-500 font-medium">
-                            {lesson.duration}
+                            <div className="flex-shrink-0 text-xs text-gray-500 font-medium">
+                              {lesson.duration}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                ));
+              })()}
             </div>
           </div>
         </div>

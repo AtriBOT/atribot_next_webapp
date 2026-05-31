@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Cpu, List, Zap, CheckCircle2, Package, Rocket, BookOpen, Layers, Home, ChevronRight, Calendar } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
+import AuthorCard from "@/components/user/AuthorCard";
 import {
   Table,
   TableBody,
@@ -272,6 +273,8 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                 </div>
               </div>
             )}
+
+            {component.author && <AuthorCard author={component.author} />}
           </article>
 
           {/* Right Sidebar: Related Posts */}

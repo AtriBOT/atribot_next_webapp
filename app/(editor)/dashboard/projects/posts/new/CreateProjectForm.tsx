@@ -500,7 +500,7 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
         getTutorials(),
         getTableComponents(),
         getTableTools(),
-        getTableSoftware()
+        getTableSoftware(),
       ]);
 
       if (catRes.success) setCategories(catRes.data || []);

@@ -469,7 +469,7 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
         getCategories("tutorial"),
         getTableComponents(),
         getTableTools(),
-        getTableSoftware()
+        getTableSoftware(),
       ]);
 
       if (catRes.success) setCategories(catRes.data || []);

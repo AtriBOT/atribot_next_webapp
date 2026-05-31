@@ -2,7 +2,7 @@
 
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../../../course";
-import { getAllCourses, getLessonsByCourseId, getLessonById } from "../../../../../(admin)/admin/learn/actions";
+import { getAllCourses, getLessonsByCourseId, getLessonById } from "../../../../../(admin)/admin/courses/_actions";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
@@ -207,71 +207,74 @@ export default function LessonPage({
               </div>
               {/* Lesson List */}
               <div>
-                  {[...course.lessons].sort((a, b) => a.order - b.order).map((lesson: Lesson, index: number) => {
-                    const isCurrentLesson = lesson.id === currentLesson!.id;
-                    const isCompleted = index < currentLessonIndex;
+                  {(() => {
+                    const sortedLessons = [...course.lessons].sort((a, b) => a.order - b.order);
+                    return sortedLessons.map((lesson: Lesson, index: number) => {
+                      const isCurrentLesson = lesson.id === currentLesson!.id;
+                      const isCompleted = index < currentLessonIndex;
 
-                    return (
-                      <Link
-                        key={lesson.id}
-                        href={`/learn/${course.slug}/lesson/${lesson.id}`}
-                        className={`
-                          block p-3 border-b border-gray-100 transition-all
-                          ${isCurrentLesson
-                            ? 'bg-blue-50 border-l-4 border-l-blue-600'
-                            : 'hover:bg-gray-50 border-l-4 border-l-transparent'
-                          }
-                        `}
-                      >
-                        <div className="flex gap-3">
-                          {/* Thumbnail */}
-                          <div className="flex-shrink-0 w-24 h-14 rounded overflow-hidden bg-gray-200 relative">
-                            <img
-                              src={lesson.image}
-                              alt={lesson.title}
-                              className="w-full h-full object-cover"
-                            />
-                            {isCurrentLesson && (
-                              <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                                <Play className="w-5 h-5 text-white fill-white" />
-                              </div>
-                            )}
-                            {isCompleted && !isCurrentLesson && (
-                              <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                                <CheckCircle2 className="w-5 h-5 text-white" />
-                              </div>
-                            )}
-                          
-                          </div>
-
-                          {/* Content */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <p className="text-xs text-gray-500">
-                                    Lesson {lesson.id}
-                                  </p>
-                                  {lesson.isPremium && (
-                                    hasValidKey ? <LockOpen className="w-3 h-3 text-blue-600" /> : <Lock className="w-3 h-3 text-gray-400" />
-                                  )}
+                      return (
+                        <Link
+                          key={lesson.id}
+                          href={`/learn/${course.slug}/lesson/${lesson.id}`}
+                          className={`
+                            block p-3 border-b border-gray-100 transition-all
+                            ${isCurrentLesson
+                              ? 'bg-blue-50 border-l-4 border-l-blue-600'
+                              : 'hover:bg-gray-50 border-l-4 border-l-transparent'
+                            }
+                          `}
+                        >
+                          <div className="flex gap-3">
+                            {/* Thumbnail */}
+                            <div className="flex-shrink-0 w-24 h-14 rounded overflow-hidden bg-gray-200 relative">
+                              <img
+                                src={lesson.image}
+                                alt={lesson.title}
+                                className="w-full h-full object-cover"
+                              />
+                              {isCurrentLesson && (
+                                <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                  <Play className="w-5 h-5 text-white fill-white" />
                                 </div>
-                                <h3 className={`
-                                  text-sm font-medium line-clamp-2
-                                  ${isCurrentLesson ? 'text-blue-600' : 'text-gray-900'}
-                                `}>
-                                  {lesson.title}
-                                </h3>
+                              )}
+                              {isCompleted && !isCurrentLesson && (
+                                <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                  <CheckCircle2 className="w-5 h-5 text-white" />
+                                </div>
+                              )}
+                            
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <p className="text-xs text-gray-500">
+                                      Lesson {index + 1}
+                                    </p>
+                                    {lesson.isPremium && (
+                                      hasValidKey ? <LockOpen className="w-3 h-3 text-blue-600" /> : <Lock className="w-3 h-3 text-gray-400" />
+                                    )}
+                                  </div>
+                                  <h3 className={`
+                                    text-sm font-medium line-clamp-2
+                                    ${isCurrentLesson ? 'text-blue-600' : 'text-gray-900'}
+                                  `}>
+                                    {lesson.title}
+                                  </h3>
+                                </div>
+                                <span className="text-xs text-gray-500 flex-shrink-0">
+                                  {lesson.duration}
+                                </span>
                               </div>
-                              <span className="text-xs text-gray-500 flex-shrink-0">
-                                {lesson.duration}
-                              </span>
                             </div>
                           </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                        </Link>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
             </div>

@@ -1,9 +1,10 @@
 "use server";
 
 import { db } from "@/db";
-import { tutorials, categories, tableComponents, tableTools, tableSoftware } from "@/db/schema";
+import { tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable } from "@/db/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth } from "@clerk/nextjs/server";
 
 // --- Categories ---
 export async function getCategories(type?: string) {
@@ -60,19 +61,26 @@ export async function deleteCategory(id: number) {
 // --- Tutorials ---
 export async function getTutorials() {
   try {
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
     const data = await db
       .select({
         tutorial: tutorials,
         category: categories,
+        author: authorProfiles,
       })
       .from(tutorials)
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
+      .where(eq(tutorials.authorId, dbUserId))
       .orderBy(tutorials.createdAt);
     
     const result = data.map((d) => ({
       ...d.tutorial,
       categorySlug: d.category?.slug,
       categoryName: d.category?.name,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -88,9 +96,11 @@ export async function getPublishedTutorials() {
       .select({
         tutorial: tutorials,
         category: categories,
+        author: authorProfiles,
       })
       .from(tutorials)
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
       .where(eq(tutorials.published, true))
       .orderBy(tutorials.createdAt);
 
@@ -98,6 +108,7 @@ export async function getPublishedTutorials() {
       ...d.tutorial,
       categorySlug: d.category?.slug,
       categoryName: d.category?.name,
+      author: d.author,
     }));
 
     return { success: true, data: result };
@@ -109,7 +120,11 @@ export async function getPublishedTutorials() {
 
 export async function getTutorialById(id: number) {
   try {
-    const data = await db.select().from(tutorials).where(eq(tutorials.id, id));
+    const data = await db
+      .select()
+      .from(tutorials)
+      .where(eq(tutorials.id, id));
+    
     if (data.length === 0) return { success: false, error: "Tutorial not found" };
     return { success: true, data: data[0] };
   } catch (error) {
@@ -118,9 +133,23 @@ export async function getTutorialById(id: number) {
   }
 }
 
+async function getDbUserId() {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return null;
+  
+  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
+  return user[0]?.id || null;
+}
+
 export async function createTutorial(data: any) {
   try {
-    const [tutorial] = await db.insert(tutorials).values(data).returning();
+    const dbUserId = await getDbUserId();
+    if (!dbUserId) return { success: false, error: "User not found" };
+
+    const [tutorial] = await db.insert(tutorials).values({
+      ...data,
+      authorId: dbUserId
+    }).returning();
     revalidatePath("/dashboard/tutorials/posts");
     return { success: true, data: tutorial };
   } catch (error) {
@@ -136,6 +165,9 @@ export async function updateTutorial(id: number, data: any) {
       .set({ ...data, updatedAt: new Date() })
       .where(eq(tutorials.id, id))
       .returning();
+    
+    if (!tutorial) return { success: false, error: "Tutorial not found" };
+
     revalidatePath("/dashboard/tutorials/posts");
     return { success: true, data: tutorial };
   } catch (error) {
@@ -146,7 +178,13 @@ export async function updateTutorial(id: number, data: any) {
 
 export async function deleteTutorial(id: number) {
   try {
-    await db.delete(tutorials).where(eq(tutorials.id, id));
+    const [deletedTutorial] = await db
+      .delete(tutorials)
+      .where(eq(tutorials.id, id))
+      .returning();
+
+    if (!deletedTutorial) return { success: false, error: "Tutorial not found" };
+
     revalidatePath("/dashboard/tutorials/posts");
     return { success: true };
   } catch (error) {
@@ -161,14 +199,17 @@ export async function getTutorialBySlug(slug: string) {
       .select({
         tutorial: tutorials,
         category: categories,
+        author: authorProfiles,
       })
       .from(tutorials)
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
       .where(eq(tutorials.slug, slug));
 
     if (data.length === 0) return { success: false, error: "Tutorial not found" };
     
     const tutorial = data[0].tutorial;
+    const author = data[0].author;
     
     // Resolve requirements
     const parseReqs = async (jsonStr: string | null, table: any) => {
@@ -218,6 +259,7 @@ export async function getTutorialBySlug(slug: string) {
     const result = {
       ...tutorial,
       category: data[0].category,
+      author: author,
       resolvedComponents: components,
       resolvedTools: tools,
       resolvedSoftware: software,

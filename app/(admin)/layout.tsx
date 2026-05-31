@@ -78,13 +78,13 @@ export default function AdminLayout({
   }
 
   const allNavigation = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin'] },
+    { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin', 'editor'] },
     { name: "Articles", href: "/admin/articles", icon: FileText, roles: ['admin', 'editor'] },
-    { name: "Learn", href: "/admin/learn", icon: GraduationCap, roles: ['admin'] },
-    { name: "Kits", href: "/admin/kits", icon: Package, roles: ['admin'] },
+    { name: "Learn", href: "/admin/courses", icon: GraduationCap, roles: ['admin', 'editor'] },
+    { name: "Kits", href: "/admin/kits", icon: Package, roles: ['admin', 'editor'] },
     { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
     { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
-    { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin'] },
+    { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin', 'editor'] },
     { name: "Settings", href: "/admin/settings", icon: Settings, roles: ['admin'] },
   ];
 

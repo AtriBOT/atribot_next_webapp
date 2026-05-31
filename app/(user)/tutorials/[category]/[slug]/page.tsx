@@ -7,6 +7,8 @@ import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, 
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 import CodeBlock from "@/components/user/CodeBlock";
+import ImageBlock from "@/components/user/ImageBlock";
+import AuthorCard from "@/components/user/AuthorCard";
 import {
   Table,
   TableBody,
@@ -216,28 +218,18 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
       id: 'circuit-diagram', 
       title: 'Circuit Diagram', 
       content: tutorial.resolvedCircuits && tutorial.resolvedCircuits.length > 0 ? (
-        <div className="space-y-12 mt-8">
+        <div className="space-y-4 mt-6 not-prose">
           {tutorial.resolvedCircuits.map((item: any, idx: number) => {
             const url = typeof item === 'string' ? item : item.url;
             const comment = typeof item === 'string' ? null : item.comment;
             
             return (
-              <div key={idx} className="group">
-                {comment && (
-                  <h3 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-2">
-                    <div className="w-1.5 h-6 bg-blue-500 rounded-full" />
-                    {comment}
-                  </h3>
-                )}
-                <div className="relative overflow-hidden rounded-3xl border border-gray-100 shadow-sm group-hover:shadow-xl group-hover:border-blue-100 transition-all duration-500">
-                  <img
-                    src={url}
-                    alt={`Circuit Diagram ${idx + 1}`}
-                    className="w-full h-auto object-contain bg-gray-50/50 group-hover:scale-[1.02] transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                </div>
-              </div>
+              <ImageBlock 
+                key={idx}
+                title={comment || `Circuit Diagram ${idx + 1}`}
+                src={url}
+                alt={comment || `Circuit Diagram ${idx + 1}`}
+              />
             );
           })}
         </div>
@@ -412,6 +404,7 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
               ))}
             </div>
 
+            {tutorial.author && <AuthorCard author={tutorial.author} />}
           </article>
 
           {/* Right Sidebar: Related Posts */}

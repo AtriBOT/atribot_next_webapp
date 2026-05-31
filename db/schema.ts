@@ -13,6 +13,25 @@ export const usersTable = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const authorProfiles = pgTable("author_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique().references(() => usersTable.id, { onDelete: 'cascade' }),
+  displayName: varchar("display_name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  avatar: varchar("avatar", { length: 512 }),
+  bio: text("bio"),
+  shortBio: text("short_bio"),
+  website: varchar("website", { length: 512 }),
+  twitter: varchar("twitter", { length: 255 }),
+  linkedin: varchar("linkedin", { length: 255 }),
+  github: varchar("github", { length: 255 }),
+  youtube: varchar("youtube", { length: 255 }),
+  featuredImage: varchar("featured_image", { length: 512 }),
+  isPublic: boolean("is_public").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Posts Tables - Writing Helpers 
 export const tableComponents = pgTable("table_components", { 
   id: serial("id").primaryKey(), 
@@ -55,6 +74,7 @@ export const tutorials = pgTable("tutorials", {
   excerpt: text("excerpt"), 
   featuredImage: varchar("featured_image", { length: 512 }), 
   categoryId: integer("category_id").references(() => categories.id), 
+  authorId: integer("author_id").references(() => usersTable.id), 
   published: boolean("published").default(false).notNull(), 
   introduction: text("introduction"), 
   componentsRequired: text("components_required"), 
@@ -74,6 +94,7 @@ export const projects = pgTable("projects", {
   excerpt: text("excerpt"), 
   featuredImage: varchar("featured_image", { length: 512 }), 
   categoryId: integer("category_id").references(() => categories.id), 
+  authorId: integer("author_id").references(() => usersTable.id), 
   published: boolean("published").default(false).notNull(), 
   introduction: text("introduction"), 
   componentsRequired: text("components_required"), 
@@ -95,6 +116,7 @@ export const components = pgTable("components", {
   content: text("content").default("").notNull(),
   featuredImage: varchar("featured_image", { length: 512 }), 
   categoryId: integer("category_id").references(() => categories.id), 
+  authorId: integer("author_id").references(() => usersTable.id), 
   published: boolean("published").default(false).notNull(), 
   
   // New hardware specific fields 

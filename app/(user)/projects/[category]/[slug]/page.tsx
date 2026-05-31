@@ -7,6 +7,8 @@ import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, 
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 import CodeBlock from "@/components/user/CodeBlock";
+import ImageBlock from "@/components/user/ImageBlock";
+import AuthorCard from "@/components/user/AuthorCard";
 import {
   Table,
   TableBody,
@@ -191,36 +193,28 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       id: 'knowledge-required', 
       title: 'Knowledge Required', 
       content: project.resolvedKnowledge && project.resolvedKnowledge.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-1 gap-4 mt-6 not-prose">
           {project.resolvedKnowledge.map((tut: any) => (
             <Link 
               key={tut.id} 
               href={`/tutorials/${tut.categorySlug || 'uncategorized'}/${tut.slug}`}
-              className="group flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-2xl hover:shadow-xl hover:border-green-100 transition-all duration-300"
+              className="group block bg-white border border-gray-100 rounded-2xl p-5 transition-all hover:border-green-100 hover:shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
             >
-              <div className="relative h-20 w-32 flex-shrink-0 rounded-xl overflow-hidden bg-green-50 border border-gray-50 shadow-inner">
-                {tut.featuredImage ? (
-                  <Image 
-                    src={tut.featuredImage} 
-                    alt={tut.title} 
-                    fill 
-                    className="object-cover group-hover:scale-110 transition-transform duration-500" 
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <BookOpen className="h-8 w-8 text-green-200" />
-                  </div>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm md:text-base font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 leading-tight mb-2">
+              <div className="flex flex-col gap-2">
+                <div className="inline-flex items-center w-fit px-2.5 py-0.5 bg-green-50 text-green-700 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-100/50">
+                  {tut.category?.name || 'tutorial'}
+                </div>
+                <h4 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors leading-tight m-0">
                   {tut.title}
                 </h4>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black text-green-600 bg-green-50 px-2 py-0.5 rounded uppercase tracking-widest">
-                    Tutorial
-                  </span>
-                  <ArrowRight className="h-3 w-3 text-green-600 group-hover:translate-x-1 transition-transform duration-300" />
+                {tut.excerpt && (
+                  <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed mt-1 mb-0">
+                    {tut.excerpt}
+                  </p>
+                )}
+                <div className="flex items-center gap-1.5 text-green-600 text-[10px] font-black uppercase tracking-widest mt-3 group-hover:gap-2 transition-all">
+                  <span>Start Learning</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </div>
               </div>
             </Link>
@@ -258,28 +252,18 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       id: 'circuit-diagram', 
       title: 'Circuit Diagram', 
       content: project.resolvedCircuits && project.resolvedCircuits.length > 0 ? (
-        <div className="space-y-12 mt-8">
+        <div className="space-y-4 mt-6 not-prose">
           {project.resolvedCircuits.map((item: any, idx: number) => {
             const url = typeof item === 'string' ? item : item.url;
             const comment = typeof item === 'string' ? null : item.comment;
             
             return (
-              <div key={idx} className="group">
-                {comment && (
-                  <h3 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-2">
-                    <div className="w-1.5 h-6 bg-green-500 rounded-full" />
-                    {comment}
-                  </h3>
-                )}
-                <div className="relative overflow-hidden rounded-3xl border border-gray-100 shadow-sm group-hover:shadow-xl group-hover:border-green-100 transition-all duration-500">
-                  <img
-                    src={url}
-                    alt={`Circuit Diagram ${idx + 1}`}
-                    className="w-full h-auto object-contain bg-gray-50/50 group-hover:scale-[1.02] transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                </div>
-              </div>
+              <ImageBlock 
+                key={idx}
+                title={comment || `Circuit Diagram ${idx + 1}`}
+                src={url}
+                alt={comment || `Circuit Diagram ${idx + 1}`}
+              />
             );
           })}
         </div>
@@ -290,7 +274,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       id: 'code-explanation', 
       title: 'Source Code', 
       content: project.resolvedCode && project.resolvedCode.length > 0 ? (
-        <div className="space-y-4 mt-6">
+        <div className="space-y-4 mt-6 not-prose">
           {project.resolvedCode.map((item: any, idx: number) => (
             <CodeBlock 
               key={idx}
@@ -370,11 +354,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <span className="font-medium text-gray-900 line-clamp-1">{project.title}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-4">
           {/* Left Sidebar: Table of Contents */}
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">
+              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
                 ON THIS PAGE
               </h4>
               <TableOfContents sections={sections.map(({ id, title }) => ({ id, title }))} />
@@ -428,7 +412,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   <h2 className="text-3xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 tracking-tight">
                     {section.title}
                   </h2>
-                  <div className="prose prose-lg prose-green max-w-none text-gray-600 leading-relaxed">
+                  <div className="prose prose-lg prose-green max-w-none text-gray-600 leading-relaxed prose-headings:my-0 prose-p:my-0">
                     {typeof section.content === 'string' ? (
                       <div dangerouslySetInnerHTML={{ 
                         __html: section.content.replace(/<table/g, `
@@ -453,6 +437,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               ))}
             </div>
 
+            {project.author && <AuthorCard author={project.author} />}
           </article>
 
           {/* Right Sidebar: Related Projects */}
