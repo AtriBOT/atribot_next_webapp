@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Search, Menu, MoreHorizontal, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,12 +18,21 @@ import {
 
 
 export default function Header() {
+  const router = useRouter();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setMobileSearchOpen(false);
+    }
+  };
 
   useEffect(() => {
     if (isSignedIn && user) {
@@ -66,12 +75,12 @@ export default function Header() {
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Home</Link>
-            
+              <Link href="/components" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Docs</Link>
               <Link href="/tutorials" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Tutorials</Link>
               <Link href="/projects" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Projects</Link>
-              <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Learn</Link>
               <div className="hidden lg:flex items-center space-x-1">
-                <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
+                <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
+                <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Store</Link>
                 <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
                 <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
               </div>
@@ -85,7 +94,10 @@ export default function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem asChild>
-                      <Link href="/store" className="w-full">Kits</Link>
+                      <Link href="/courses" className="w-full">Courses</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/store" className="w-full">Store</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/about-us" className="w-full">About</Link>
@@ -99,7 +111,7 @@ export default function Header() {
             </nav>
 
             <div className="hidden md:flex items-center gap-3">
-              <div className="relative">
+              <form onSubmit={handleSearch} className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   type="text"
@@ -108,7 +120,7 @@ export default function Header() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="lg:w-48 md:w-28 xl:w-64 pl-10 rounded-full transition-all duration-200"
                 />
-              </div>
+              </form>
               {!isSignedIn && (
                 <SignInButton mode="modal">
                   <Button>Sign In</Button>
@@ -156,7 +168,6 @@ export default function Header() {
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
-                
                           { label: "Tutorials", href: "/tutorials" },
                           { label: "Projects", href: "/projects" },
                           { label: "Courses", href: "/courses" },
@@ -199,7 +210,7 @@ export default function Header() {
 
           {mobileSearchOpen && (
             <div className="md:hidden pb-4">
-              <div className="relative">
+              <form onSubmit={handleSearch} className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
                   type="text"
@@ -208,7 +219,7 @@ export default function Header() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 rounded-full"
                 />
-              </div>
+              </form>
             </div>
           )}
         </div>

@@ -3,7 +3,7 @@
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../course";
 import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/courses/_actions";
-import { getKitByCourseId } from "../../../(admin)/admin/kits/actions";
+import { getKitByCourseId } from "../../../(admin)/admin/store/actions";
 import { Kit } from "@/app/(user)/store/index";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
