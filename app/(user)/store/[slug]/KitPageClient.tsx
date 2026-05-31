@@ -369,7 +369,7 @@ export default function KitPageClient({ kit }: KitPageProps) {
                 </p>
                 <Button 
                   className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white"
-                  onClick={() => router.push(`/course/${kit.course?.slug || 'build-your-own-circuit'}`)}
+                  onClick={() => router.push(`/courses/${kit.course?.slug || 'build-your-own-circuit'}`)}
                 >
                   View Learning
                 </Button>
