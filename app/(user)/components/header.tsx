@@ -69,9 +69,9 @@ export default function Header() {
             
               <Link href="/tutorials" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Tutorials</Link>
               <Link href="/projects" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Projects</Link>
-              <Link href="/learn" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Learn</Link>
+              <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Learn</Link>
               <div className="hidden lg:flex items-center space-x-1">
-                <Link href="/kits" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
+                <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Kits</Link>
                 <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
                 <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
               </div>
@@ -85,7 +85,7 @@ export default function Header() {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
                     <DropdownMenuItem asChild>
-                      <Link href="/kits" className="w-full">Kits</Link>
+                      <Link href="/store" className="w-full">Kits</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/about-us" className="w-full">About</Link>
