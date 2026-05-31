@@ -73,7 +73,7 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     
     // Auto-insert dashes
     let formatted = "";

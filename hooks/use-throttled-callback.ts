@@ -1,7 +1,7 @@
 import throttle from "lodash.throttle"
 
 import { useUnmount } from "@/hooks/use-unmount"
-import { useMemo } from "react"
+import { useMemo, useRef, useEffect } from "react"
 
 interface ThrottleSettings {
   leading?: boolean | undefined
@@ -32,10 +32,15 @@ export function useThrottledCallback<T extends (...args: any[]) => any>(
   cancel: () => void
   flush: () => void
 } {
+  const fnRef = useRef(fn)
+
+  useEffect(() => {
+    fnRef.current = fn
+  }, [fn])
+
   const handler = useMemo(
-    () => throttle<T>(fn, wait, options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    dependencies
+    () => throttle<T>(((...args: any[]) => fnRef.current(...args)) as T, wait, options),
+    [wait, options]
   )
 
   useUnmount(() => {

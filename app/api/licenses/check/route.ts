@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ hasAccess: license.length > 0 })
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error checking license:', error)
     return NextResponse.json({ error: 'Failed to check license' }, { status: 500 })
   }

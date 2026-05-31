@@ -13,6 +13,10 @@ export interface CursorVisibilityOptions {
   /**
    * Reference to the toolbar element that may obscure the cursor
    */
+  toolbarRef?: React.RefObject<HTMLElement | null>
+  /**
+   * Optional manual overlay height to account for
+   */
   overlayHeight?: number
 }
 
@@ -21,12 +25,14 @@ export interface CursorVisibilityOptions {
  * Automatically scrolls the window when the cursor would be hidden by the toolbar.
  *
  * @param options.editor The Tiptap editor instance
- * @param options.overlayHeight Toolbar height to account for
+ * @param options.toolbarRef Reference to the toolbar element
+ * @param options.overlayHeight Optional manual overlay height
  * @returns The bounding rect of the body
  */
 export function useCursorVisibility({
   editor,
-  overlayHeight = 0,
+  toolbarRef,
+  overlayHeight: manualOverlayHeight = 0,
 }: CursorVisibilityOptions) {
   const { height: windowHeight } = useWindowSize()
   const rect = useBodyRect({
@@ -41,6 +47,9 @@ export function useCursorVisibility({
 
       const { state, view } = editor
       if (!view.hasFocus()) return
+
+      // Calculate actual overlay height
+      const overlayHeight = manualOverlayHeight || (toolbarRef?.current?.getBoundingClientRect().height ?? 0)
 
       // Get current cursor position coordinates
       const { from } = state.selection
@@ -65,7 +74,7 @@ export function useCursorVisibility({
     }
 
     ensureCursorVisibility()
-  }, [editor, overlayHeight, windowHeight, rect.height])
+  }, [editor, toolbarRef, manualOverlayHeight, windowHeight, rect.height])
 
   return rect
 }

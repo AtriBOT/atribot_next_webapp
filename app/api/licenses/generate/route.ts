@@ -39,8 +39,8 @@ export async function POST(request: Request) {
 
     const inserted = await db.insert(licenseKeys).values(rows).returning()
     return NextResponse.json(inserted)
-  } catch (error: any) {
-    console.error('Error generating license keys:', error)
-    return NextResponse.json({ error: error.message || 'Failed to generate license keys' }, { status: 500 })
+  } catch (error) {
+    console.error('Error generating licenses:', error)
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to generate license keys' }, { status: 500 })
   }
 }

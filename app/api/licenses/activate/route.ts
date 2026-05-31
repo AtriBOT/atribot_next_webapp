@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       courseId: licenseData.courseId 
     })
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error activating license:', error)
     return NextResponse.json({ error: 'Failed to activate license' }, { status: 500 })
   }

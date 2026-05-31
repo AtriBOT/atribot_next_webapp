@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       message: 'License deactivated successfully' 
     })
 
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error deactivating license:', error)
     return NextResponse.json({ error: 'Failed to deactivate license' }, { status: 500 })
   }

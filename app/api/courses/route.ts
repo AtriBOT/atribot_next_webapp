@@ -10,7 +10,7 @@ export async function GET() {
     }).from(coursesTable)
     
     return NextResponse.json(courses)
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error fetching courses:', error)
     return NextResponse.json({ error: 'Failed to fetch courses' }, { status: 500 })
   }

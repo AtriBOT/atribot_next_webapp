@@ -19,7 +19,9 @@ export function useTiptapEditor(providedEditor?: Editor | null): {
   const { editor: coreEditor } = useCurrentEditor()
   const mainEditor = providedEditor ?? coreEditor
 
-  const [storageEditor, setStorageEditor] = useState<Editor | null>(null)
+  const [storageEditor, setStorageEditor] = useState<Editor | null>(() =>
+    mainEditor ? getActivePageEditor(mainEditor) : null
+  )
 
   useEffect(() => {
     if (!mainEditor) {
@@ -27,10 +29,10 @@ export function useTiptapEditor(providedEditor?: Editor | null): {
       return
     }
 
-    const updateHandler = () =>
-      setStorageEditor(getActivePageEditor(mainEditor))
-
-    updateHandler()
+    const updateHandler = () => {
+      const activeEditor = getActivePageEditor(mainEditor)
+      setStorageEditor((prev) => (prev === activeEditor ? prev : activeEditor))
+    }
 
     mainEditor.on("update", updateHandler)
     mainEditor.on("selectionUpdate", updateHandler)

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       .where(eq(licenseKeys.id, updated.id))
 
     return NextResponse.json(result)
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error assigning license:', error)
     return NextResponse.json({ error: 'Failed to assign license' }, { status: 500 })
   }

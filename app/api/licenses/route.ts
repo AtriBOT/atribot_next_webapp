@@ -20,7 +20,7 @@ export async function GET() {
       .orderBy(desc(licenseKeys.createdAt))
     
     return NextResponse.json(licenses)
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error fetching licenses:', error)
     return NextResponse.json({ error: 'Failed to fetch licenses' }, { status: 500 })
   }

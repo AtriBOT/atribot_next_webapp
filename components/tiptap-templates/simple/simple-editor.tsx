@@ -256,7 +256,7 @@ export function SimpleEditor({
 
   const rect = useCursorVisibility({
     editor,
-    overlayHeight: toolbarRef.current?.getBoundingClientRect().height ?? 0,
+    toolbarRef,
   })
 
   useEffect(() => {
