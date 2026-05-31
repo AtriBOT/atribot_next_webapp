@@ -123,7 +123,7 @@ export default function Header() {
               </form>
               {!isSignedIn && (
                 <SignInButton mode="modal">
-                  <Button>Sign In</Button>
+                  <Button variant="blue" >Sign In</Button>
                 </SignInButton>
               )}
               {isSignedIn && <UserButton />}
@@ -191,7 +191,7 @@ export default function Header() {
                     <div className="p-4 border-t border-gray-100">
                       {!isSignedIn ? (
                         <SignInButton mode="modal">
-                          <Button className="w-full h-12 text-base font-bold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-all">
+                          <Button variant="blue" className="w-full h-12 text-base font-bold">
                             Sign In
                           </Button>
                         </SignInButton>

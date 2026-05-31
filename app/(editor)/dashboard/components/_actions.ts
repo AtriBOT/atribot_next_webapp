@@ -80,6 +80,7 @@ export async function getComponents() {
     const result = data.map((d) => ({
       ...d.component,
       categorySlug: d.category?.slug,
+      categoryName: d.category?.name,
       author: d.author,
     }));
 
@@ -107,6 +108,7 @@ export async function getPublishedComponents() {
     const result = data.map((d) => ({
       ...d.component,
       categorySlug: d.category?.slug,
+      categoryName: d.category?.name,
       author: d.author,
     }));
 

@@ -23,7 +23,7 @@ export function KitPopup({ kit, open, onOpenChange }: KitPopupProps) {
   if (!kit) return null;
 
   const handleViewKit = () => {
-    window.open(`/s/${kit.slug}`, '_blank');
+    window.open(`/store/${kit.slug}`, '_blank');
   };
 
   const formatPrice = (price: number) => {
@@ -97,8 +97,8 @@ export function KitPopup({ kit, open, onOpenChange }: KitPopupProps) {
           </div>
           <Button 
               onClick={handleViewKit}
-              className="w-full border-blue-600 text-blue-600 hover:bg-blue-50"
-              variant="outline"
+              variant="blue"
+              className="w-full"
             >
               <ExternalLink className="w-4 h-4 mr-2" /> View Complete Kit Details
             </Button>

@@ -163,9 +163,10 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
               Cancel
             </Button>
             <Button
+              variant="blue"
               type="submit"
               disabled={licenseKey.length !== 19 || isLoading || success}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+              className="flex-1"
             >
               {isLoading ? "Activating..." : success ? "Success!" : "Activate"}
             </Button>

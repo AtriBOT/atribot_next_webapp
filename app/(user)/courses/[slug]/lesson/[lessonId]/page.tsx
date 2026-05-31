@@ -11,7 +11,7 @@ import { LicenseActivationModal } from "@/components/license-activation-modal";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
-import { LessonDetailSkeleton } from "@/components/Courses/skeletons";
+import { LessonDetailSkeleton } from "@/components/courses/skeletons";
 
 export default function LessonPage({ 
   params 
@@ -170,7 +170,7 @@ export default function LessonPage({
                       </p>
                       <Button
                         onClick={() => setIsLicenseModalOpen(true)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        variant="blue"
                       >
                         Enter License Key
                       </Button>
@@ -200,7 +200,7 @@ export default function LessonPage({
             {/* Sidebar - Playlist */}
             <div className="lg:col-span-1">
               <div className="flex items-center gap-2 mb-4">
-                <Link href={`/Courses/${course.slug}`}>
+                <Link href={`/courses/${course.slug}`}>
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
                 </Link>
                 <h1 className="text-xl font-bold text-gray-900">{course.title}</h1>

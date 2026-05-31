@@ -29,44 +29,34 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/articles">Articles</Link></li>
-              <li><Link href="/courses">Courses</Link></li>
-              <li><Link href="/store">Store</Link></li>
+              <li><Link href="/" className="hover:text-blue-400 transition-colors">Home</Link></li>
+              <li><Link href="/courses" className="hover:text-blue-400 transition-colors">Courses</Link></li>
+              <li><Link href="/store" className="hover:text-blue-400 transition-colors">Store</Link></li>
+              <li><Link href="/about-us" className="hover:text-blue-400 transition-colors">About Us</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Resources</h3>
             <ul className="space-y-2">
-              <li><Link href="/components">Components</Link></li>
-              <li><Link href="/tutorials">Tutorials</Link></li>
-              <li><Link href="/projects">Projects</Link></li>
-              <li><Link href="/blogs">Blogs</Link></li>
+              <li><Link href="/components" className="hover:text-blue-400 transition-colors">Components</Link></li>
+              <li><Link href="/tutorials" className="hover:text-blue-400 transition-colors">Tutorials</Link></li>
+              <li><Link href="/projects" className="hover:text-blue-400 transition-colors">Projects</Link></li>
+              <li><Link href="/contact-us" className="hover:text-blue-400 transition-colors">Contact Us</Link></li>
             </ul>
           </div>
           
           <div>
-            <h3 className="text-lg font-semibold mb-4">Company</h3>
+            <h3 className="text-lg font-semibold mb-4">Legal</h3>
             <ul className="space-y-2 text-sm text-gray-300">
-              <li><Link href="/about-us">About Us</Link></li>
-              <li><Link href="/contact-us">Contact Us</Link></li>
+              <li><Link href="/terms-conditions" className="hover:text-blue-400 transition-colors">Terms & Conditions</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-blue-400 transition-colors">Privacy Policy</Link></li>
             </ul>
           </div>
         </div>
         
-        <div className="mt-8 pt-8 border-t border-gray-800">
-          <div className="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 gap-4">
-            <p>&copy; 2024 AtriBOT. All rights reserved.</p>
-            <div className="flex gap-6">
-              <Link href="/terms-conditions" className="hover:text-white transition-colors duration-200">
-                Terms and Conditions
-              </Link>
-              <Link href="/privacy-policy" className="hover:text-white transition-colors duration-200">
-                Privacy Policy
-              </Link>
-            </div>
-          </div>
+        <div className="mt-8 pt-8 border-t border-gray-800 text-center md:text-left">
+          <p className="text-sm text-gray-400">&copy; {new Date().getFullYear()} AtriBOT. All rights reserved.</p>
         </div>
       </div>
     </footer>

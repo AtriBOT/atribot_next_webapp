@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, ChevronLeft, ChevronRight, Star, ChevronDown, ChevronUp, Share2 } from "lucide-react";
-import { FaWhatsapp } from 'react-icons/fa';
+import { FaBluetoothB, FaWhatsapp } from 'react-icons/fa';
 import { Kit } from "../index";
 
 interface KitPageProps {
@@ -235,22 +235,20 @@ export default function KitPageClient({ kit }: KitPageProps) {
 
             {/* Buttons */}
             <div className="flex flex-col gap-3">
-              <Button size="lg" className="w-full">
-               <ShoppingCart className="w-5 h-5 mr-2" /> Buy Now
+              <Button variant="blue">
+                <ShoppingCart className="w-5 h-5 mr-2" /> Buy Now
               </Button>
               <div className="flex gap-3">
                 <Button
-                  variant="outline"
-                  size="lg"
-                  className="flex-1 bg-green-500 text-white hover:bg-green-600 hover:text-white"
+                  variant="green"
+                  className="w-full"
                   onClick={handleWhatsAppEnquiry}
                 >
                   <FaWhatsapp className="w-5 h-5 mr-2" /> Enquiry
                 </Button>
                 <Button
-                  variant="outline"
-                  size="lg"
-                  className="flex-1 border-blue-600 text-blue-600 hover:bg-blue-50"
+                  variant="blueOutline"
+                  className="w-full"
                   onClick={handleWhatsAppShare}
                 >
                   <Share2 className="w-5 h-5 mr-2" /> Share
@@ -368,7 +366,8 @@ export default function KitPageClient({ kit }: KitPageProps) {
                     : "Learn electronics and robotics through fun hands-on STEM activities designed for beginners and young innovators."}
                 </p>
                 <Button 
-                  className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white"
+                  variant="blue"
+                  className="w-full"
                   onClick={() => router.push(`/courses/${kit.course?.slug || 'build-your-own-circuit'}`)}
                 >
                   View Learning
@@ -531,13 +530,11 @@ export default function KitPageClient({ kit }: KitPageProps) {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100">
+              <Button variant="orange">
                 <ShoppingCart className="w-5 h-5 mr-2" /> Buy Now
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="bg-green-500 text-white hover:bg-green-600 hover:text-white border-green-500"
+              <Button variant="green"
+                
                 onClick={handleWhatsAppEnquiry}
               >
                 <FaWhatsapp className="w-5 h-5 mr-2" /> Enquiry on WhatsApp

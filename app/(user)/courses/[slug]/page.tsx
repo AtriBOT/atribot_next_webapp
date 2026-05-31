@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { CourseDetailSkeleton } from "@/components/Courses/skeletons";
+import { CourseDetailSkeleton } from "@/components/courses/skeletons";
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
@@ -219,22 +219,20 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
 
                 {/* CTA Buttons */}
                 <div className="space-y-3 pt-2">
-                  <Link href={`/Courses/${course.slug}/lesson/${[...course.lessons].sort((a, b) => a.order - b.order)[0]?.id}`} className="block">
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6 text-base">
-                      <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
+                  <Link href={`/courses/${course.slug}/lesson/${[...course.lessons].sort((a, b) => a.order - b.order)[0]?.id}`} className="block">
+                    <Button variant="super" className="w-full">
+                     Start Learning
                     </Button>
                   </Link>
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <Button 
-                      variant="outline" 
-                      className={`rounded-xl py-4 text-sm ${hasValidKey ? 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100 hover:border-red-300' : 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100 hover:border-blue-300'}`}
+                      variant="red"
                       onClick={() => hasValidKey ? setIsDeactivateDialogOpen(true) : setIsLicenseModalOpen(true)}
                     >
                       <Package className="w-4 h-4 mr-2" /> {hasValidKey ? "Deactivate License" : "I Have a Kit"}
                     </Button>
                     <Button 
-                      variant="outline" 
-                      className="rounded-xl py-4 text-sm bg-green-50 text-green-600 border-green-200 hover:bg-green-100 hover:border-green-300"
+                      variant="green"
                       onClick={() => kit ? setIsKitPopupOpen(true) : console.log("No kit available")}
                       disabled={!kit}
                     >
@@ -256,7 +254,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                 return sortedLessons.map((lesson, index) => (
                   <Link
                     key={lesson.id}
-                    href={`/Courses/${course.slug}/lesson/${lesson.id}`}
+                    href={`/courses/${course.slug}/lesson/${lesson.id}`}
                     className="block"
                   >
                     <div className="rounded-lg border p-2 transition-all cursor-pointer hover:shadow-md bg-white border-gray-200 hover:border-blue-300">

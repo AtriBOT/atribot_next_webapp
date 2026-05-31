@@ -57,170 +57,172 @@ export default function ContactUs() {
   };
 
   return (
-    <>
-      {/* Contact Form Section */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center mb-12 animate-fade-in-up">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">Contact Us</h2>
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <div className="w-24 h-1 bg-blue-600 rounded-full"></div>
-              <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-            </div>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+    <div className="bg-[#f7f7f7] min-h-screen font-nunito pb-20">
+      {/* Header Section */}
+      <section className="py-16 bg-white border-b-4 border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="animate-fade-in-up">
+            <h1 className="text-4xl md:text-6xl font-black text-gray-900 mb-4 tracking-tight">
+              Say <span className="text-[#1cb0f6]">Hello!</span>
+            </h1>
+            <p className="text-xl md:text-2xl text-gray-600 font-bold max-w-2xl mx-auto">
+              Have a question or just want to chat about robots? We're all ears!
             </p>
           </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in-up animation-delay-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Contact Information */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Get in Touch</CardTitle>
-                <CardDescription>Reach out to us through any of these channels</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-5 h-5 text-blue-600" />
+          <div className="space-y-8 animate-fade-in-up">
+            <div className="bg-white p-8 rounded-[2.5rem] border-b-8 border-r-4 border-gray-200">
+              <h2 className="text-3xl font-black text-gray-900 mb-8">Get in Touch</h2>
+              
+              <div className="space-y-8">
+                <div className="flex items-center gap-6 group">
+                  <div className="w-16 h-16 bg-[#ce82ff] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#b571e0] transition-transform group-hover:scale-110">
+                    <Mail className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900">Email</h3>
-                    <p className="text-gray-600">atribot360@gmail.com</p>
+                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Email Us</h3>
+                    <p className="text-xl font-bold text-gray-700">atribot360@gmail.com</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5 text-blue-600" />
+                <div className="flex items-center gap-6 group">
+                  <div className="w-16 h-16 bg-[#58cc02] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#46a302] transition-transform group-hover:scale-110">
+                    <Phone className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900">Phone</h3>
-                    <p className="text-gray-600">+91 7207517297</p>
+                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Call Us</h3>
+                    <p className="text-xl font-bold text-gray-700">+91 7207517297</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-blue-600" />
+                <div className="flex items-start gap-6 group">
+                  <div className="w-16 h-16 bg-[#ffc800] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#e5b400] transition-transform group-hover:scale-110">
+                    <MapPin className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900">Address</h3>
-                    <p className="text-gray-600">
-                      R&R Colony, pudi<br />
-                      Atchutapuram, Visakhapatnam<br />
-                      Andhra Pradesh, India<br />
-                      pin code: 531011
+                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Visit Us</h3>
+                    <p className="text-xl font-bold text-gray-700 leading-relaxed">
+                      R&R Colony, pudi, Atchutapuram<br />
+                      Visakhapatnam, Andhra Pradesh<br />
+                      India - 531011
                     </p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="bg-gradient-to-br from-blue-600 to-purple-600 text-white border-0">
-              <CardContent className="pt-6">
-                <h3 className="text-xl font-bold mb-4">Need Quick Help?</h3>
-                <p className="text-blue-100 mb-6">
-                  Check out our FAQ section or browse our tutorials for instant answers to common questions.
-                </p>
-                <Button variant="secondary" asChild>
-                  <a href="/Courses">Browse Tutorials</a>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="bg-[#1cb0f6] p-8 rounded-[2.5rem] border-b-8 border-r-4 border-[#1899d6] text-white">
+              <h3 className="text-2xl font-black mb-4">Need Quick Help?</h3>
+              <p className="text-lg font-bold mb-8 opacity-90">
+                Check out our FAQ section or browse our tutorials for instant answers!
+              </p>
+              <Button 
+                variant="secondary" 
+                asChild
+                className="bg-white text-[#1cb0f6] hover:bg-gray-100 font-black text-lg py-6 px-8 rounded-2xl border-b-4 border-gray-200 active:border-b-0 active:translate-y-1 transition-all"
+              >
+                <a href="/courses">Browse Tutorials</a>
+              </Button>
+            </div>
           </div>
 
           {/* Contact Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Send us a Message</CardTitle>
-              <CardDescription>We'll get back to you as soon as possible</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {submitSuccess && (
-                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl">
-                  <p className="text-green-800 font-medium">Thank you! Your message has been sent successfully.</p>
-                </div>
-              )}
+          <div className="bg-white p-8 md:p-12 rounded-[3rem] border-b-8 border-r-4 border-gray-200 animate-fade-in-up animation-delay-200">
+            <h2 className="text-3xl font-black text-gray-900 mb-8">Send a Message</h2>
+            
+            {submitSuccess && (
+              <div className="mb-8 p-6 bg-[#d7ffb7] border-b-4 border-[#58cc02] rounded-2xl animate-bounce">
+                <p className="text-[#46a302] font-black text-lg flex items-center gap-2">
+                  <span className="text-2xl">🎉</span> Awesome! Your message is on its way!
+                </p>
+              </div>
+            )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    placeholder="John Doe"
-                  />
-                </div>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-lg font-black text-gray-700">Full Name</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  placeholder="What should we call you?"
+                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="john@example.com"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-lg font-black text-gray-700">Email Address</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  placeholder="Where can we reach you?"
+                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    required
-                    placeholder="How can we help you?"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="subject" className="text-lg font-black text-gray-700">Subject</Label>
+                <Input
+                  id="subject"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  required
+                  placeholder="What's on your mind?"
+                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="message">Message</Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows={5}
-                    placeholder="Tell us more about your inquiry..."
-                    className="h-[200px]"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="message" className="text-lg font-black text-gray-700">Message</Label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  placeholder="Tell us everything..."
+                  className="min-h-[150px] rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg p-6 transition-all resize-none"
+                />
+              </div>
 
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <svg className="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4 mr-2" />
-                      Send Message
-                    </>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className={`w-full h-16 rounded-2xl font-black text-xl transition-all border-b-8 active:border-b-0 active:translate-y-2 ${
+                  isSubmitting 
+                    ? "bg-gray-200 text-gray-400 border-gray-300" 
+                    : "bg-[#58cc02] text-white border-[#46a302] hover:bg-[#61e002]"
+                }`}
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+                    Sending...
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-2">
+                    <Send className="w-6 h-6" />
+                    Send Message
+                  </div>
+                )}
+              </Button>
+            </form>
+          </div>
         </div>
-        </div>
-   </>
+      </div>
+    </div>
   );
 }
   
