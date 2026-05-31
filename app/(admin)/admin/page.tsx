@@ -56,8 +56,8 @@ export default function AdminDashboard() {
 
   const quickActions = [
     { name: "Create Article", href: "/admin/articles/new", description: "Add a new article" },
-    { name: "Add Course", href: "/admin/learn/new", description: "Create a new course" },
-    { name: "Add Kit", href: "/admin/kits/new", description: "List a new kit" },
+    { name: "Add Course", href: "/admin/courses/new", description: "Create a new course" },
+    { name: "Add Kit", href: "/admin/store/new", description: "List a new kit" },
     { name: "View Inquiries", href: "/admin/contact", description: "Check messages" },
   ];
 

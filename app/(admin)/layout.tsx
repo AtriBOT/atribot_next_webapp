@@ -81,7 +81,7 @@ export default function AdminLayout({
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin', 'editor'] },
     { name: "Articles", href: "/admin/articles", icon: FileText, roles: ['admin', 'editor'] },
     { name: "Learn", href: "/admin/courses", icon: GraduationCap, roles: ['admin', 'editor'] },
-    { name: "Kits", href: "/admin/kits", icon: Package, roles: ['admin', 'editor'] },
+    { name: "Kits", href: "/admin/store", icon: Package, roles: ['admin', 'editor'] },
     { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
     { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
     { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin', 'editor'] },

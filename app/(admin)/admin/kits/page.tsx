@@ -153,7 +153,7 @@ export default function KitsPage() {
           <h1 className="text-3xl font-bold text-gray-900">Robotics Kits</h1>
           <p className="text-gray-500 mt-1">Manage your robotics kit inventory</p>
         </div>
-        <Link href="/admin/kits/new">
+        <Link href="/admin/store/new">
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             New Kit
@@ -253,7 +253,7 @@ export default function KitsPage() {
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
-                              <Link href={`/admin/kits/${kit.id}/edit`}>
+                              <Link href={`/admin/store/${kit.id}/edit`}>
                                 <Edit className="h-4 w-4 mr-2" />
                                 Edit
                               </Link>

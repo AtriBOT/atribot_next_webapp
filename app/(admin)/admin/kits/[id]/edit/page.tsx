@@ -97,7 +97,7 @@ export default function EditKitPage() {
     } catch (error) {
       console.error("Error loading kit:", error);
       alert("Error loading kit. Please try again.");
-      router.push("/admin/kits");
+      router.push("/admin/store");
     } finally {
       setLoading(false);
     }
@@ -189,7 +189,7 @@ export default function EditKitPage() {
       };
 
       await updateKit(kitId, data);
-      router.push("/admin/kits");
+      router.push("/admin/store");
     } catch (error) {
       console.error("Error updating kit:", error);
       alert("Error updating kit. Please try again.");
@@ -210,7 +210,7 @@ export default function EditKitPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/admin/kits">
+          <Link href="/admin/store">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-5 w-5" />
             </Button>

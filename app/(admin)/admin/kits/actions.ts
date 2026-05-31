@@ -110,8 +110,8 @@ export async function createKit(data: {
     updatedAt: new Date(),
   }).returning();
   
-  revalidatePath("/admin/kits");
-  revalidatePath("/kits");
+  revalidatePath("/admin/store");
+  revalidatePath("/store");
   return kit;
 }
 
@@ -137,9 +137,9 @@ export async function updateKit(id: number, data: {
     .where(eq(kitsTable.id, id))
     .returning();
   
-  revalidatePath("/admin/kits");
-  revalidatePath("/kits");
-  revalidatePath(`/kits/${data.slug || kit.slug}`);
+  revalidatePath("/admin/store");
+  revalidatePath("/store");
+  revalidatePath(`/store/${data.slug || kit.slug}`);
   return kit;
 }
 
@@ -191,7 +191,7 @@ export async function deleteKit(id: number) {
   
   await db.delete(kitsTable).where(eq(kitsTable.id, id));
   
-  revalidatePath("/admin/kits");
-  revalidatePath("/kits");
+  revalidatePath("/admin/store");
+  revalidatePath("/store");
   return { success: true };
 }

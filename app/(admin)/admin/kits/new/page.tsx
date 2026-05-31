@@ -96,7 +96,7 @@ export default function NewKitPage() {
       };
 
       await createKit(data);
-      router.push("/admin/kits");
+      router.push("/admin/store");
     } catch (error) {
       console.error("Error saving kit:", error);
       alert("Error saving kit. Please try again.");
@@ -109,7 +109,7 @@ export default function NewKitPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/admin/kits">
+          <Link href="/admin/store">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-5 w-5" />
             </Button>

@@ -124,7 +124,7 @@ export default function ContactUs() {
                   Check out our FAQ section or browse our tutorials for instant answers to common questions.
                 </p>
                 <Button variant="secondary" asChild>
-                  <a href="/learn">Browse Tutorials</a>
+                  <a href="/Courses">Browse Tutorials</a>
                 </Button>
               </CardContent>
             </Card>

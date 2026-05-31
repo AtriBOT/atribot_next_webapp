@@ -11,7 +11,7 @@ import { LicenseActivationModal } from "@/components/license-activation-modal";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
-import { LessonDetailSkeleton } from "@/components/learn/skeletons";
+import { LessonDetailSkeleton } from "@/components/Courses/skeletons";
 
 export default function LessonPage({ 
   params 
@@ -200,7 +200,7 @@ export default function LessonPage({
             {/* Sidebar - Playlist */}
             <div className="lg:col-span-1">
               <div className="flex items-center gap-2 mb-4">
-                <Link href={`/learn/${course.slug}`}>
+                <Link href={`/Courses/${course.slug}`}>
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
                 </Link>
                 <h1 className="text-xl font-bold text-gray-900">{course.title}</h1>
@@ -216,7 +216,7 @@ export default function LessonPage({
                       return (
                         <Link
                           key={lesson.id}
-                          href={`/learn/${course.slug}/lesson/${lesson.id}`}
+                          href={`/courses/${course.slug}/lesson/${lesson.id}`}
                           className={`
                             block p-3 border-b border-gray-100 transition-all
                             ${isCurrentLesson

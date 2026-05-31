@@ -22,7 +22,7 @@ export default function Hero() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-             <Link href="/kits">
+             <Link href="/store">
               <Button
                 variant="default"
                 size="lg"
@@ -30,7 +30,7 @@ export default function Hero() {
                <ShoppingCart className="mr-2 h-4 w-4" /> Buy Our Kits
               </Button>
               </Link>
-              <Link href="/learn">
+              <Link href="/Courses">
               <Button
                 variant="outline"
                 size="lg"

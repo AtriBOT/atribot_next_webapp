@@ -217,7 +217,7 @@ export default function AboutUs() {
                 Get in Touch
               </a>
               <a
-                href="/learn"
+                href="/course"
                 className="inline-flex items-center justify-center px-8 py-4 bg-white text-blue-600 font-semibold rounded-xl border-2 border-blue-600 hover:bg-blue-50 transition-all duration-300 hover:scale-105 hover:shadow-lg"
               >
                 Explore Courses

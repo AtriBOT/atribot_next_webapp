@@ -1,6 +1,6 @@
 "use client";
 
-import { Kit } from "@/app/(user)/kits/index";
+import { Kit } from "@/app/(user)/store/index";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,7 +23,7 @@ export function KitPopup({ kit, open, onOpenChange }: KitPopupProps) {
   if (!kit) return null;
 
   const handleViewKit = () => {
-    window.open(`/kits/${kit.slug}`, '_blank');
+    window.open(`/s/${kit.slug}`, '_blank');
   };
 
   const formatPrice = (price: number) => {

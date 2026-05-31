@@ -4,7 +4,7 @@ import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../course";
 import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/courses/_actions";
 import { getKitByCourseId } from "../../../(admin)/admin/kits/actions";
-import { Kit } from "@/app/(user)/kits/index";
+import { Kit } from "@/app/(user)/store/index";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PlayCircle, ShoppingCart, Package, Lock, LockOpen } from "lucide-react";
@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { CourseDetailSkeleton } from "@/components/learn/skeletons";
+import { CourseDetailSkeleton } from "@/components/Courses/skeletons";
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
@@ -219,7 +219,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
 
                 {/* CTA Buttons */}
                 <div className="space-y-3 pt-2">
-                  <Link href={`/learn/${course.slug}/lesson/${[...course.lessons].sort((a, b) => a.order - b.order)[0]?.id}`} className="block">
+                  <Link href={`/Courses/${course.slug}/lesson/${[...course.lessons].sort((a, b) => a.order - b.order)[0]?.id}`} className="block">
                     <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6 text-base">
                       <PlayCircle className="w-5 h-5 mr-2" /> Start Learning
                     </Button>
@@ -256,7 +256,7 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
                 return sortedLessons.map((lesson, index) => (
                   <Link
                     key={lesson.id}
-                    href={`/learn/${course.slug}/lesson/${lesson.id}`}
+                    href={`/Courses/${course.slug}/lesson/${lesson.id}`}
                     className="block"
                   >
                     <div className="rounded-lg border p-2 transition-all cursor-pointer hover:shadow-md bg-white border-gray-200 hover:border-blue-300">

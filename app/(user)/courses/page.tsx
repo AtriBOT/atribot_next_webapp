@@ -40,7 +40,7 @@ export default async function Learn() {
               </p>
 
               {/* Button */}
-              <Link href={`/learn/${course.slug}`} className="block mt-4">
+              <Link href={`/course/${course.slug}`} className="block mt-4">
                 <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors duration-300 flex items-center justify-center gap-2 group">
                   Start Learning
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

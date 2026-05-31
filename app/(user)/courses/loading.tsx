@@ -1,4 +1,4 @@
-import { CourseListSkeleton } from "@/components/learn/skeletons";
+import { CourseListSkeleton } from "@/components/Courses/skeletons";
 
 export default function LearnLoading() {
   return <CourseListSkeleton />;

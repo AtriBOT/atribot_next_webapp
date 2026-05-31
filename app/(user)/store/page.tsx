@@ -41,7 +41,7 @@ export default async function Kits() {
                   </p>
 
                   {/* Button */}
-                  <Link href={`/kits/${kit.slug}`} className="block mt-4">
+                  <Link href={`/store/${kit.slug}`} className="block mt-4">
                     <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors duration-300 flex items-center justify-center gap-2 group">
                       Know more about kit
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
