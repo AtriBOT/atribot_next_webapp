@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { CourseDetailSkeleton } from "@/components/courses/skeletons";
+import { CourseDetailSkeleton } from "@/components/courses/course-skeletons";
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);

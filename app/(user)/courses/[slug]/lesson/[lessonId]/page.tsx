@@ -11,7 +11,7 @@ import { LicenseActivationModal } from "@/components/license-activation-modal";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
-import { LessonDetailSkeleton } from "@/components/courses/skeletons";
+import { LessonDetailSkeleton } from "@/components/courses/course-skeletons";
 
 export default function LessonPage({ 
   params 
