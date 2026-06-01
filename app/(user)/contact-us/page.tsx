@@ -4,10 +4,10 @@
 
 import { useState } from "react";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 
 export default function ContactUs() {
@@ -57,108 +57,106 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="bg-[#f7f7f7] min-h-screen font-nunito pb-20">
-      {/* Header Section */}
-      <section className="py-16 bg-white border-b-4 border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="animate-fade-in-up">
-            <h1 className="text-4xl md:text-6xl font-black text-gray-900 mb-4 tracking-tight">
-              Say <span className="text-[#1cb0f6]">Hello!</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-600 font-bold max-w-2xl mx-auto">
-              Have a question or just want to chat about robots? We're all ears!
-            </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in-up">
+      {/* Academy Style Hero */}
+      <div className="text-center mb-16">
+        <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6">
+          <Mail className="w-4 h-4" />
+          Get in Touch
+        </div>
+        <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight">
+          Say <span className="text-blue-600">Hello!</span>
+        </h1>
+        <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          Have a question or just want to chat about robots? We're all ears and ready to help you on your robotics journey.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        {/* Contact Information & Help */}
+        <div className="space-y-8">
+          {/* Main Contact Card */}
+          <div className="bg-white rounded-[3rem] border border-gray-100 p-10 shadow-sm relative overflow-hidden group">
+            {/* Decorative Blobs */}
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-blue-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity"></div>
+            <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-purple-50 rounded-full blur-2xl opacity-50"></div>
+            
+            <div className="relative z-10 space-y-10">
+              <div>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">Contact Info</h2>
+                <p className="text-gray-500">Reach out to us through any of these channels. We're here to help!</p>
+              </div>
+
+              <div className="space-y-10">
+                {[
+                  { 
+                    title: "Email Us", 
+                    value: "atribot360@gmail.com", 
+                    icon: Mail, 
+                    bg: "bg-purple-50",
+                    text: "text-purple-600"
+                  },
+                  { 
+                    title: "Call Us", 
+                    value: "+91 7207517297", 
+                    icon: Phone, 
+                    bg: "bg-green-50",
+                    text: "text-green-600"
+                  },
+                  { 
+                    title: "Visit Us", 
+                    value: "R&R Colony, pudi, Atchutapuram, Visakhapatnam, AP - 531011", 
+                    icon: MapPin, 
+                    bg: "bg-orange-50",
+                    text: "text-orange-600"
+                  }
+                ].map((item, i) => (
+                  <div key={i} className="flex items-start gap-6 group/item">
+                    <div className={`w-14 h-14 ${item.bg} rounded-2xl flex items-center justify-center shrink-0 group-hover/item:scale-110 group-hover/item:rotate-3 transition-all duration-300`}>
+                      <item.icon className={`w-7 h-7 ${item.text}`} />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{item.title}</h3>
+                      <p className="text-lg font-bold text-gray-900 group-hover/item:text-blue-600 transition-colors leading-relaxed">
+                        {item.value}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Information */}
-          <div className="space-y-8 animate-fade-in-up">
-            <div className="bg-white p-8 rounded-[2.5rem] border-b-8 border-r-4 border-gray-200">
-              <h2 className="text-3xl font-black text-gray-900 mb-8">Get in Touch</h2>
-              
-              <div className="space-y-8">
-                <div className="flex items-center gap-6 group">
-                  <div className="w-16 h-16 bg-[#ce82ff] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#b571e0] transition-transform group-hover:scale-110">
-                    <Mail className="w-8 h-8 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Email Us</h3>
-                    <p className="text-xl font-bold text-gray-700">atribot360@gmail.com</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-6 group">
-                  <div className="w-16 h-16 bg-[#58cc02] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#46a302] transition-transform group-hover:scale-110">
-                    <Phone className="w-8 h-8 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Call Us</h3>
-                    <p className="text-xl font-bold text-gray-700">+91 7207517297</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-6 group">
-                  <div className="w-16 h-16 bg-[#ffc800] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#e5b400] transition-transform group-hover:scale-110">
-                    <MapPin className="w-8 h-8 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-gray-400 uppercase tracking-wider">Visit Us</h3>
-                    <p className="text-xl font-bold text-gray-700 leading-relaxed">
-                      R&R Colony, pudi, Atchutapuram<br />
-                      Visakhapatnam, Andhra Pradesh<br />
-                      India - 531011
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#1cb0f6] p-8 rounded-[2.5rem] border-b-8 border-r-4 border-[#1899d6] text-white">
-              <h3 className="text-2xl font-black mb-4">Need Quick Help?</h3>
-              <p className="text-lg font-bold mb-8 opacity-90">
-                Check out our FAQ section or browse our tutorials for instant answers!
+        {/* Contact Form Card */}
+        <div className="bg-white p-8 md:p-10 rounded-[3rem] border border-gray-100 shadow-sm">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8">Send a Message</h2>
+          
+          {submitSuccess && (
+            <div className="mb-8 p-6 bg-green-50 border border-green-100 rounded-2xl animate-in fade-in slide-in-from-top-4 duration-500">
+              <p className="text-green-700 font-bold flex items-center gap-2">
+                <span className="text-2xl">🎉</span> Awesome! Your message is on its way!
               </p>
-              <Button 
-                variant="secondary" 
-                asChild
-                className="bg-white text-[#1cb0f6] hover:bg-gray-100 font-black text-lg py-6 px-8 rounded-2xl border-b-4 border-gray-200 active:border-b-0 active:translate-y-1 transition-all"
-              >
-                <a href="/courses">Browse Tutorials</a>
-              </Button>
             </div>
-          </div>
+          )}
 
-          {/* Contact Form */}
-          <div className="bg-white p-8 md:p-12 rounded-[3rem] border-b-8 border-r-4 border-gray-200 animate-fade-in-up animation-delay-200">
-            <h2 className="text-3xl font-black text-gray-900 mb-8">Send a Message</h2>
-            
-            {submitSuccess && (
-              <div className="mb-8 p-6 bg-[#d7ffb7] border-b-4 border-[#58cc02] rounded-2xl animate-bounce">
-                <p className="text-[#46a302] font-black text-lg flex items-center gap-2">
-                  <span className="text-2xl">🎉</span> Awesome! Your message is on its way!
-                </p>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-lg font-black text-gray-700">Full Name</Label>
+                <Label htmlFor="name" className="text-sm font-bold text-gray-700 ml-1">Full Name</Label>
                 <Input
                   id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  placeholder="What should we call you?"
-                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
+                  placeholder="Your Name"
+                  className="h-12 rounded-xl border-gray-100 bg-gray-50 focus:bg-white focus:ring-blue-600/20 font-medium transition-all"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-lg font-black text-gray-700">Email Address</Label>
+                <Label htmlFor="email" className="text-sm font-bold text-gray-700 ml-1">Email Address</Label>
                 <Input
                   id="email"
                   name="email"
@@ -166,60 +164,57 @@ export default function ContactUs() {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  placeholder="Where can we reach you?"
-                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
+                  placeholder="hello@example.com"
+                  className="h-12 rounded-xl border-gray-100 bg-gray-50 focus:bg-white focus:ring-blue-600/20 font-medium transition-all"
                 />
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="subject" className="text-lg font-black text-gray-700">Subject</Label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  placeholder="What's on your mind?"
-                  className="h-14 rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg px-6 transition-all"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="subject" className="text-sm font-bold text-gray-700 ml-1">Subject</Label>
+              <Input
+                id="subject"
+                name="subject"
+                value={formData.subject}
+                onChange={handleChange}
+                required
+                placeholder="How can we help?"
+                className="h-12 rounded-xl border-gray-100 bg-gray-50 focus:bg-white focus:ring-blue-600/20 font-medium transition-all"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="message" className="text-lg font-black text-gray-700">Message</Label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                  placeholder="Tell us everything..."
-                  className="min-h-[150px] rounded-2xl border-2 border-b-4 border-gray-200 focus:border-[#1cb0f6] focus:ring-0 font-bold text-lg p-6 transition-all resize-none"
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="message" className="text-sm font-bold text-gray-700 ml-1">Message</Label>
+              <Textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
+                placeholder="Tell us everything..."
+                className="min-h-[150px] rounded-xl border-gray-100 bg-gray-50 focus:bg-white focus:ring-blue-600/20 font-medium transition-all resize-none"
+              />
+            </div>
 
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className={`w-full h-16 rounded-2xl font-black text-xl transition-all border-b-8 active:border-b-0 active:translate-y-2 ${
-                  isSubmitting 
-                    ? "bg-gray-200 text-gray-400 border-gray-300" 
-                    : "bg-[#58cc02] text-white border-[#46a302] hover:bg-[#61e002]"
-                }`}
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin" />
-                    Sending...
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-center gap-2">
-                    <Send className="w-6 h-6" />
-                    Send Message
-                  </div>
-                )}
-              </Button>
-            </form>
-          </div>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              variant="blue"
+              className="w-full"
+            >
+              {isSubmitting ? (
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin" />
+                  Sending...
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-2">
+                  <Send className="w-5 h-5" />
+                  Send Message
+                </div>
+              )}
+            </Button>
+          </form>
         </div>
       </div>
     </div>

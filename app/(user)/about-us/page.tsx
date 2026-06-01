@@ -189,7 +189,7 @@ export default function AboutUs() {
               </Button>
             </Link>
             <Link href="/courses">
-              <Button variant="outline" size="lg" className="rounded-xl px-10 py-6 text-lg font-bold border-white text-white hover:bg-white hover:text-gray-900 w-full sm:w-auto">
+              <Button variant="blueOutline" size="lg" >
                 Explore Courses
               </Button>
             </Link>
