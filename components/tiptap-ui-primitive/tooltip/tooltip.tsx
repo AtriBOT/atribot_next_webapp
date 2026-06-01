@@ -7,6 +7,7 @@ import {
   isValidElement,
   useContext,
   useMemo,
+  useRef,
   useState,
   version,
 } from "react"
@@ -83,12 +84,8 @@ function useTooltip({
   const open = controlledOpen ?? uncontrolledOpen
   const setOpen = setControlledOpen ?? setUncontrolledOpen
 
-  const data = useFloating({
-    placement,
-    open,
-    onOpenChange: setOpen,
-    whileElementsMounted: autoUpdate,
-    middleware: [
+  const middleware = useMemo(
+    () => [
       offset(4),
       flip({
         crossAxis: placement.includes("-"),
@@ -97,35 +94,74 @@ function useTooltip({
       }),
       shift({ padding: 4 }),
     ],
+    [placement]
+  )
+
+  const data = useFloating({
+    placement,
+    open,
+    onOpenChange: setOpen,
+    whileElementsMounted: autoUpdate,
+    middleware,
   })
 
   const context = data.context
 
-  const hover = useHover(context, {
-    mouseOnly: true,
-    move: false,
-    restMs: delay,
-    enabled: controlledOpen == null,
-    delay: {
-      close: closeDelay,
-    },
-  })
-  const focus = useFocus(context, {
-    enabled: controlledOpen == null,
-  })
-  const dismiss = useDismiss(context)
-  const role = useRole(context, { role: "tooltip" })
+  const hoverOptions = useMemo(
+    () => ({
+      mouseOnly: true,
+      move: false,
+      restMs: delay,
+      enabled: controlledOpen == null,
+      delay: {
+        close: closeDelay,
+      },
+    }),
+    [delay, controlledOpen, closeDelay]
+  )
 
-  const interactions = useInteractions([hover, focus, dismiss, role])
+  const focusOptions = useMemo(
+    () => ({
+      enabled: controlledOpen == null,
+    }),
+    [controlledOpen]
+  )
+
+  const roleOptions = useMemo(() => ({ role: "tooltip" as const }), [])
+
+  const hover = useHover(context, hoverOptions)
+  const focus = useFocus(context, focusOptions)
+  const dismiss = useDismiss(context)
+  const role = useRole(context, roleOptions)
+
+  const interactionHooks = useMemo(
+    () => [hover, focus, dismiss, role],
+    [hover, focus, dismiss, role]
+  )
+  const interactions = useInteractions(interactionHooks)
 
   return useMemo(
     () => ({
       open,
       setOpen,
-      ...interactions,
+      getReferenceProps: interactions.getReferenceProps,
+      getFloatingProps: interactions.getFloatingProps,
+      refs: data.refs,
+      elements: data.elements,
+      floatingStyles: data.floatingStyles,
+      update: data.update,
       ...data,
     }),
-    [open, setOpen, interactions, data]
+    [
+      open,
+      setOpen,
+      interactions.getReferenceProps,
+      interactions.getFloatingProps,
+      data.refs,
+      data.elements,
+      data.floatingStyles,
+      data.update,
+    ]
   )
 }
 
@@ -167,14 +203,37 @@ export function Tooltip({ children, ...props }: TooltipProviderProps) {
 export const TooltipTrigger = forwardRef<HTMLElement, TooltipTriggerProps>(
   function TooltipTrigger({ children, asChild = false, ...props }, propRef) {
     const context = useTooltipContext()
-    const childrenRef = isValidElement(children)
+    const childrenRef = (asChild && isValidElement(children))
       ? parseInt(version, 10) >= 19
         ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (children as { props: { ref?: React.Ref<any> } }).props.ref
         : // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (children as any).ref
       : undefined
-    const ref = useMergeRefs([context.refs.setReference, propRef, childrenRef])
+
+    const propRefRef = useRef(propRef)
+    const childrenRefRef = useRef(childrenRef)
+
+    propRefRef.current = propRef
+    childrenRefRef.current = childrenRef
+
+    const stableRef = useMemo(() => (node: HTMLElement | null) => {
+      if (!node) {
+        context.refs.setReference(null)
+      } else if (context.elements.reference !== node) {
+        context.refs.setReference(node)
+      }
+      
+      const p = propRefRef.current
+      if (typeof p === "function") p(node)
+      else if (p) (p as any).current = node
+
+      const c = childrenRefRef.current
+      if (typeof c === "function") c(node)
+      else if (c) (c as any).current = node
+    }, [context.refs.setReference])
+
+    const ref = useMergeRefs([stableRef])
 
     if (asChild && isValidElement(children)) {
       const dataAttributes = {
@@ -184,19 +243,21 @@ export const TooltipTrigger = forwardRef<HTMLElement, TooltipTriggerProps>(
       return cloneElement(
         children,
         context.getReferenceProps({
-          ref,
           ...props,
           ...(typeof children.props === "object" ? children.props : {}),
           ...dataAttributes,
+          ref,
         })
       )
     }
 
     return (
       <button
-        ref={ref}
         data-tooltip-state={context.open ? "open" : "closed"}
-        {...context.getReferenceProps(props)}
+        {...context.getReferenceProps({
+          ...props,
+          ref,
+        })}
       >
         {children}
       </button>
@@ -210,7 +271,22 @@ export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
     propRef
   ) {
     const context = useTooltipContext()
-    const ref = useMergeRefs([context.refs.setFloating, propRef])
+    
+    const propRefRef = useRef(propRef)
+     propRefRef.current = propRef
+ 
+     const stableRef = useMemo(() => (node: HTMLDivElement | null) => {
+        if (!node) {
+          context.refs.setFloating(null)
+        } else if (context.elements.floating !== node) {
+          context.refs.setFloating(node)
+        }
+        const p = propRefRef.current
+      if (typeof p === "function") p(node)
+      else if (p) (p as any).current = node
+    }, [context.refs.setFloating])
+
+    const ref = useMergeRefs([stableRef])
 
     if (!context.open) return null
 

@@ -3,18 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Cpu, List, Zap, CheckCircle2, Package, Rocket, BookOpen, Layers, Home, ChevronRight, Calendar } from "lucide-react";
+import { Cpu, Rocket, BookOpen, Home, ChevronRight, Calendar, User } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
-import AuthorCard from "@/components/user/AuthorCard";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 interface ComponentPageProps {
   params: Promise<{
@@ -76,13 +67,13 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
   }
 
   const sections = [
-    { id: 'introduction', title: 'Introduction', content: component.introduction, icon: Cpu },
-    { id: 'main-parts', title: 'Main Parts', content: component.mainParts, icon: Layers },
-    { id: 'pinouts', title: 'Pinouts', content: component.pinout, icon: List },
-    { id: 'specifications', title: 'Specifications', content: component.specifications, icon: Zap },
-    { id: 'working-principle', title: 'Working Principle', content: component.workingPrinciple, icon: CheckCircle2 },
-    { id: 'advantage-disadvantage', title: 'Advantages & Disadvantages', content: component.advantageDisadvantage, icon: List },
-    { id: 'applications', title: 'Applications', content: component.applications, icon: Package },
+    { id: 'introduction', title: 'Introduction', content: component.introduction },
+    { id: 'main-parts', title: 'Main Parts', content: component.mainParts },
+    { id: 'pinouts', title: 'Pinouts', content: component.pinout },
+    { id: 'specifications', title: 'Specifications', content: component.specifications },
+    { id: 'working-principle', title: 'Working Principle', content: component.workingPrinciple },
+    { id: 'advantage-disadvantage', title: 'Advantages & Disadvantages', content: component.advantageDisadvantage },
+    { id: 'applications', title: 'Applications', content: component.applications },
   ].filter(s => s.content && s.content !== "<p></p>" && s.content !== "");
 
   const breadcrumbSchema = {
@@ -119,9 +110,9 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
   return (
     <div className="bg-white min-h-screen">
       <JsonLd data={breadcrumbSchema} />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
+        <nav className="flex items-center gap-2 text-[14px] md:text-[15px] lg:text-[16px] text-gray-500 mb-6">
           <Link href="/" className="hover:text-blue-600 transition-colors">
             <Home className="h-4 w-4" />
           </Link>
@@ -137,11 +128,11 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
           <span className="font-medium text-gray-900 line-clamp-1">{component.title}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-10">
           {/* Left Sidebar: Table of Contents */}
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">
+              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
                 ON THIS PAGE
               </h4>
               <TableOfContents sections={sections.map(({ id, title }) => ({ id, title }))} />
@@ -150,88 +141,117 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
 
           {/* Main Content */}
           <article className="min-w-0">
-            <header className="mb-12">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 bg-blue-50 px-2.5 py-1 rounded">
-                  COMPONENT
-                </span>
-                <div className="flex items-center gap-1.5 text-gray-400">
-                  <Layers className="h-3.5 w-3.5" />
-                  <span className="text-xs font-bold">{component.category?.name}</span>
-                </div>
-              </div>
-
-              <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+            <header className="mb-8">
+              <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
                 {component.title}
               </h1>
-
-              {component.excerpt && (
-                <p className="text-xl text-gray-500 leading-relaxed mb-6">
-                  {component.excerpt}
-                </p>
-              )}
-
-              <div className="flex items-center gap-2 text-sm font-bold text-gray-400 uppercase tracking-wider">
-                <Calendar className="h-4 w-4" />
-                <span>Last updated {new Date(component.updatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-              </div>
-            </header>
-
-            {component.featuredImage && (
-              <div className="mb-12 overflow-hidden rounded-3xl shadow-sm border border-gray-100 relative aspect-video">
-                <Image
-                  src={component.featuredImage}
-                  alt={component.title}
-                  fill
-                  className="object-cover"
-                  priority
-                />
+               {component.featuredImage && (
+              <div className="mb-8 group relative">
+                <div className="relative overflow-hidden rounded-xl shadow-lg border border-gray-100 aspect-video">
+                  <Image
+                    src={component.featuredImage}
+                    alt={component.title}
+                    fill
+                    className="object-cover transition-transform duration-700"
+                    priority
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1000px"
+                  />
+                </div>
               </div>
             )}
-
-            <div className="space-y-16">
-              {sections.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-28">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 tracking-tight">
-                    {section.title}
-                  </h2>
-                  <div 
-                    className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed" 
-                    dangerouslySetInnerHTML={{ 
-                      __html: typeof section.content === 'string' ? section.content.replace(/<table/g, `
-                        <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
-                          <span>Swipe right to view full table</span>
-                          <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              <div className="flex flex-wrap items-center gap-6">
+                {component.author && (
+                  <Link 
+                    href={`/authors/${component.author.slug}`}
+                    className="flex items-center gap-3 group"
+                  >
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-2 ring-gray-50 group-hover:ring-blue-100 transition-all">
+                      {component.author.avatar ? (
+                        <Image
+                          src={component.author.avatar}
+                          alt={component.author.displayName}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gray-50 text-gray-400">
+                          <User className="h-5 w-5" />
                         </div>
-                        <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
-                          <table class="w-full caption-bottom text-sm p-0 m-0"
-                      `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
-                        .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
-                        .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
-                        .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
-                        .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
-                        .replace(/<\/table>/g, '</table></div>') : ''
-                    }}
-                  />
-                </section>
-              ))}
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-[12px] md:text-[13px] lg:text-[14px] font-black uppercase tracking-widest text-gray-400 mb-0.5">Written by</p>
+                      <p className="text-[14px] md:text-[15px] lg:text-[16px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                        {component.author.displayName}
+                      </p>
+                    </div>
+                  </Link>
+                )}
+
+                <div className="flex items-center gap-3 border-l border-gray-100 pl-6">
+                  <div className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                    <Calendar className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-[12px] md:text-[13px] lg:text-[14px] font-black uppercase tracking-widest text-gray-400 mb-0.5">Last updated</p>
+                    <p className="text-[14px] md:text-[15px] lg:text-[16px] font-bold text-gray-900">
+                      {new Date(component.updatedAt).toLocaleDateString('en-US', { 
+                        month: 'long', 
+                        day: 'numeric', 
+                        year: 'numeric' 
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </header>
+            
+            <div className="space-y-12">
+              {sections.map((section) => {
+                return (                  <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div className="flex items-center gap-4 mb-2">
+                      <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
+                        {section.title}
+                      </h2>
+                    </div>
+                    <div 
+                      className="prose prose-blue prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed" 
+                      dangerouslySetInnerHTML={{ 
+                        __html: typeof section.content === 'string' ? section.content.replace(/<table/g, `
+                          <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                            <span>Swipe right to view full table</span>
+                            <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                          </div>
+                          <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
+                            <table class="w-full caption-bottom text-sm p-0 m-0"
+                        `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
+                          .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+                          .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-gray-50/50">')
+                          .replace(/<th/g, '<th class="h-12 px-4 text-left align-middle font-bold text-gray-900 uppercase text-[11px] tracking-widest"')
+                          .replace(/<td/g, '<td class="p-4 align-middle text-gray-600"')
+                          .replace(/<\/table>/g, '</table></div>') : ''
+                      }}
+                    />
+                  </section>
+                );
+              })}
 
               {component.content && component.content !== "<p></p>" && (
                 <div 
-                  className="prose prose-lg prose-blue max-w-none text-gray-600 leading-relaxed" 
+                  className="prose prose-blue prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed" 
                   dangerouslySetInnerHTML={{ 
                     __html: typeof component.content === 'string' ? component.content.replace(/<table/g, `
-                      <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
+                      <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
                         <span>Swipe right to view full table</span>
                         <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                       </div>
-                      <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
+                      <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
                         <table class="w-full caption-bottom text-sm"
-                    `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
+                    `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
                       .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
-                      .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
-                      .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
-                      .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
+                      .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-gray-50/50">')
+                      .replace(/<th/g, '<th class="h-12 px-4 text-left align-middle font-bold text-gray-900 uppercase text-[11px] tracking-widest"')
+                      .replace(/<td/g, '<td class="p-4 align-middle text-gray-600"')
                       .replace(/<\/table>/g, '</table></div>') : ''
                   }}
                 />
@@ -239,78 +259,85 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
             </div>
 
             {(component.tutorial || component.project) && (
-              <div className="mt-20 p-10 rounded-3xl bg-gray-50 border border-gray-100">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8">Related Tutorial & Projects</h2>
-                <div className="grid gap-6 sm:grid-cols-2">
-                  {component.tutorial && (
-                    <Link 
-                      href={`/tutorials/general/${component.tutorial.slug}`} 
-                      className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md border border-gray-100"
-                    >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:scale-110 transition-transform">
-                        <BookOpen className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-1">Tutorial</p>
-                        <h3 className="font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">{component.tutorial.title}</h3>
-                      </div>
-                    </Link>
-                  )}
-                  {component.project && (
-                    <Link 
-                      href={`/projects/general/${component.project.slug}`} 
-                      className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md border border-gray-100"
-                    >
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600 group-hover:scale-110 transition-transform">
-                        <Rocket className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-green-600 mb-1">Project</p>
-                        <h3 className="font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">{component.project.title}</h3>
-                      </div>
-                    </Link>
-                  )}
+              <div className="mt-20 p-8 rounded-3xl bg-gray-50 border border-gray-100 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-100/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                <div className="relative z-10">
+                  <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 mb-8 tracking-tight">Expand Your Knowledge</h2>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    {component.tutorial && (
+                      <Link 
+                        href={`/tutorials/general/${component.tutorial.slug}`} 
+                        className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 border border-gray-100"
+                      >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                          <BookOpen className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-blue-600 mb-1">Tutorial</p>
+                          <h3 className="text-[24px] md:text-[28px] lg:text-[32px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">{component.tutorial.title}</h3>
+                        </div>
+                        <div className="mt-auto flex items-center text-[14px] md:text-[15px] lg:text-[16px] font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                          Read Tutorial <ChevronRight className="h-3 w-3 ml-1" />
+                        </div>
+                      </Link>
+                    )}
+                    {component.project && (
+                      <Link 
+                        href={`/projects/general/${component.project.slug}`} 
+                        className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 border border-gray-100"
+                      >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all duration-300 shadow-sm">
+                          <Rocket className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-green-600 mb-1">Project</p>
+                          <h3 className="text-[24px] md:text-[28px] lg:text-[32px] font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 leading-snug">{component.project.title}</h3>
+                        </div>
+                        <div className="mt-auto flex items-center text-[14px] md:text-[15px] lg:text-[16px] font-bold text-green-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                          View Project <ChevronRight className="h-3 w-3 ml-1" />
+                        </div>
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
-
-            {component.author && <AuthorCard author={component.author} />}
           </article>
 
           {/* Right Sidebar: Related Posts */}
           <aside className="lg:block">
-            <div className="lg:sticky lg:top-24 mt-12 lg:mt-0">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">
-                RELATED POSTS
+            <div className="lg:sticky lg:top-24 mt-10 lg:mt-0">
+              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6 px-2">
+                RELATED COMPONENTS
               </h4>
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {relatedPosts.map((post) => (
                   <Link
                     key={post.id}
                     href={`/components/${categorySlug}/${post.slug}`}
-                    className="group flex gap-4 items-start"
+                    className="group flex gap-4 p-2 rounded-2xl transition-all hover:bg-gray-50 border border-transparent hover:border-gray-100"
                   >
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 relative">
+                    <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 relative shadow-sm">
                       {post.featuredImage ? (
                         <Image
                           src={post.featuredImage}
                           alt={post.title}
                           fill
-                          className="object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Cpu className="h-5 w-5 text-gray-300" />
+                          <Cpu className="h-6 w-6 text-gray-200" />
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col">
-                      <h5 className="text-[13px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-tight mb-1">
+                    <div className="flex flex-col justify-center min-w-0">
+                      <span className="text-[9px] font-black text-blue-600 uppercase tracking-widest mb-1">
+                        {post.category?.name || 'Component'}
+                      </span>
+                      <h5 className="text-[14px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-tight">
                         {post.title}
                       </h5>
-                      <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">
-                        Component
-                      </span>
                     </div>
                   </Link>
                 ))}

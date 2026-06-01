@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, useRef } from "react"
 import { useThrottledCallback } from "@/hooks/use-throttled-callback"
 
 export type RectState = Omit<DOMRect, "toJSON">
@@ -36,6 +36,19 @@ const initialRect: RectState = {
   left: 0,
 }
 
+const isSameRect = (a: RectState, b: RectState | DOMRect) => {
+  return (
+    a.x === b.x &&
+    a.y === b.y &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.top === b.top &&
+    a.right === b.right &&
+    a.bottom === b.bottom &&
+    a.left === b.left
+  )
+}
+
 const isSSR = typeof window === "undefined"
 const hasResizeObserver = !isSSR && typeof ResizeObserver !== "undefined"
 
@@ -57,23 +70,24 @@ export function useElementRect({
   useResizeObserver = true,
 }: ElementRectOptions = {}): RectState {
   const [rect, setRect] = useState<RectState>(initialRect)
+  const lastElementRef = useRef<Element | null>(null)
 
   const getTargetElement = useCallback((): Element | null => {
     if (!enabled || !isClientSide()) return null
 
+    let target: Element | null = null
     if (!element) {
-      return document.body
+      target = document.body
+    } else if (typeof element === "string") {
+      target = document.querySelector(element)
+    } else if ("current" in element) {
+      target = element.current
+    } else {
+      target = element
     }
-
-    if (typeof element === "string") {
-      return document.querySelector(element)
-    }
-
-    if ("current" in element) {
-      return element.current
-    }
-
-    return element
+    
+    lastElementRef.current = target
+    return target
   }, [element, enabled])
 
   const updateRect = useThrottledCallback(
@@ -82,20 +96,27 @@ export function useElementRect({
 
       const targetElement = getTargetElement()
       if (!targetElement) {
-        setRect(initialRect)
+        setRect((prev) => (isSameRect(prev, initialRect) ? prev : initialRect))
         return
       }
 
       const newRect = targetElement.getBoundingClientRect()
-      setRect({
-        x: newRect.x,
-        y: newRect.y,
-        width: newRect.width,
-        height: newRect.height,
-        top: newRect.top,
-        right: newRect.right,
-        bottom: newRect.bottom,
-        left: newRect.left,
+      
+      setRect((prev) => {
+        if (isSameRect(prev, newRect)) {
+          return prev
+        }
+
+        return {
+          x: newRect.x,
+          y: newRect.y,
+          width: newRect.width,
+          height: newRect.height,
+          top: newRect.top,
+          right: newRect.right,
+          bottom: newRect.bottom,
+          left: newRect.left,
+        }
       })
     },
     throttleMs,
@@ -105,7 +126,6 @@ export function useElementRect({
 
   useEffect(() => {
     if (!enabled || !isClientSide()) {
-      setRect(initialRect)
       return
     }
 
@@ -130,13 +150,12 @@ export function useElementRect({
     window.addEventListener("resize", handleUpdate, true)
 
     cleanup.push(() => {
-      window.removeEventListener("scroll", handleUpdate)
-      window.removeEventListener("resize", handleUpdate)
+      window.removeEventListener("scroll", handleUpdate, true)
+      window.removeEventListener("resize", handleUpdate, true)
     })
 
     return () => {
       cleanup.forEach((fn) => fn())
-      setRect(initialRect)
     }
   }, [enabled, getTargetElement, updateRect, useResizeObserver])
 
