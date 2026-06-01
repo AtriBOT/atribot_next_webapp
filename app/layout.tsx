@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from '@clerk/nextjs'
-import {Nunito} from 'next/font/google'
+import { Nunito, Orbitron } from 'next/font/google'
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,6 +10,12 @@ export const metadata: Metadata = {
 
 const nunito = Nunito({
   subsets: ['latin'],
+  variable: '--font-nunito',
+})
+
+const orbitron = Orbitron({
+  subsets: ['latin'],
+  variable: '--font-orbitron',
 })
 
 
@@ -20,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${nunito.variable} ${orbitron.variable}`}>
       <ClerkProvider>
       <body className={`${nunito.className} min-h-full flex flex-col`}>
           {children}

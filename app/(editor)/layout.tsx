@@ -136,7 +136,7 @@ export default function EditorLayout({
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">A</span>
             </div>
-            <span className="font-bold text-xl">Atri<span className="text-blue-600">BOT</span></span>
+            <span className="font-bold text-xl font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
           </Link>
 
       {/* Main Menu */}

@@ -12,8 +12,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Nunito", var(--font-sans);
-  --font-nunito: "Nunito", sans-serif;
-  --font-orbitron: "Orbitron", sans-serif;
+  --font-nunito: var(--font-nunito), sans-serif;
+  --font-orbitron: var(--font-orbitron), sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: "Nunito", var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);

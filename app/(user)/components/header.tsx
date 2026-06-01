@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 
+
 export default function Header() {
   const router = useRouter();
   const { isSignedIn } = useAuth();
@@ -70,7 +71,7 @@ export default function Header() {
                 className="h-8 w-auto"
                 priority
               />
-              <span className="text-2xl font-bold">Atri<span className="text-blue-600">BOT</span></span>
+              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
             </Link>
 
             <nav className="hidden md:flex items-center space-x-1">
