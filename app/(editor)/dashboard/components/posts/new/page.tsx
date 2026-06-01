@@ -175,7 +175,7 @@ export default function NewComponentPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleSubmit} disabled={loading} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={handleSubmit} disabled={loading} variant="blue">
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Publish Post
           </Button>
@@ -506,7 +506,7 @@ export default function NewComponentPage() {
               Next Section
             </Button>
           ) : (
-            <Button onClick={handleSubmit} disabled={loading} className="bg-green-600 hover:bg-green-700 min-w-[120px]">
+            <Button onClick={handleSubmit} disabled={loading} variant="green">
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               Publish Post
             </Button>

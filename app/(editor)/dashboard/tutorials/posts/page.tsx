@@ -73,7 +73,7 @@ export default function TutorialsListPage() {
           <p className="text-sm text-gray-500">Manage your educational tutorials and guides</p>
         </div>
         <Link href="/dashboard/tutorials/posts/new">
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button variant="blue">
             <Plus className="mr-2 h-4 w-4" /> New Tutorial
           </Button>
         </Link>

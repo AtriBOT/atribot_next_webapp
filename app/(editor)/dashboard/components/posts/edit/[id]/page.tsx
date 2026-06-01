@@ -200,7 +200,7 @@ export default function EditComponentPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleSubmit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700">
+          <Button variant="blue" onClick={handleSubmit} disabled={submitting}>
             {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Update Post
           </Button>
@@ -527,11 +527,11 @@ export default function EditComponentPage() {
         </Button>
         <div className="flex gap-2">
           {currentTabIndex < tabs.length - 1 ? (
-            <Button onClick={nextTab} className="bg-blue-600 hover:bg-blue-700 min-w-[120px]">
+            <Button onClick={nextTab} variant="blue">
               Next Section
             </Button>
           ) : (
-            <Button onClick={handleSubmit} disabled={submitting} className="bg-blue-600 hover:bg-blue-700 min-w-[120px]">
+            <Button variant="blue" onClick={handleSubmit} disabled={submitting}>
               {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               Update Post
             </Button>

@@ -73,7 +73,7 @@ export default function ComponentsListPage() {
           <p className="text-sm text-gray-500">Manage detailed documentation for hardware components</p>
         </div>
         <Link href="/dashboard/components/posts/new">
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button variant="blue">
             <Plus className="mr-2 h-4 w-4" /> New Component
           </Button>
         </Link>
@@ -169,7 +169,7 @@ export default function ComponentsListPage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDelete(item.id)}
-                            className="h-8 w-8 text-gray-500 hover:text-red-600"
+                          
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -177,7 +177,6 @@ export default function ComponentsListPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-gray-500 hover:text-green-600"
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>

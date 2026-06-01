@@ -110,7 +110,7 @@ const RequirementSection = ({
                   </Button>
                 </div>
                 <Button 
-                  variant="destructive" 
+                  variant="red" 
                   size="sm" 
                   onClick={() => removeItem(index)}
                 >
@@ -201,7 +201,8 @@ const RequirementSection = ({
 
         <Button 
           onClick={addItem} 
-          className="w-full bg-green-700 hover:bg-green-800 text-white font-bold h-12 uppercase"
+          variant="green"
+          className="w-full h-12 uppercase"
         >
           <Plus className="mr-2 h-5 w-5" /> Add Another {type}
         </Button>
@@ -290,9 +291,8 @@ const CircuitDiagramSection = ({
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Circuit {index + 1}</span>
                 <Button 
-                  variant="destructive" 
+                  variant="red" 
                   size="sm" 
-                  className="h-8 bg-red-600 hover:bg-red-700 uppercase font-bold text-xs"
                   onClick={() => removeItem(index)}
                 >
                   <X className="mr-1 h-3.3 w-3.3" /> Remove
@@ -361,7 +361,8 @@ const CircuitDiagramSection = ({
 
         <Button 
           onClick={addItem} 
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+          variant="blue"
+          className="w-full h-12 uppercase"
         >
           <Plus className="mr-2 h-5 w-5" /> Add Another Circuit
         </Button>
@@ -439,7 +440,6 @@ const CodeSnippetSection = ({
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="ml-2 h-8 w-8 p-0 text-gray-400 hover:text-red-600"
                 onClick={() => removeItem(index)}
               >
                 <X className="h-4 w-4" />
@@ -461,7 +461,8 @@ const CodeSnippetSection = ({
 
         <Button 
           onClick={addItem} 
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 uppercase"
+          variant="blue"
+          className="w-full h-12 uppercase"
         >
           <Plus className="mr-2 h-5 w-5" /> Add Another Code Snippet
         </Button>
@@ -640,7 +641,7 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleSubmit} disabled={loading} className="bg-green-600 hover:bg-green-700">
+          <Button variant="blue" onClick={handleSubmit} disabled={loading} >
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             {isEditing ? "Update Tutorial" : "Publish Tutorial"}
           </Button>

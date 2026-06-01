@@ -128,7 +128,7 @@ export default function TutorialCategoriesPage() {
           <h1 className="text-2xl font-bold text-gray-900">Tutorial Categories</h1>
           <p className="text-sm text-gray-500">Manage categories for your tutorials and guides</p>
         </div>
-        <Button onClick={handleOpenAdd} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={handleOpenAdd} variant="blue">
           <Plus className="mr-2 h-4 w-4" /> Add Category
         </Button>
       </div>

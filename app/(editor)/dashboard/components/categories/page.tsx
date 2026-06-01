@@ -130,7 +130,7 @@ export default function CategoriesPage() {
           <h1 className="text-2xl font-bold text-gray-900">Component Categories</h1>
           <p className="text-sm text-gray-500">Manage categories for your component documentation</p>
         </div>
-        <Button onClick={handleOpenAdd} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={handleOpenAdd} variant="blue">
           <Plus className="mr-2 h-4 w-4" /> Add Category
         </Button>
       </div>
@@ -193,7 +193,6 @@ export default function CategoriesPage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleOpenEdit(item)}
-                            className="h-8 w-8 text-gray-500 hover:text-blue-600"
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -201,7 +200,6 @@ export default function CategoriesPage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleDelete(item.id)}
-                            className="h-8 w-8 text-gray-500 hover:text-red-600"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -258,13 +256,13 @@ export default function CategoriesPage() {
             <DialogFooter>
               <Button
                 type="button"
-                variant="outline"
+                variant="blueOutline"
                 onClick={() => setIsDialogOpen(false)}
                 disabled={submitting}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={submitting}>
+              <Button type="submit" variant="blue" disabled={submitting}>
                 {submitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
