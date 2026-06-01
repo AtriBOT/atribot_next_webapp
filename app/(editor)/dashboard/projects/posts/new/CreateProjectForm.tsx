@@ -305,6 +305,10 @@ const CircuitDiagramSection = ({
   items: any[]; 
   onChange: (items: any[]) => void;
 }) => {
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const addItem = () => {
     onChange([...items, { url: "", comment: "" }]);
   };
@@ -319,12 +323,43 @@ const CircuitDiagramSection = ({
     onChange(newItems);
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploadingIndex(index);
+      setUploadProgress(0);
+      const url = await uploadImage(file, ({ progress }) => {
+        setUploadProgress(progress);
+      });
+      updateItem(index, 'url', url);
+      toast.success("Circuit diagram uploaded");
+    } catch (error: any) {
+      toast.error(error.message || "Upload failed");
+    } finally {
+      setUploadingIndex(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   return (
     <Card className="w-full">
       <CardHeader className="border-b bg-gray-50/50 py-4">
         <CardTitle className="text-center text-lg font-medium text-gray-700">Circuit Diagrams</CardTitle>
       </CardHeader>
       <CardContent className="p-6 space-y-6">
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={(e) => {
+            if (uploadingIndex !== null) {
+              handleFileUpload(e, uploadingIndex);
+            }
+          }}
+        />
         {items.map((item, index) => (
           <div key={index} className="relative border rounded-lg overflow-hidden bg-white p-4 space-y-4">
             <div className="flex items-center justify-between">
@@ -340,13 +375,39 @@ const CircuitDiagramSection = ({
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold text-gray-400 uppercase">Image URL</Label>
-              <Input
-                value={item.url}
-                onChange={(e) => updateItem(index, 'url', e.target.value)}
-                placeholder="https://example.com/circuit.jpg"
-                className="h-12"
-              />
+              <Label className="text-[10px] font-bold text-gray-400 uppercase">Image URL or Upload</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={item.url}
+                  onChange={(e) => updateItem(index, 'url', e.target.value)}
+                  placeholder="https://example.com/circuit.jpg"
+                  className="h-12"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-12 w-12 flex-shrink-0"
+                  onClick={() => {
+                    setUploadingIndex(index);
+                    fileInputRef.current?.click();
+                  }}
+                  disabled={uploadingIndex !== null}
+                >
+                  {uploadingIndex === index ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-gray-500" />
+                  )}
+                </Button>
+              </div>
+              {uploadingIndex === index && (
+                <div className="w-full bg-gray-100 h-1 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-blue-600 h-full transition-all duration-300" 
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
