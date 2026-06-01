@@ -9,7 +9,7 @@ export default function Hero() {
       <div className="relative max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Text Content */}
-          <div className="text-center lg:text-left space-y-8 animate-fade-in-up">
+          <div className="text-center lg:text-left space-y-8">
             <div className="space-y-4">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
                 Build, Learn, Create with  {" "}
@@ -42,14 +42,15 @@ export default function Hero() {
           </div>
 
           {/* Right Side - Hero Image */}
-          <div className="relative animate-fade-in-up animation-delay-200">
+          <div className="relative">
             <Image
-              src="/hero image.svg"
+              src="/hero-image.svg"
               alt="Kids learning robotics and electronics"
               width={600}
               height={500}
               className="w-full h-auto rounded-2xl"
               priority
+              sizes="(max-width: 768px) 100vw, 600px"
             />
           </div>
         </div>

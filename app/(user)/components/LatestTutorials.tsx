@@ -41,6 +41,7 @@ export default async function LatestTutorials() {
                     alt={tutorial.title}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 ) : (
                   <div className="w-full h-full bg-blue-50 flex items-center justify-center text-blue-200">
