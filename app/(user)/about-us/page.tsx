@@ -1,204 +1,220 @@
-
-
-import { Target, Eye, Wrench, BookOpen, Lightbulb, Rocket, Users, Heart, Sparkles, GraduationCap, Globe } from "lucide-react";
+import { Target, Eye, Wrench, BookOpen, Lightbulb, Rocket, Users, Sparkles, Globe, Heart, GraduationCap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function AboutUs() {
   return (
-    <div className="bg-[#f7f7f7] min-h-screen font-nunito pb-20">
-      {/* Hero Section */}
-      <section className="py-20 bg-white border-b-4 border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center gap-12">
-            <div className="flex-1 text-center md:text-left animate-fade-in-up">
-              <h1 className="text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tight">
-                Our <span className="text-[#58cc02]">Story</span>
-              </h1>
-              <p className="text-xl md:text-2xl text-gray-600 font-bold leading-relaxed mb-8">
-                Making robotics and STEM learning a fun adventure for everyone!
-              </p>
-              <div className="flex flex-wrap justify-center md:justify-start gap-4">
-                <div className="px-6 py-3 bg-[#1cb0f6] text-white rounded-2xl border-b-4 border-[#1899d6] font-black text-lg">
-                  1 Year Journey
-                </div>
-                <div className="px-6 py-3 bg-[#ffc800] text-white rounded-2xl border-b-4 border-[#e5b400] font-black text-lg">
-                  Hands-on Fun
-                </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in-up">
+      {/* Academy Style Hero */}
+      <div className="text-center mb-16">
+        <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6">
+          <Sparkles className="w-4 h-4" />
+          Our Journey
+        </div>
+        <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight">
+          Our <span className="text-blue-600">Story</span>
+        </h1>
+        <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Making robotics and STEM learning a fun, practical, and accessible adventure for curious young minds everywhere.
+        </p>
+      </div>
+
+      {/* Main Story Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-24">
+        <div className="space-y-6">
+          <div className="inline-flex items-center gap-2 text-blue-600 font-bold text-lg mb-2">
+            <Rocket className="w-5 h-5" />
+            The Spark of Innovation
+          </div>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            The journey of <span className="font-orbitron font-bold text-gray-900">Atri<span className="text-blue-600">BOT</span></span> started around one year ago with a shared vision to make robotics and STEM learning more practical and accessible for kids.
+          </p>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            The idea began with <span className="font-bold text-gray-900">Harsha</span>, who has more than 10 years of experience teaching robotics to children and helping students learn through hands-on activities.
+          </p>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            During that time, Harsha met <span className="font-bold text-gray-900">Jaya Krishna</span>, who was exploring 3D printing and CAD design while studying B.Tech. At the same time, Harsha was also working on developing robotics learning kits and educational boards for students.
+          </p>
+          <p className="text-lg text-gray-600 leading-relaxed">
+            Later, Jaya Krishna introduced <span className="font-bold text-gray-900">Uday Kiran</span>, a B.Tech 3rd-year student from GMR Institute of Technology (GMRIT), who shared the same passion for technology, education, and innovation.
+          </p>
+          <p className="text-lg text-gray-600 leading-relaxed font-semibold text-gray-900">
+            After several discussions and planning sessions, all three came together to build AtriBOT as a modern STEM and robotics education platform.
+          </p>
+        </div>
+        <div className="relative">
+          <div className="aspect-square bg-blue-50 rounded-3xl overflow-hidden flex items-center justify-center p-12">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float">
+                <Cpu className="w-16 h-16 text-blue-600" />
               </div>
-            </div>
-            <div className="flex-1 flex justify-center animate-float">
-              <div className="w-64 h-64 md:w-80 md:h-80 bg-[#58cc02] rounded-[3rem] border-b-8 border-r-4 border-[#46a302] flex items-center justify-center">
-                <Rocket className="w-32 h-32 text-white" />
+              <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float [animation-delay:1s]">
+                <Wrench className="w-16 h-16 text-blue-600" />
+              </div>
+              <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float [animation-delay:0.5s]">
+                <Lightbulb className="w-16 h-16 text-blue-600" />
+              </div>
+              <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float [animation-delay:1.5s]">
+                <GraduationCap className="w-16 h-16 text-blue-600" />
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Story Cards */}
-      <section className="py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="space-y-8">
-            {/* The Vision */}
-            <div className="bg-white p-8 rounded-[2.5rem] border-b-4 border-r-2 border-gray-200 animate-fade-in-up">
-              <div className="flex flex-col md:flex-row gap-8 items-center">
-                <div className="w-20 h-20 bg-[#ce82ff] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#b571e0]">
-                  <Sparkles className="w-10 h-10 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-black text-gray-900 mb-4">The Spark</h3>
-                  <p className="text-lg text-gray-600 font-bold leading-relaxed">
-                    The journey of <span className="text-[#1cb0f6]">AtriBOT</span> started around one year ago with a shared vision to make robotics and STEM learning more practical and accessible for kids.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Founders Meet */}
-            <div className="bg-white p-8 rounded-[2.5rem] border-b-4 border-r-2 border-gray-200 animate-fade-in-up animation-delay-200">
-              <div className="flex flex-col md:flex-row-reverse gap-8 items-center">
-                <div className="w-20 h-20 bg-[#ff4b4b] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#e54343]">
-                  <Users className="w-10 h-10 text-white" />
-                </div>
-                <div className="text-right md:text-left">
-                  <h3 className="text-2xl font-black text-gray-900 mb-4">Meet the Team</h3>
-                  <p className="text-lg text-gray-600 font-bold leading-relaxed mb-4">
-                    It began with <span className="text-gray-900">Mr. Harsha</span> (10+ years experience), who then met <span className="text-gray-900">Jaya Krishna</span> (CAD & 3D Printing expert), and later <span className="text-gray-900">Uday Kiran</span> (STEM enthusiast from GMRIT).
-                  </p>
-                  <p className="text-lg text-gray-600 font-bold leading-relaxed">
-                    Together, they combined their passions to build a modern STEM platform.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* The Name */}
-            <div className="bg-[#e5f5ff] p-8 rounded-[2.5rem] border-b-4 border-r-2 border-[#b8e2f2] animate-fade-in-up animation-delay-300">
-              <div className="flex flex-col md:flex-row gap-8 items-center">
-                <div className="w-20 h-20 bg-[#1cb0f6] rounded-2xl flex items-center justify-center shrink-0 border-b-4 border-[#1899d6]">
-                  <Globe className="w-10 h-10 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-black text-gray-900 mb-2">What's in a Name?</h3>
-                  <p className="text-lg text-gray-700 font-bold italic">
-                    "Atri" (Sanskrit) + "BOT" (Robot) = AtriBOT
-                  </p>
-                  <p className="text-gray-600 font-bold mt-2">
-                    Representing innovation, robotics, and futuristic learning.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="absolute -bottom-6 -right-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-100 max-w-xs">
+            <p className="text-sm font-medium text-gray-600 italic">
+              "Our goal is to help students learn robotics in a simple, creative, and practical way."
+            </p>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* Name Origin Section */}
+      <div className="bg-gray-50 rounded-[3rem] p-12 mb-24 border border-gray-100">
+        <div className="max-w-3xl mx-auto text-center">
+          <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-6">
+            <Globe className="w-8 h-8 text-blue-600" />
+          </div>
+          <h2 className="text-3xl font-bold text-gray-900 mb-6">What's in a Name?</h2>
+          <p className="text-2xl font-orbitron font-bold text-gray-900 mb-4">
+            Atri + BOT = <span className="text-blue-600">AtriBOT</span>
+          </p>
+          <p className="text-lg text-gray-600 leading-relaxed mb-6">
+            The name was selected by Jaya Krishna to represent innovation, robotics, and futuristic learning. It combines <span className="font-semibold text-gray-900">"Atri"</span>, inspired by a Sanskrit word, with <span className="font-semibold text-gray-900">"Bot"</span> from Robot.
+          </p>
+        </div>
+      </div>
 
       {/* Founders Section */}
-      <section className="py-16 bg-white border-y-4 border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <h2 className="text-4xl font-black text-gray-900 mb-4">Meet Our Founders</h2>
-            <p className="text-xl text-gray-600 font-bold">The creative minds behind the bots!</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { name: "Mr. Harsha", role: "Robotics Educator", icon: Users, color: "#1cb0f6", shadow: "#1899d6", desc: "10+ years of experience teaching robotics to kids." },
-              { name: "Jaya Krishna", role: "3D & CAD Designer", icon: Wrench, color: "#ce82ff", shadow: "#b571e0", desc: "Expert in product innovation and design." },
-              { name: "Uday Kiran", role: "STEM Creator", icon: Lightbulb, color: "#ff4b4b", shadow: "#e54343", desc: "B.Tech student at GMRIT building the future." }
-            ].map((founder, i) => (
-              <div key={i} className="group bg-white p-8 rounded-[2.5rem] border-b-8 border-r-4 border-gray-200 hover:translate-y-1 hover:border-b-4 transition-all duration-200 text-center animate-fade-in-up" style={{ animationDelay: `${(i + 1) * 200}ms` }}>
-                <div 
-                  className="w-24 h-24 rounded-[2rem] flex items-center justify-center mx-auto mb-6 border-b-4"
-                  style={{ backgroundColor: founder.color, borderBottomColor: founder.shadow }}
-                >
-                  <founder.icon className="w-12 h-12 text-white" />
-                </div>
-                <h3 className="text-2xl font-black text-gray-900 mb-2">{founder.name}</h3>
-                <p className="text-lg font-bold mb-4" style={{ color: founder.color }}>{founder.role}</p>
-                <p className="text-gray-600 font-bold italic">"{founder.desc}"</p>
-              </div>
-            ))}
-          </div>
+      <div className="mb-24">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Meet Our Founders</h2>
+          <p className="text-gray-600">The creative minds building the future of STEM education.</p>
         </div>
-      </section>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            { 
+              name: "Mr. Harsha", 
+              role: "Robotics Educator", 
+              desc: "10+ years of experience teaching robotics to children and helping students learn through hands-on activities.",
+              icon: Users,
+              color: "blue"
+            },
+            { 
+              name: "Jaya Krishna", 
+              role: "3D & CAD Specialist", 
+              desc: "CAD design and 3D printing expert, passionate about product innovation and educational hardware.",
+              icon: Wrench,
+              color: "purple"
+            },
+            { 
+              name: "Uday Kiran", 
+              role: "STEM Enthusiast", 
+              desc: "B.Tech 3rd-year student at GMRIT with a deep passion for technology, education, and innovation.",
+              icon: Lightbulb,
+              color: "orange"
+            }
+          ].map((founder, i) => (
+            <div key={i} className="group bg-white rounded-3xl border border-gray-100 p-8 shadow-sm hover:shadow-xl transition-all duration-300">
+              <div className={`w-16 h-16 bg-${founder.color}-50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                <founder.icon className={`w-8 h-8 text-${founder.color}-600`} />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{founder.name}</h3>
+              <p className={`text-sm font-bold text-${founder.color}-600 mb-4 uppercase tracking-wider`}>{founder.role}</p>
+              <p className="text-gray-500 leading-relaxed italic text-sm">"{founder.desc}"</p>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Mission & Vision */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-[#58cc02] p-10 rounded-[3rem] border-b-8 border-r-4 border-[#46a302] text-white animate-fade-in-up">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
-                <Target className="w-10 h-10 text-white" />
-              </div>
-              <h3 className="text-3xl font-black mb-4">Our Mission</h3>
-              <p className="text-xl font-bold leading-relaxed">
-                To make robotics and STEM education accessible, creative, and hands-on for every student through simple learning experiences and DIY innovation.
-              </p>
-            </div>
-
-            <div className="bg-[#ffc800] p-10 rounded-[3rem] border-b-8 border-r-4 border-[#e5b400] text-white animate-fade-in-up animation-delay-200">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
-                <Eye className="w-10 h-10 text-white" />
-              </div>
-              <h3 className="text-3xl font-black mb-4">Our Vision</h3>
-              <p className="text-xl font-bold leading-relaxed">
-                To inspire the next generation of innovators, engineers, and creators through practical robotics education.
-              </p>
-            </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
+        <div className="bg-blue-600 rounded-[2.5rem] p-10 text-white shadow-lg shadow-blue-200">
+          <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center mb-6">
+            <Target className="w-8 h-8 text-white" />
           </div>
+          <h3 className="text-2xl font-bold mb-4">Our Mission</h3>
+          <p className="text-lg leading-relaxed opacity-90">
+            To make robotics and STEM education accessible, creative, and hands-on for every student through simple learning experiences and DIY innovation.
+          </p>
         </div>
-      </section>
-
-      {/* Working On */}
-      <section className="py-20 bg-white border-t-4 border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-black text-gray-900 mb-4">What We're Working On</h2>
-            <div className="w-24 h-2 bg-[#58cc02] rounded-full mx-auto"></div>
+        <div className="bg-teal-600 rounded-[2.5rem] p-10 text-white shadow-lg shadow-teal-200">
+          <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center mb-6">
+            <Eye className="w-8 h-8 text-white" />
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { title: "DIY Kits", icon: Wrench, color: "bg-[#1cb0f6]", border: "border-[#1899d6]" },
-              { title: "Curriculum", icon: BookOpen, color: "bg-[#ce82ff]", border: "border-[#b571e0]" },
-              { title: "Tutorials", icon: Rocket, color: "bg-[#ff4b4b]", border: "border-[#e54343]" },
-              { title: "Projects", icon: Heart, color: "bg-[#58cc02]", border: "border-[#46a302]" }
-            ].map((item, i) => (
-              <div key={i} className="group bg-gray-50 p-6 rounded-[2rem] border-b-4 border-gray-200 hover:bg-white hover:border-[#58cc02] transition-all duration-200 text-center">
-                <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center mx-auto mb-4 border-b-4 ${item.border}`}>
-                  <item.icon className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-xl font-black text-gray-900">{item.title}</h3>
-              </div>
-            ))}
-          </div>
+          <h3 className="text-2xl font-bold mb-4">Our Vision</h3>
+          <p className="text-lg leading-relaxed opacity-90">
+            To inspire the next generation of innovators, engineers, and creators through practical, project-based robotics education.
+          </p>
         </div>
-      </section>
+      </div>
+
+      {/* Active Focus Areas */}
+      <div className="mb-24">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">What We're Working On</h2>
+          <p className="text-gray-600">Currently building the future of hands-on learning.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            { title: "Robotics Curriculum", icon: BookOpen, color: "blue" },
+            { title: "DIY Learning Kits", icon: Wrench, color: "orange" },
+            { title: "STEM Education Systems", icon: Cpu, color: "teal" },
+            { title: "Hands-on Experiences", icon: Heart, color: "red" },
+            { title: "Educational Content", icon: Lightbulb, color: "yellow" },
+            { title: "Step-by-Step Tutorials", icon: Rocket, color: "purple" }
+          ].map((item, i) => (
+            <div key={i} className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-gray-50 shadow-sm hover:shadow-md transition-shadow">
+              <div className={`w-12 h-12 bg-${item.color}-50 rounded-xl flex items-center justify-center shrink-0`}>
+                <item.icon className={`w-6 h-6 text-${item.color}-600`} />
+              </div>
+              <h3 className="font-bold text-gray-900">{item.title}</h3>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Final CTA */}
-      <section className="py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="bg-white p-12 rounded-[3.5rem] border-b-8 border-r-4 border-gray-200">
-            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-8 leading-tight">
-              Ready to start your <span className="text-[#58cc02]">adventure?</span>
-            </h2>
-            <div className="flex flex-col sm:flex-row gap-6 justify-center">
-              <a
-                href="/contact-us"
-                className="px-10 py-5 bg-[#58cc02] text-white font-black text-xl rounded-2xl border-b-8 border-[#46a302] active:border-b-0 active:translate-y-2 transition-all hover:bg-[#61e002]"
-              >
+      <div className="bg-gray-900 rounded-[3rem] p-12 text-center text-white overflow-hidden relative">
+        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl"></div>
+        
+        <div className="relative z-10">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Ready to start your adventure?</h2>
+          <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
+            Join us in exploring the exciting world of robotics and electronics through hands-on learning.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/contact-us">
+              <Button variant="primary" size="lg" className="rounded-xl px-10 py-6 text-lg font-bold w-full sm:w-auto">
                 Get in Touch
-              </a>
-              <a
-                href="/courses"
-                className="px-10 py-5 bg-white text-[#1cb0f6] font-black text-xl rounded-2xl border-2 border-b-8 border-[#1cb0f6] active:border-b-2 active:translate-y-1 transition-all hover:bg-[#f0f9ff]"
-              >
+              </Button>
+            </Link>
+            <Link href="/courses">
+              <Button variant="outline" size="lg" className="rounded-xl px-10 py-6 text-lg font-bold border-white text-white hover:bg-white hover:text-gray-900 w-full sm:w-auto">
                 Explore Courses
-              </a>
-            </div>
+              </Button>
+            </Link>
           </div>
         </div>
-      </section>
+      </div>
     </div>
+  );
+}
+
+function Cpu({ className }: { className?: string }) {
+  return (
+    <svg 
+      className={className} 
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round"
+    >
+      <rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>
+    </svg>
   );
 }
