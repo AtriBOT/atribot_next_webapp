@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { X, GripVertical, Plus, Link as LinkIcon, Upload } from "lucide-react";
+import { X, GripVertical, Plus, Link as LinkIcon, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { uploadImage } from "@/lib/imagekit-client";
+import { toast } from "sonner";
 
 interface ImageGalleryManagerProps {
   images: string[];
@@ -16,6 +18,8 @@ export function ImageGalleryManager({ images, onChange }: ImageGalleryManagerPro
   const [showPopup, setShowPopup] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [urlError, setUrlError] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Drag state
   const dragIndex = useRef<number | null>(null);
@@ -69,6 +73,28 @@ export function ImageGalleryManager({ images, onChange }: ImageGalleryManagerPro
     setUrlInput("");
     setUrlError("");
     setShowPopup(false);
+  };
+
+  // ─── Upload image ──────────────────────────────────────────────────────
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    const toastId = toast.loading("Uploading image...");
+
+    try {
+      const url = await uploadImage(file);
+      onChange([...images, url]);
+      toast.success("Image uploaded successfully", { id: toastId });
+      setShowPopup(false);
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast.error("Failed to upload image", { id: toastId });
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   const handlePopupKeyDown = (e: React.KeyboardEvent) => {
@@ -196,16 +222,28 @@ export function ImageGalleryManager({ images, onChange }: ImageGalleryManagerPro
                   <p className="text-xs text-red-500">{urlError}</p>
                 )}
 
-                {/* Upload — future */}
-                <button
-                  type="button"
-                  disabled
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-gray-400 border border-dashed border-gray-300 rounded-lg cursor-not-allowed"
-                  title="Upload feature coming soon"
-                >
-                  <Upload className="w-4 h-4" />
-                  Upload (coming soon)
-                </button>
+                <div className="relative">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm text-gray-600 border border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    {isUploading ? "Uploading..." : "Upload Image"}
+                  </button>
+                </div>
               </div>
             </>
           )}

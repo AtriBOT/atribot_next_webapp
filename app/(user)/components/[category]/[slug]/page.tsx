@@ -159,11 +159,11 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                 </div>
               </div>
             )}
-              <div className="flex flex-wrap items-center gap-6">
+              <div className="flex items-center gap-8 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
                 {component.author && (
                   <Link 
                     href={`/authors/${component.author.slug}`}
-                    className="flex items-center gap-3 group"
+                    className="flex items-center gap-3 group flex-shrink-0"
                   >
                     <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-2 ring-gray-50 group-hover:ring-blue-100 transition-all">
                       {component.author.avatar ? (
@@ -188,7 +188,7 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                   </Link>
                 )}
 
-                <div className="flex items-center gap-3 border-l border-gray-100 pl-6">
+                <div className="flex items-center gap-3 flex-shrink-0">
                   <div className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
                     <Calendar className="h-5 w-5" />
                   </div>
@@ -315,15 +315,15 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
                   <Link
                     key={post.id}
                     href={`/components/${categorySlug}/${post.slug}`}
-                    className="group flex gap-4 p-2 rounded-2xl transition-all hover:bg-gray-50 border border-transparent hover:border-gray-100"
+                    className="group flex gap-4 p-2 rounded-2xl transition-all hover:bg-gray-50 border border-transparent hover:border-gray-100 items-center"
                   >
-                    <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 relative shadow-sm">
+                    <div className="w-28 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 relative shadow-sm">
                       {post.featuredImage ? (
                         <Image
                           src={post.featuredImage}
                           alt={post.title}
                           fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="object-cover transition-transform duration-500 "
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">

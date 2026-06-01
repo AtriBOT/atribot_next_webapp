@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from '@clerk/nextjs'
 import { Nunito, Orbitron } from 'next/font/google'
+import IKProvider from "@/components/ImageKitProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,10 +29,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${nunito.variable} ${orbitron.variable}`}>
       <ClerkProvider>
-      <body className={`${nunito.className} min-h-full flex flex-col`}>
-          {children}
-        </body>
-        </ClerkProvider>  
+        <IKProvider>
+          <body className={`${nunito.className} min-h-full flex flex-col`}>
+            {children}
+          </body>
+        </IKProvider>
+      </ClerkProvider>
     </html>
   );
 }

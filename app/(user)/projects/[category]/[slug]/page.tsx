@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, Calendar, Wrench, Code, ExternalLink, ShoppingCart, ListOrdered, MessageSquare, GraduationCap,ArrowRight,FolderOpen } from "lucide-react";
+import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, Calendar, Wrench, Code, ExternalLink, ShoppingCart, ListOrdered, MessageSquare, GraduationCap,ArrowRight,FolderOpen, User } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 import CodeBlock from "@/components/user/CodeBlock";
@@ -80,8 +80,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const RenderDynamicItems = ({ items, icon: Icon, type }: { items: any[], icon: any, type: 'component' | 'tool' | 'software' }) => {
     if (!items || items.length === 0) return null;
     return (
-      <div className="not-prose mt-8 border border-gray-100 rounded-3xl overflow-hidden bg-white shadow-sm">
-        <div className="flex items-center justify-between px-6 py-3 bg-gray-50/50 border-b border-gray-100 md:hidden">
+      <div className="not-prose border border-gray-100 rounded-xl md:rounded-3xl overflow-hidden bg-white shadow-sm my-0">
+        <div className="flex items-center justify-between px-6 py-3 bg-gray-50 border-b border-gray-100 md:hidden">
           <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
             Swipe right to view full table
           </span>
@@ -90,11 +90,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-gray-50/30">
-                <TableHead className="px-6 py-4 w-20 hidden md:table-cell uppercase text-[11px] font-black tracking-widest">Image</TableHead>
-                <TableHead className="px-4 md:px-6 py-4 uppercase text-[11px] font-black tracking-widest">Item Name</TableHead>
-                {type === 'component' && <TableHead className="px-4 md:px-6 py-4 text-center w-20 md:w-24 uppercase text-[11px] font-black tracking-widest">Qty</TableHead>}
-                <TableHead className="px-4 md:px-6 py-4 text-right w-16 md:w-auto uppercase text-[11px] font-black tracking-widest">Action</TableHead>
+              <TableRow className="bg-gray-100 hover:bg-gray-100 border-b border-gray-100">
+                <TableHead className="px-6 py-4 w-20 hidden md:table-cell uppercase text-[11px] font-black tracking-widest text-gray-900">Image</TableHead>
+                <TableHead className="px-4 md:px-6 py-4 uppercase text-[11px] font-black tracking-widest text-gray-900">Item Name</TableHead>
+                {type === 'component' && <TableHead className="px-4 md:px-6 py-4 text-center w-20 md:w-24 uppercase text-[11px] font-black tracking-widest text-gray-900">Qty</TableHead>}
+                <TableHead className="px-4 md:px-6 py-4 text-right w-16 md:w-auto uppercase text-[11px] font-black tracking-widest text-gray-900">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -336,9 +336,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   return (
     <div className="bg-white min-h-screen">
       <JsonLd data={breadcrumbSchema} />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
+        <nav className="flex items-center gap-2 text-[14px] md:text-[15px] lg:text-[16px] text-gray-500 mb-6">
           <Link href="/" className="hover:text-green-600 transition-colors">
             <Home className="h-4 w-4" />
           </Link>
@@ -354,11 +354,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <span className="font-medium text-gray-900 line-clamp-1">{project.title}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-10">
           {/* Left Sidebar: Table of Contents */}
           <aside className="hidden lg:block">
             <div className="sticky top-24">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
+              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
                 ON THIS PAGE
               </h4>
               <TableOfContents sections={sections.map(({ id, title }) => ({ id, title }))} />
@@ -367,62 +367,91 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
           {/* Main Content */}
           <article className="min-w-0">
-            <header className="mb-12">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-green-600 bg-green-50 px-2.5 py-1 rounded">
-                  PROJECT
-                </span>
-                <div className="flex items-center gap-1.5 text-gray-400">
-                  <Layers className="h-3.5 w-3.5" />
-                  <span className="text-xs font-bold">{project.category?.name}</span>
-                </div>
-              </div>
-
-              <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+            <header className="mb-8">
+              <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
                 {project.title}
               </h1>
 
-              {project.excerpt && (
-                <p className="text-xl text-gray-500 leading-relaxed mb-6">
-                  {project.excerpt}
-                </p>
+              {project.featuredImage && (
+                <div className="mb-8 group relative">
+                  <div className="relative overflow-hidden rounded-xl shadow-lg border border-gray-100 aspect-video">
+                    <Image
+                      src={project.featuredImage}
+                      alt={project.title}
+                      fill
+                      className="object-cover transition-transform duration-700"
+                      priority
+                    />
+                  </div>
+                </div>
               )}
 
-              <div className="flex items-center gap-2 text-sm font-bold text-gray-400 uppercase tracking-wider">
-                <Calendar className="h-4 w-4" />
-                <span>Last updated {new Date(project.updatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+              <div className="flex items-center gap-8 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+                {project.author && (
+                  <Link 
+                    href={`/authors/${project.author.slug}`}
+                    className="flex items-center gap-3 group flex-shrink-0"
+                  >
+                    <div className="relative h-10 w-10 overflow-hidden rounded-xl ring-2 ring-gray-50 group-hover:ring-blue-100 transition-all">
+                      {project.author.avatar ? (
+                        <Image
+                          src={project.author.avatar}
+                          alt={project.author.displayName}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gray-50 text-gray-400">
+                          <User className="h-5 w-5" />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-[12px] md:text-[13px] lg:text-[14px] font-black uppercase tracking-widest text-gray-400 mb-0.5">Written by</p>
+                      <p className="text-[14px] md:text-[15px] lg:text-[16px] font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                        {project.author.displayName}
+                      </p>
+                    </div>
+                  </Link>
+                )}
+
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <div className="h-10 w-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                    <Calendar className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-[12px] md:text-[13px] lg:text-[14px] font-black uppercase tracking-widest text-gray-400 mb-0.5">Last updated</p>
+                    <p className="text-[14px] md:text-[15px] lg:text-[16px] font-bold text-gray-900">
+                      {new Date(project.updatedAt).toLocaleDateString('en-US', { 
+                        month: 'long', 
+                        day: 'numeric', 
+                        year: 'numeric' 
+                      })}
+                    </p>
+                  </div>
+                </div>
               </div>
             </header>
 
-            {project.featuredImage && (
-              <div className="mb-12 overflow-hidden rounded-3xl shadow-sm border border-gray-100 relative aspect-video">
-                <Image
-                  src={project.featuredImage}
-                  alt={project.title}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            )}
-
-            <div className="space-y-16">
+            <div className="space-y-12">
               {sections.map((section) => (
                 <section key={section.id} id={section.id} className="scroll-mt-28">
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4 pb-4 border-b border-gray-100 tracking-tight">
-                    {section.title}
-                  </h2>
-                  <div className="prose prose-lg prose-green max-w-none text-gray-600 leading-relaxed prose-headings:my-0 prose-p:my-0">
+                  <div className="flex items-center gap-4 mb-2">
+                    <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
+                      {section.title}
+                    </h2>
+                  </div>
+                  <div className="prose prose-green prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed">
                     {typeof section.content === 'string' ? (
                       <div dangerouslySetInnerHTML={{ 
                         __html: section.content.replace(/<table/g, `
-                          <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest mt-4">
+                          <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
                             <span>Swipe right to view full table</span>
                             <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                           </div>
-                          <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl mb-8 [&_p]:my-0">
+                          <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
                             <table class="w-full caption-bottom text-sm p-0 m-0"
-                        `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-50/30">')
+                        `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
                           .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
                           .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
                           .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
@@ -436,24 +465,22 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 </section>
               ))}
             </div>
-
-            {project.author && <AuthorCard author={project.author} />}
           </article>
 
           {/* Right Sidebar: Related Projects */}
           <aside className="lg:block">
-            <div className="lg:sticky lg:top-24 mt-12 lg:mt-0">
-              <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6">
+            <div className="lg:sticky lg:top-24 mt-10 lg:mt-0">
+              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6 px-2">
                 RELATED PROJECTS
               </h4>
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {relatedPosts.map((post) => (
                   <Link
                     key={post.id}
                     href={`/projects/${categorySlug}/${post.slug}`}
-                    className="group block"
+                    className="group flex gap-4 p-2 rounded-2xl transition-all hover:bg-gray-50 border border-transparent hover:border-gray-100 items-center"
                   >
-                    <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-gray-100">
+                    <div className="w-28 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-gray-50 border border-gray-100 relative shadow-sm">
                       {post.featuredImage ? (
                         <Image
                           src={post.featuredImage}
@@ -467,9 +494,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                         </div>
                       )}
                     </div>
-                    <h5 className="font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 text-sm leading-snug">
-                      {post.title}
-                    </h5>
+                    <div className="flex flex-col justify-center min-w-0">
+                      <h5 className="text-[14px] font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 leading-snug">
+                        {post.title}
+                      </h5>
+                    </div>
                   </Link>
                 ))}
                 

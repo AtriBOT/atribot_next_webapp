@@ -1,6 +1,6 @@
 import { getCategories, getPublishedTutorials } from "../../(editor)/dashboard/tutorials/_actions";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Tag, LayoutGrid, Cpu, Lightbulb } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Tag, LayoutGrid, Cpu, Lightbulb, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -79,7 +79,11 @@ async function TutorialsGrid({ activeCategory }: { activeCategory?: string }) {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {allTutorials.map((tutorial) => {
         return (
-          <div key={tutorial.id} className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+          <Link 
+            key={tutorial.id} 
+            href={`/tutorials/${tutorial.categorySlug || 'uncategorized'}/${tutorial.slug}`}
+            className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
+          >
             <div className="aspect-video relative overflow-hidden bg-gray-50">
               {tutorial.featuredImage ? (
                 <Image
@@ -94,37 +98,38 @@ async function TutorialsGrid({ activeCategory }: { activeCategory?: string }) {
                 </div>
               )}
               {tutorial.categoryName && (
-                <div className="absolute top-4 left-4">
-                  <span className="bg-white/95 backdrop-blur-md text-teal-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
+                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                  <span className="bg-white/95 backdrop-blur-md text-teal-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm w-fit">
                     {tutorial.categoryName}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="p-6 flex flex-col flex-1">
+            <div className="p-6 flex flex-col flex-grow">
               <div className="flex items-center gap-4 text-xs text-gray-400 mb-4">
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   {new Date(tutorial.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </div>
+                {(tutorial as any).author?.displayName && (
+                  <span className="flex items-center gap-1">
+                    <User className="w-3.5 h-3.5" />
+                    {(tutorial as any).author.displayName}
+                  </span>
+                )}
               </div>
 
               <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-teal-600 transition-colors line-clamp-2 leading-snug">
                 {tutorial.title}
               </h3>
 
-              <p className="text-gray-500 text-sm mb-6 line-clamp-2 flex-1 leading-relaxed">
+              <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
                 {tutorial.excerpt || "Learn how to build and program this project with our step-by-step guide."}
               </p>
 
-              <Link href={`/tutorials/${tutorial.categorySlug || 'uncategorized'}/${tutorial.slug}`} className="mt-auto">
-                <Button variant="teal" className="w-full">
-                  Read More
-                </Button>
-              </Link>
             </div>
-          </div>
+          </Link>
         );
       })}
     </div>

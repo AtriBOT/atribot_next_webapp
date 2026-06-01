@@ -1,6 +1,6 @@
 import { getProjectCategories, getPublishedProjects } from "../../(editor)/dashboard/projects/_actions";
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Clock, Tag, LayoutGrid, Cpu, Rocket } from "lucide-react";
+import { ArrowRight, FolderOpen, Clock, Tag, LayoutGrid, Cpu, Rocket, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -74,8 +74,9 @@ async function ProjectsGrid({ activeCategory }: { activeCategory?: string }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {allProjects.map((project) => (
-        <div 
+        <Link 
           key={project.id} 
+          href={`/projects/${project.categorySlug || 'uncategorized'}/${project.slug}`}
           className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
         >
           <div className="aspect-video relative overflow-hidden bg-gray-50">
@@ -92,8 +93,8 @@ async function ProjectsGrid({ activeCategory }: { activeCategory?: string }) {
               </div>
             )}
             {project.categoryName && (
-              <div className="absolute top-4 left-4">
-                <span className="bg-white/95 backdrop-blur-md text-orange-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
+              <div className="absolute top-4 left-4 flex flex-col gap-2">
+                <span className="bg-white/95 backdrop-blur-md text-orange-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm w-fit">
                   {project.categoryName}
                 </span>
               </div>
@@ -106,23 +107,23 @@ async function ProjectsGrid({ activeCategory }: { activeCategory?: string }) {
                 <Clock className="w-3.5 h-3.5" />
                 {new Date(project.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </div>
+              {(project as any).author?.displayName && (
+                <span className="flex items-center gap-1">
+                  <User className="w-3.5 h-3.5" />
+                  {(project as any).author.displayName}
+                </span>
+              )}
             </div>
 
             <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-orange-600 transition-colors line-clamp-2">
               {project.title}
             </h3>
 
-            <p className="text-gray-500 text-sm mb-6 line-clamp-2 flex-grow leading-relaxed">
+            <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
               {project.excerpt || "Check out this amazing project with detailed documentation and source code."}
             </p>
-
-            <Link href={`/projects/${project.categorySlug || 'uncategorized'}/${project.slug}`} className="mt-auto">
-              <Button variant="orange" className="w-full">
-                read more
-              </Button>
-            </Link>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );

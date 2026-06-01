@@ -1,6 +1,6 @@
 import { getCategories, getPublishedComponents } from "../../(editor)/dashboard/components/_actions";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Tag, LayoutGrid, Cpu } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Tag, LayoutGrid, Cpu, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -74,8 +74,9 @@ async function ComponentsGrid({ activeCategory }: { activeCategory?: string }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {allComponents.map((component) => (
-        <div 
+        <Link 
           key={component.id} 
+          href={`/components/${component.categorySlug || 'uncategorized'}/${component.slug}`}
           className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
         >
           <div className="aspect-video relative overflow-hidden bg-gray-50">
@@ -91,8 +92,8 @@ async function ComponentsGrid({ activeCategory }: { activeCategory?: string }) {
                 <Cpu className="w-12 h-12" />
               </div>
             )}
-            <div className="absolute top-4 left-4">
-              <span className="bg-white/95 backdrop-blur-md text-blue-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
+            <div className="absolute top-4 left-4 flex flex-col gap-2">
+              <span className="bg-white/95 backdrop-blur-md text-blue-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm w-fit">
                 {component.categoryName || 'General'}
               </span>
             </div>
@@ -104,23 +105,23 @@ async function ComponentsGrid({ activeCategory }: { activeCategory?: string }) {
                 <Clock className="w-3.5 h-3.5" />
                 {new Date(component.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </div>
+                {(component as any).author?.displayName && (
+                <span className=" flex items-center gap-1">
+                  <User className="w-3.5 h-3.5" />
+                  {(component as any).author.displayName}
+                </span>
+              )}
             </div>
             
             <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors line-clamp-2">
               {component.title}
             </h3>
             
-            <p className="text-gray-500 text-sm leading-relaxed mb-8 line-clamp-3 flex-grow">
+            <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
               {component.excerpt || "Explore technical specifications and implementation guides for this electronic component."}
             </p>
-
-            <Link href={`/components/${component.categorySlug || 'uncategorized'}/${component.slug}`} className="mt-auto">
-              <Button variant="blue" className="w-full">
-                read More
-              </Button>
-            </Link>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );
