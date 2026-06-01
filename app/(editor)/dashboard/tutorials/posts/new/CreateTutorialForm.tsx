@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Loader2, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Image as ImageIcon, Upload } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import TiptapEditor from "@/components/editor/TiptapEditor";
 import { Plus, X, ChevronUp, ChevronDown, MessageSquare } from "lucide-react";
+import { uploadImage } from "@/lib/imagekit-client";
 
 interface CreateTutorialFormProps {
   initialData?: any;
@@ -419,6 +420,10 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
   const [tableTools, setTableTools] = useState<any[]>([]);
   const [tableSoftware, setTableSoftware] = useState<any[]>([]);
 
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const parseJsonData = (data: any) => {
     try {
       return typeof data === 'string' && data.startsWith('[') ? JSON.parse(data) : [];
@@ -494,6 +499,25 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
       title,
       slug: prev.slug === generateSlug(prev.title) ? generateSlug(title) : prev.slug,
     }));
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      setUploadProgress(0);
+      const url = await uploadImage(file, ({ progress }) => {
+        setUploadProgress(progress);
+      });
+      setFormData({ ...formData, featuredImage: url });
+      toast.success("Image uploaded successfully");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload image");
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -645,23 +669,57 @@ export default function CreateTutorialForm({ initialData, isEditing = false }: C
 
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label>Featured Image URL</Label>
-                      <Input
-                        value={formData.featuredImage}
-                        onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
-                        placeholder="https://example.com/image.jpg"
-                      />
-                    </div>
-                    {formData.featuredImage && (
-                      <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
-                        <Image
-                          src={formData.featuredImage}
-                          alt="Preview"
-                          fill
-                          className="object-cover"
-                        />
+                      <Label>Featured Image</Label>
+                      <div className="flex flex-col gap-3">
+                        <div className="relative aspect-video rounded-lg border bg-gray-50 overflow-hidden">
+                          {formData.featuredImage ? (
+                            <Image
+                              src={formData.featuredImage}
+                              alt="Preview"
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <div className="flex items-center justify-center h-full">
+                              <ImageIcon className="h-10 w-10 text-gray-300" />
+                            </div>
+                          )}
+                          {uploading && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
+                              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                              <span className="mt-2 text-sm font-bold text-blue-600">{uploadProgress}%</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          <Input
+                            value={formData.featuredImage}
+                            onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
+                            placeholder="Image URL or upload"
+                          />
+                          <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileUpload}
+                            accept="image/*"
+                            className="hidden"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="flex-shrink-0 h-10 w-10"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                          >
+                            <Upload className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <p className="text-[10px] text-gray-500 font-medium italic">
+                          Paste a direct image URL or click the upload icon to select a file
+                        </p>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
 

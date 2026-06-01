@@ -59,6 +59,33 @@ export async function deleteCategory(id: number) {
 }
 
 // --- Tutorials ---
+export async function getAllTutorials() {
+  try {
+    const data = await db
+      .select({
+        tutorial: tutorials,
+        category: categories,
+        author: authorProfiles,
+      })
+      .from(tutorials)
+      .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
+      .orderBy(tutorials.title);
+    
+    const result = data.map((d) => ({
+      ...d.tutorial,
+      categorySlug: d.category?.slug,
+      categoryName: d.category?.name,
+      author: d.author,
+    }));
+
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error fetching all tutorials:", error);
+    return { success: false, error: "Failed to fetch tutorials" };
+  }
+}
+
 export async function getTutorials() {
   try {
     const dbUserId = await getDbUserId();

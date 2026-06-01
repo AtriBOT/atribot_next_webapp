@@ -169,6 +169,7 @@ export default function Header() {
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
+                          { label:"Docs", href: "/components" },
                           { label: "Tutorials", href: "/tutorials" },
                           { label: "Projects", href: "/projects" },
                           { label: "Courses", href: "/courses" },

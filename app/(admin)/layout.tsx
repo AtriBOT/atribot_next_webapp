@@ -12,7 +12,12 @@ import {
   Menu,
   Key,
   X,
-  LogOut
+  LogOut,
+  BookOpen,
+  Rocket,
+  Cpu,
+  TableProperties,
+  User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -79,12 +84,16 @@ export default function AdminLayout({
 
   const allNavigation = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin', 'editor'] },
-    { name: "Articles", href: "/admin/articles", icon: FileText, roles: ['admin', 'editor'] },
+    { name: "Tutorials", href: "/admin/tutorials", icon: BookOpen, roles: ['admin'] },
+    { name: "Projects", href: "/admin/projects", icon: Rocket, roles: ['admin'] },
+    { name: "Components", href: "/admin/components", icon: Cpu, roles: ['admin'] },
+    { name: "Posts Tables", href: "/admin/posts-tables", icon: TableProperties, roles: ['admin'] },
     { name: "Courses", href: "/admin/courses", icon: GraduationCap, roles: ['admin', 'editor'] },
     { name: "Store", href: "/admin/store", icon: Package, roles: ['admin', 'editor'] },
     { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
     { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
     { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin', 'editor'] },
+    { name: "Profile", href: "/admin/profile", icon: User, roles: ['admin'] },
     { name: "Settings", href: "/admin/settings", icon: Settings, roles: ['admin'] },
   ];
 
@@ -104,7 +113,7 @@ export default function AdminLayout({
             <span className="font-bold text-xl font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
           </Link>
         </div>
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {navigation.map((item) => (
             <Link
               key={item.name}
@@ -149,7 +158,7 @@ export default function AdminLayout({
                   <span className="font-bold text-xl">Atri<span className="text-blue-600">BOT</span></span>
                 </Link>
               </div>
-              <nav className="flex-1 p-4 space-y-1">
+              <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
                 {navigation.map((item) => (
                   <Link
                     key={item.name}

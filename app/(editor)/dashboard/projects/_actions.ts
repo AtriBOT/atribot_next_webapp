@@ -301,6 +301,25 @@ export async function getProjectBySlug(slug: string) {
   }
 }
 
+export async function getAllTutorials() {
+  try {
+    const data = await db
+      .select({
+        id: tutorials.id,
+        title: tutorials.title,
+        slug: tutorials.slug,
+        featuredImage: tutorials.featuredImage,
+      })
+      .from(tutorials)
+      .orderBy(tutorials.title);
+    
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error fetching all tutorials:", error);
+    return { success: false, error: "Failed to fetch tutorials" };
+  }
+}
+
 export async function getProjectsByCategory(categoryId: number) {
   try {
     const data = await db

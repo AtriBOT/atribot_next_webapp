@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Plus, Search, Edit, Trash2, ExternalLink, Loader2, Image as ImageIcon } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Plus, Search, Edit, Trash2, ExternalLink, Loader2, Image as ImageIcon, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { getTableTools, createTableTool, updateTableTool, deleteTableTool } from "../_actions";
 import Image from "next/image";
 import { toast } from "sonner";
+import { uploadImage } from "@/lib/imagekit-client";
 
 export default function ToolsPage() {
   const [items, setItems] = useState<any[]>([]);
@@ -32,6 +33,9 @@ export default function ToolsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -61,6 +65,7 @@ export default function ToolsPage() {
   const handleOpenAdd = () => {
     setEditingItem(null);
     setFormData({ name: "", image: "", affiliateLink: "" });
+    setUploadProgress(0);
     setIsDialogOpen(true);
   };
 
@@ -71,7 +76,27 @@ export default function ToolsPage() {
       image: item.image || "",
       affiliateLink: item.affiliateLink || "",
     });
+    setUploadProgress(0);
     setIsDialogOpen(true);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      setUploadProgress(0);
+      const url = await uploadImage(file, ({ progress }) => {
+        setUploadProgress(progress);
+      });
+      setFormData({ ...formData, image: url });
+      toast.success("Image uploaded successfully");
+    } catch (error: any) {
+      toast.error(error.message || "Failed to upload image");
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -234,7 +259,7 @@ export default function ToolsPage() {
             <div className="space-y-2">
               <Label>Tool Image</Label>
               <div className="flex items-center gap-4">
-                <div className="relative h-20 w-20 overflow-hidden rounded-lg border bg-gray-50">
+                <div className="relative h-20 w-20 overflow-hidden rounded-lg border bg-gray-50 flex-shrink-0">
                   {formData.image ? (
                     <Image
                       src={formData.image}
@@ -245,14 +270,42 @@ export default function ToolsPage() {
                   ) : (
                     <ImageIcon className="absolute inset-0 m-auto h-8 w-8 text-gray-300" />
                   )}
+                  {uploading && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
+                      <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+                      <span className="mt-1 text-[10px] font-bold text-orange-600">{uploadProgress}%</span>
+                    </div>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <Input
-                    value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    placeholder="Paste image URL here"
-                  />
-                  <p className="mt-1 text-xs text-gray-500">Enter a direct image URL for now</p>
+                <div className="flex-1 space-y-3">
+                  <div className="flex gap-2">
+                    <Input
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      placeholder="Image URL or upload"
+                      className="h-10"
+                    />
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileUpload}
+                      accept="image/*"
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-10 w-10 flex-shrink-0"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                    >
+                      <Upload className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <p className="text-[10px] text-gray-500 font-medium">
+                    Paste a direct image URL or click the upload icon
+                  </p>
                 </div>
               </div>
             </div>
