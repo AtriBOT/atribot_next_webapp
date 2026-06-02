@@ -107,13 +107,13 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
           <p className="text-gray-500 mt-1">Manage your public author profile</p>
         </div>
-        <Button onClick={handleSubmit} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
+        <Button onClick={handleSubmit} disabled={saving} variant="blue">
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
           Save Changes
         </Button>
