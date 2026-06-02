@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { CheckCircle2, XCircle, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useClerk } from "@clerk/nextjs";
@@ -90,55 +91,59 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md rounded-xl border-gray-100 shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <Key className="w-5 h-5 text-blue-600" />
+          <DialogTitle className="flex items-center gap-2 text-2xl font-bold text-gray-900 tracking-tight">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center">
+              <Key className="w-5 h-5 text-blue-600" />
+            </div>
             Activate Your Kit
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-gray-500 font-medium">
             Enter your 16-character license key to unlock premium content for this course.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <label htmlFor="licenseKey" className="text-sm font-medium text-gray-700">
+        <form onSubmit={handleSubmit} className="space-y-6 mt-0">
+          <div className="space-y-3">
+            <Label htmlFor="licenseKey" className="text-xs font-black text-gray-600 uppercase tracking-widest ml-1">
               License Key
-            </label>
-            <Input
-              id="licenseKey"
-              type="text"
-              value={licenseKey}
-              onChange={handleInputChange}
-              placeholder="XXXX-XXXX-XXXX-XXXX"
-              maxLength={19}
-              className="text-center text-lg tracking-widest font-mono uppercase"
-              disabled={isLoading || success}
-              autoFocus
-            />
-            <p className="text-xs text-gray-500">
+            </Label>
+            <div className="relative group">
+              <Input
+                id="licenseKey"
+                type="text"
+                value={licenseKey}
+                onChange={handleInputChange}
+                placeholder="XXXX-XXXX-XXXX-XXXX"
+                maxLength={19}
+                className="text-center text-xl h-14 tracking-[0.2em] font-mono uppercase bg-gray-50 border-gray-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-600/10 transition-all placeholder:text-gray-400 font-bold"
+                disabled={isLoading || success}
+                autoFocus
+              />
+            </div>
+            <p className="text-[10px]  text-gray-600 uppercase tracking-widest ml-1 ">
               You can find the key inside your Atribot Kit box.
             </p>
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg">
-              <XCircle className="w-4 h-4 flex-shrink-0" />
+            <div className="flex items-center gap-3 text-red-600 text-sm font-bold bg-red-50 p-4 rounded-2xl border border-red-100">
+              <XCircle className="w-5 h-5 flex-shrink-0" />
               {error}
             </div>
           )}
 
           {authError && (
-            <div className="flex items-center justify-between gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg">
+            <div className="flex items-center justify-between gap-3 text-red-600 text-sm font-bold bg-red-50 p-4 rounded-2xl border border-red-100">
               <div className="flex items-center gap-2">
-                <XCircle className="w-4 h-4 flex-shrink-0" />
-                <span>Please sign in to activate your kit.</span>
+                <XCircle className="w-5 h-5 flex-shrink-0" />
+                <span>Please sign in to continue.</span>
               </div>
               <button 
                 type="button"
                 onClick={() => openSignIn()}
-                className="text-blue-600 hover:text-blue-700 font-semibold underline underline-offset-2"
+                className="text-blue-600 hover:text-blue-700 underline underline-offset-4"
               >
                 Sign In
               </button>
@@ -146,19 +151,19 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
           )}
 
           {success && (
-            <div className="flex items-center gap-2 text-green-600 text-sm bg-green-50 p-3 rounded-lg">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <div className="flex items-center gap-3 text-green-600 text-sm font-bold bg-green-50 p-4 rounded-2xl border border-green-100">
+              <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
               License validated successfully!
             </div>
           )}
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-4 pt-2">
             <Button
               type="button"
-              variant="outline"
+              variant="blueOutline"
+              className="w-full"
               onClick={() => onOpenChange(false)}
               disabled={isLoading || success}
-              className="flex-1"
             >
               Cancel
             </Button>
@@ -166,7 +171,7 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
               variant="blue"
               type="submit"
               disabled={licenseKey.length !== 19 || isLoading || success}
-              className="flex-1"
+              className="w-full"
             >
               {isLoading ? "Activating..." : success ? "Success!" : "Activate"}
             </Button>
