@@ -33,7 +33,11 @@ export default async function LatestTutorials() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {latestTutorials.map((tutorial) => (
-            <div key={tutorial.id} className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+            <Link 
+              key={tutorial.id} 
+              href={`/tutorials/${tutorial.categorySlug || 'uncategorized'}/${tutorial.slug}`}
+              className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full"
+            >
               <div className="aspect-video relative overflow-hidden bg-gray-50">
                 {tutorial.featuredImage ? (
                   <Image
@@ -44,13 +48,13 @@ export default async function LatestTutorials() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                 ) : (
-                  <div className="w-full h-full bg-blue-50 flex items-center justify-center text-blue-200">
+                  <div className="w-full h-full bg-teal-50 flex items-center justify-center text-teal-200">
                     <BookOpen className="w-12 h-12" />
                   </div>
                 )}
                 {tutorial.categoryName && (
                   <div className="absolute top-4 left-4">
-                    <span className="bg-white/90 backdrop-blur-md text-blue-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
+                    <span className="bg-white/95 backdrop-blur-md text-teal-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
                       {tutorial.categoryName}
                     </span>
                   </div>
@@ -75,17 +79,11 @@ export default async function LatestTutorials() {
                   {tutorial.title}
                 </h3>
 
-                <p className="text-gray-500 text-sm mb-6 line-clamp-2 flex-grow">
+                <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
                   {tutorial.excerpt || "Learn step-by-step how to build this project with detailed instructions and code explanations."}
                 </p>
-
-                <Link href={`/tutorials/${tutorial.categorySlug}/${tutorial.slug}`} className="mt-auto">
-                  <Button variant="teal" className="w-full">
-                    Read Tutorial
-                  </Button>
-                </Link>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

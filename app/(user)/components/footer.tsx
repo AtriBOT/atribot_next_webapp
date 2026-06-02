@@ -19,7 +19,7 @@ export default function Footer() {
               className="h-10 w-auto mb-4"
               priority
             />
-            <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
+            <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
             </div>
             <p className="text-gray-300 text-sm max-w-md">
             brings robotics and electronics learning to life with DIY STEM kits, coding challenges, and interactive projects designed for curious young minds.
@@ -27,30 +27,38 @@ export default function Footer() {
           </div>
           
           <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li><Link href="/" className="hover:text-blue-400 transition-colors">Home</Link></li>
-              <li><Link href="/courses" className="hover:text-blue-400 transition-colors">Courses</Link></li>
-              <li><Link href="/store" className="hover:text-blue-400 transition-colors">Store</Link></li>
-              <li><Link href="/about-us" className="hover:text-blue-400 transition-colors">About Us</Link></li>
+            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Explore</h3>
+            <ul className="space-y-3">
+              <li><Link href="/" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Home</Link></li>
+              <li><Link href="/courses" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Courses</Link></li>
+              <li><Link href="/store" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Store</Link></li>
+              <li><Link href="/tutorials" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Tutorials</Link></li>
+              <li><Link href="/projects" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Projects</Link></li>
+              <li><Link href="/components" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Components</Link></li>
+              <li><Link href="/about-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">About Us</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Resources</h3>
-            <ul className="space-y-2">
-              <li><Link href="/components" className="hover:text-blue-400 transition-colors">Components</Link></li>
-              <li><Link href="/tutorials" className="hover:text-blue-400 transition-colors">Tutorials</Link></li>
-              <li><Link href="/projects" className="hover:text-blue-400 transition-colors">Projects</Link></li>
-              <li><Link href="/contact-us" className="hover:text-blue-400 transition-colors">Contact Us</Link></li>
+            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Support</h3>
+            <ul className="space-y-3">
+              <li><Link href="/faq" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">FAQ</Link></li>
+              <li><Link href="/shipping-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Shipping Policy</Link></li>
+              <li><Link href="/refund-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Refund Policy</Link></li>
+              <li><Link href="/warranty-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Warranty Policy</Link></li>
+              <li><Link href="/missing-parts-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Missing Parts</Link></li>
+              <li><Link href="/contact-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Contact Us</Link></li>
             </ul>
           </div>
           
           <div>
-            <h3 className="text-lg font-semibold mb-4">Legal</h3>
-            <ul className="space-y-2 text-sm text-gray-300">
-              <li><Link href="/terms-conditions" className="hover:text-blue-400 transition-colors">Terms & Conditions</Link></li>
-              <li><Link href="/privacy-policy" className="hover:text-blue-400 transition-colors">Privacy Policy</Link></li>
+            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Legal</h3>
+            <ul className="space-y-3">
+              <li><Link href="/privacy-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Privacy Policy</Link></li>
+              <li><Link href="/terms-conditions" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Terms & Conditions</Link></li>
+              <li><Link href="/disclaimer" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Disclaimer</Link></li>
+              <li><Link href="/cookie-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Cookie Policy</Link></li>
+              <li><Link href="/safety-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Safety Policy</Link></li>
             </ul>
           </div>
         </div>

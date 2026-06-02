@@ -2,11 +2,10 @@ import { getPublicAuthorBySlug, getAuthorContent } from "../_actions";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Globe, User, BookOpen, Rocket, Cpu, Calendar, Clock, ArrowRight } from "lucide-react";
+import { Globe, User, BookOpen, Rocket, Cpu, Calendar, Clock } from "lucide-react";
 import { FaTwitter, FaLinkedin, FaGithub, FaYoutube } from "react-icons/fa";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ExpandableBio } from "@/components/user/ExpandableBio";
 
 interface AuthorProfilePageProps {
   params: Promise<{
@@ -42,8 +41,8 @@ export default async function AuthorProfilePage({ params }: AuthorProfilePagePro
           <div className="flex flex-col md:flex-row gap-12 items-center md:items-start">
             {/* Avatar with glow effect */}
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-tr from-blue-600 to-purple-600 rounded-[2.5rem] blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-              <div className="relative h-44 w-44 flex-shrink-0 overflow-hidden rounded-[2.2rem] border-4 border-white shadow-2xl">
+              <div className="absolute -inset-1 "></div>
+              <div className="relative h-44 w-44 flex-shrink-0 overflow-hidden rounded-xl border-white shadow-2xl">
                 {author.avatar ? (
                   <Image
                     src={author.avatar}
@@ -61,15 +60,15 @@ export default async function AuthorProfilePage({ params }: AuthorProfilePagePro
 
             <div className="flex-1 text-center md:text-left space-y-8">
               <div className="space-y-4">
-                <h1 className="text-5xl md:text-7xl font-extrabold text-gray-900 tracking-tight leading-[1.1]">
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-[1.1]">
                   {author.displayName}
                 </h1>
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shadow-sm text-xs font-black uppercase tracking-widest">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shadow-sm text-sm md:text-[15px] lg:text-base font-black uppercase tracking-widest">
                     <BookOpen className="h-3.5 w-3.5" />
                     {totalArticles} Articles
                   </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-50 text-gray-600 border border-gray-100 shadow-sm text-xs font-black uppercase tracking-widest">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gray-50 text-gray-600 border border-gray-100 shadow-sm text-sm md:text-[15px] lg:text-base font-black uppercase tracking-widest">
                     <Calendar className="h-3.5 w-3.5" />
                     Joined {new Date(author.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                   </div>
@@ -77,10 +76,7 @@ export default async function AuthorProfilePage({ params }: AuthorProfilePagePro
               </div>
 
               <div className="max-w-2xl">
-                <div 
-                  className="text-lg md:text-xl text-gray-500 leading-relaxed font-medium" 
-                  dangerouslySetInnerHTML={{ __html: author.bio || author.shortBio || "Passionate creator sharing knowledge with the community." }} 
-                />
+                <ExpandableBio bio={author.bio || author.shortBio || "Passionate creator sharing knowledge with the community."} />
               </div>
 
               <div className="flex items-center justify-center md:justify-start gap-6">
@@ -120,23 +116,39 @@ export default async function AuthorProfilePage({ params }: AuthorProfilePagePro
         <Tabs defaultValue="tutorials" className="space-y-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-gray-100">
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 tracking-tight mb-2">
+              <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight mb-2">
                 Published Content
               </h2>
-              <p className="text-gray-500 font-medium">Browse all tutorials, projects, and components by {author.displayName}.</p>
+              <p className="text-base md:text-[17px] lg:text-lg text-gray-500 font-medium">Browse all tutorials, projects, and components by {author.displayName}.</p>
             </div>
-            <TabsList className="bg-gray-50 p-1.5 rounded-2xl h-auto border border-gray-100">
-             
-               <TabsTrigger value="components" className="rounded-xl px-8 py-3 data-[state=active]:bg-white data-[state=active]:shadow-xl data-[state=active]:text-blue-600 font-bold uppercase tracking-widest text-[11px] transition-all">
+            <TabsList className="bg-transparent p-0 gap-4 overflow-x-auto no-scrollbar flex-nowrap max-w-full justify-start md:justify-center border-none pb-2 h-fit group-data-horizontal/tabs:h-fit">
+              <TabsTrigger 
+                value="components" 
+                className="rounded-2xl px-8 py-3 text-sm font-bold uppercase tracking-wide transition-all h-fit
+                  data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-[#3b82f6] data-[state=inactive]:text-[#3b82f6] data-[state=inactive]:hover:bg-[#3b82f6]/10
+                  data-[state=active]:bg-[#3b82f6] data-[state=active]:text-white data-[state=active]:border-[#2563eb] data-[state=active]:border-b-4 data-[state=active]:translate-y-[2px] data-[state=active]:active:border-b-0
+                  whitespace-nowrap cursor-pointer shadow-none"
+              >
                 Components ({content?.components?.length || 0})
               </TabsTrigger>
-               <TabsTrigger value="tutorials" className="rounded-xl px-8 py-3 data-[state=active]:bg-white data-[state=active]:shadow-xl data-[state=active]:text-teal-600 font-bold uppercase tracking-widest text-[11px] transition-all">
+              <TabsTrigger 
+                value="tutorials" 
+                className="rounded-2xl px-8 py-3 text-sm font-bold uppercase tracking-wide transition-all h-fit
+                  data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-[#14b8a6] data-[state=inactive]:text-[#14b8a6] data-[state=inactive]:hover:bg-[#14b8a6]/10
+                  data-[state=active]:bg-[#14b8a6] data-[state=active]:text-white data-[state=active]:border-[#0d9488] data-[state=active]:border-b-4 data-[state=active]:translate-y-[2px] data-[state=active]:active:border-b-0
+                  whitespace-nowrap cursor-pointer shadow-none"
+              >
                 Tutorials ({content?.tutorials?.length || 0})
               </TabsTrigger>
-              <TabsTrigger value="projects" className="rounded-xl px-8 py-3 data-[state=active]:bg-white data-[state=active]:shadow-xl data-[state=active]:text-orange-600 font-bold uppercase tracking-widest text-[11px] transition-all">
+              <TabsTrigger 
+                value="projects" 
+                className="rounded-2xl px-8 py-3 text-sm font-bold uppercase tracking-wide transition-all h-fit
+                  data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-[#f97316] data-[state=inactive]:text-[#f97316] data-[state=inactive]:hover:bg-[#f97316]/10
+                  data-[state=active]:bg-[#f97316] data-[state=active]:text-white data-[state=active]:border-[#ea580c] data-[state=active]:border-b-4 data-[state=active]:translate-y-[2px] data-[state=active]:active:border-b-0
+                  whitespace-nowrap cursor-pointer shadow-none"
+              >
                 Projects ({content?.projects?.length || 0})
               </TabsTrigger>
-            
             </TabsList>
           </div>
 
@@ -182,71 +194,71 @@ export default async function AuthorProfilePage({ params }: AuthorProfilePagePro
 }
 
 function ArticleCard({ article, type, color }: { article: any, type: string, color: 'blue' | 'orange' | 'teal' }) {
-  const colorClasses = {
-    blue: "text-blue-600 bg-blue-50 border-blue-100",
-    orange: "text-orange-600 bg-orange-50 border-orange-100",
-    teal: "text-teal-600 bg-teal-50 border-teal-100"
-  };
-
   const hoverColorClasses = {
     blue: "group-hover:text-blue-600",
     orange: "group-hover:text-orange-600",
     teal: "group-hover:text-teal-600"
   };
 
+  const badgeColorClasses = {
+    blue: "text-blue-600",
+    orange: "text-orange-600",
+    teal: "text-teal-600"
+  };
+
+  const iconColorClasses = {
+    blue: "text-blue-200",
+    orange: "text-orange-200",
+    teal: "text-teal-200"
+  };
+
   const href = `/${type}s/${article.categorySlug || 'general'}/${article.slug}`;
 
   return (
-    <div className="group bg-white rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col h-full">
-      <div className="relative aspect-video overflow-hidden">
+    <Link 
+      href={href}
+      className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full"
+    >
+      <div className="relative aspect-video overflow-hidden bg-gray-50">
         {article.featuredImage ? (
           <Image
             src={article.featuredImage}
             alt={article.title}
             fill
-            className="object-cover group-hover:scale-110 transition-transform duration-700"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (
-          <div className={`w-full h-full ${color === 'orange' ? 'bg-orange-50' : color === 'teal' ? 'bg-teal-50' : 'bg-blue-50'} flex items-center justify-center`}>
-            {type === 'tutorial' && <BookOpen className="w-12 h-12 text-teal-200" />}
-            {type === 'project' && <Rocket className="w-12 h-12 text-orange-200" />}
-            {type === 'component' && <Cpu className="w-12 h-12 text-blue-200" />}
+          <div className={`w-full h-full flex items-center justify-center ${iconColorClasses[color]}`}>
+            {type === 'tutorial' && <BookOpen className="w-12 h-12" />}
+            {type === 'project' && <Rocket className="w-12 h-12" />}
+            {type === 'component' && <Cpu className="w-12 h-12" />}
           </div>
         )}
-        <div className="absolute top-5 left-5">
-          <Badge variant="outline" className="bg-white/90 backdrop-blur-md text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm border-0 text-gray-900">
+        <div className="absolute top-4 left-4">
+          <span className={`bg-white/95 backdrop-blur-md ${badgeColorClasses[color]} text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm w-fit`}>
             {article.categoryName || 'General'}
-          </Badge>
+          </span>
         </div>
       </div>
 
-      <div className="p-8 flex flex-col flex-1">
-        <div className="flex items-center gap-4 text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">
+      <div className="p-6 flex flex-col flex-grow">
+        <div className="flex items-center gap-4 text-xs text-gray-400 mb-4">
           <div className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4" />
+            <Clock className="w-3.5 h-3.5" />
             {new Date(article.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </div>
         </div>
 
-        <h3 className={`text-2xl font-bold text-gray-900 mb-4 ${hoverColorClasses[color]} transition-colors line-clamp-2 leading-tight tracking-tight`}>
+        <h3 className={`text-xl font-bold text-gray-900 mb-3 ${hoverColorClasses[color]} transition-colors line-clamp-2`}>
           {article.title}
         </h3>
         
-
-
-        <p className="text-gray-500 text-base mb-8 line-clamp-2 flex-1 leading-relaxed">
+        <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
           {article.excerpt || `Explore this ${type} to learn more about robotics and electronics.`}
         </p>
-
-        <Link href={href} className="mt-auto">
-          <Button variant="blue" className={`w-full h-14 bg-gray-50 hover:bg-white rounded-2xl transition-all duration-300 flex items-center justify-center gap-3 font-black uppercase tracking-widest text-[11px] border border-gray-100 hover:border-blue-100 hover:shadow-xl hover:shadow-blue-900/5 group/btn ${colorClasses[color]}`}>
-            Read {type}
-            <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-          </Button>
-        </Link>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -256,8 +268,8 @@ function EmptyState({ icon: Icon, message }: { icon: any, message: string }) {
       <div className="bg-white w-24 h-24 rounded-[2rem] shadow-sm border border-gray-100 flex items-center justify-center mx-auto mb-8">
         <Icon className="w-10 h-10 text-gray-300" />
       </div>
-      <h3 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">{message}</h3>
-      <p className="text-gray-500 font-medium">This author hasn't shared any content in this category yet.</p>
+      <h3 className="text-2xl md:text-[28px] lg:text-[32px] font-bold text-gray-900 mb-3 tracking-tight">{message}</h3>
+      <p className="text-base md:text-[17px] lg:text-lg text-gray-500 font-medium">This author hasn't shared any content in this category yet.</p>
     </div>
   );
 }
