@@ -7,33 +7,17 @@ import { useState, useEffect } from "react";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { SearchInput } from "./SearchInput";
 
 export default function Header() {
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
-  const [searchQuery, setSearchQuery] = useState("");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setMobileSearchOpen(false);
-    }
-  };
 
   useEffect(() => {
     if (isSignedIn && user) {
@@ -71,7 +55,7 @@ export default function Header() {
                 className="h-8 w-auto"
                 priority
               />
-              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
+              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
             </Link>
 
             <nav className="hidden md:flex items-center space-x-1">
@@ -112,16 +96,7 @@ export default function Header() {
             </nav>
 
             <div className="hidden md:flex items-center gap-3">
-              <form onSubmit={handleSearch} className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="lg:w-48 md:w-28 xl:w-64 pl-10 rounded-full transition-all duration-200"
-                />
-              </form>
+              <SearchInput className="lg:w-64 md:w-48" />
               {!isSignedIn && (
                 <SignInButton mode="modal">
                   <Button variant="blue" >Sign In</Button>
@@ -212,16 +187,7 @@ export default function Header() {
 
           {mobileSearchOpen && (
             <div className="md:hidden pb-4">
-              <form onSubmit={handleSearch} className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 rounded-full"
-                />
-              </form>
+              <SearchInput onSearch={() => setMobileSearchOpen(false)} />
             </div>
           )}
         </div>

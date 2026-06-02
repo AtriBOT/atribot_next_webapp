@@ -19,7 +19,7 @@ export default function Footer() {
               className="h-10 w-auto mb-4"
               priority
             />
-            <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-blue-600">BOT</span></span>
+            <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
             </div>
             <p className="text-gray-300 text-sm max-w-md">
             brings robotics and electronics learning to life with DIY STEM kits, coding challenges, and interactive projects designed for curious young minds.

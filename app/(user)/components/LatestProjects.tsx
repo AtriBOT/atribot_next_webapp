@@ -33,7 +33,11 @@ export default async function LatestProjects() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {latestProjects.map((project) => (
-            <div key={project.id} className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+            <Link 
+              key={project.id} 
+              href={`/projects/${project.categorySlug || 'uncategorized'}/${project.slug}`}
+              className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full"
+            >
               <div className="aspect-video relative overflow-hidden bg-gray-50">
                 {project.featuredImage ? (
                   <Image
@@ -50,7 +54,7 @@ export default async function LatestProjects() {
                 )}
                 {project.categoryName && (
                   <div className="absolute top-4 left-4">
-                    <span className="bg-white/90 backdrop-blur-md text-orange-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
+                    <span className="bg-white/95 backdrop-blur-md text-orange-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest shadow-sm">
                       {project.categoryName}
                     </span>
                   </div>
@@ -75,17 +79,11 @@ export default async function LatestProjects() {
                   {project.title}
                 </h3>
 
-                <p className="text-gray-500 text-sm mb-6 line-clamp-2 flex-grow">
+                <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
                   {project.excerpt || "Discover how to build this amazing project with our step-by-step guide and technical documentation."}
                 </p>
-
-                <Link href={`/projects/${project.categorySlug || 'uncategorized'}/${project.slug}`} className="mt-auto">
-                  <Button variant="orange" className="w-full">
-                   read more
-                  </Button>
-                </Link>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

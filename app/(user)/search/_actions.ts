@@ -98,3 +98,56 @@ export async function searchAll(query: string) {
     return { success: false, error: "Failed to perform search" };
   }
 }
+
+export async function getSuggestions(query: string) {
+  if (!query || query.length < 2) return { success: true, data: [] };
+
+  const searchPattern = `%${query}%`;
+
+  try {
+    const tutorialsResults = await db
+      .select({
+        title: tutorials.title,
+        slug: tutorials.slug,
+        categorySlug: categories.slug,
+      })
+      .from(tutorials)
+      .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .where(and(eq(tutorials.published, true), ilike(tutorials.title, searchPattern)))
+      .limit(3);
+
+    const projectsResults = await db
+      .select({
+        title: projects.title,
+        slug: projects.slug,
+        categorySlug: categories.slug,
+      })
+      .from(projects)
+      .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .where(and(eq(projects.published, true), ilike(projects.title, searchPattern)))
+      .limit(3);
+
+    const componentsResults = await db
+      .select({
+        title: components.title,
+        slug: components.slug,
+        categorySlug: categories.slug,
+      })
+      .from(components)
+      .leftJoin(categories, eq(components.categoryId, categories.id))
+      .where(and(eq(components.published, true), ilike(components.title, searchPattern)))
+      .limit(3);
+
+    const results = [
+      ...tutorialsResults.map(r => ({ ...r, type: 'tutorial' })),
+      ...projectsResults.map(r => ({ ...r, type: 'project' })),
+      ...componentsResults.map(r => ({ ...r, type: 'component' })),
+    ];
+
+    return { success: true, data: results };
+  } catch (error) {
+    console.error("Suggestions error:", error);
+    return { success: false, error: "Failed to fetch suggestions" };
+  }
+}
+
