@@ -21,12 +21,18 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
   const [authError, setAuthError] = useState(false);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { openSignIn } = useClerk();
+  const { openSignIn, user } = useClerk();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setAuthError(false);
+
+    if (!user) {
+      setAuthError(true);
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -105,77 +111,95 @@ export function LicenseActivationModal({ open, onOpenChange, onSuccess }: Licens
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6 mt-0">
-          <div className="space-y-3">
-            <Label htmlFor="licenseKey" className="text-xs font-black text-gray-600 uppercase tracking-widest ml-1">
-              License Key
-            </Label>
-            <div className="relative group">
-              <Input
-                id="licenseKey"
-                type="text"
-                value={licenseKey}
-                onChange={handleInputChange}
-                placeholder="XXXX-XXXX-XXXX-XXXX"
-                maxLength={19}
-                className="text-center text-xl h-14 tracking-[0.2em] font-mono uppercase bg-gray-50 border-gray-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-600/10 transition-all placeholder:text-gray-400 font-bold"
-                disabled={isLoading || success}
-                autoFocus
-              />
-            </div>
-            <p className="text-[10px]  text-gray-600 uppercase tracking-widest ml-1 ">
-              You can find the key inside your Atribot Kit box.
-            </p>
-          </div>
-
-          {error && (
-            <div className="flex items-center gap-3 text-red-600 text-sm font-bold bg-red-50 p-4 rounded-2xl border border-red-100">
-              <XCircle className="w-5 h-5 flex-shrink-0" />
-              {error}
-            </div>
-          )}
-
-          {authError && (
-            <div className="flex items-center justify-between gap-3 text-red-600 text-sm font-bold bg-red-50 p-4 rounded-2xl border border-red-100">
-              <div className="flex items-center gap-2">
-                <XCircle className="w-5 h-5 flex-shrink-0" />
-                <span>Please sign in to continue.</span>
+          {!user ? (
+            <div className="flex flex-col gap-6 bg-blue-50/50 p-8 rounded-[2rem] border border-blue-100 items-center text-center mt-4">
+              <div className="w-16 h-16 rounded-3xl bg-blue-100 flex items-center justify-center text-blue-600 mb-2 shadow-sm">
+                <Key className="w-8 h-8" />
               </div>
-              <button 
+              <div className="space-y-2">
+                <h3 className="text-gray-900 font-extrabold text-2xl tracking-tight">Sign in Required</h3>
+                <p className="text-gray-500 font-medium leading-relaxed">
+                  Please sign in to activate your license key and unlock premium course content.
+                </p>
+              </div>
+              <Button 
                 type="button"
-                onClick={() => openSignIn()}
-                className="text-blue-600 hover:text-blue-700 underline underline-offset-4"
+                variant="blue"
+                onClick={() => openSignIn({ 
+                  afterSignInUrl: window.location.href + (window.location.search ? '&' : '?') + 'activate=true',
+                  afterSignUpUrl: window.location.href + (window.location.search ? '&' : '?') + 'activate=true'
+                })}
+               
               >
-                Sign In
+                Sign In to Activate
+              </Button>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="text-gray-400 hover:text-gray-600 text-xs font-black uppercase tracking-widest transition-colors"
+              >
+                Maybe Later
               </button>
             </div>
-          )}
+          ) : (
+            <>
+              <div className="space-y-3">
+                <Label htmlFor="licenseKey" className="text-xs font-black text-gray-600 uppercase tracking-widest ml-1">
+                  License Key
+                </Label>
+                <div className="relative group">
+                  <Input
+                    id="licenseKey"
+                    type="text"
+                    value={licenseKey}
+                    onChange={handleInputChange}
+                    placeholder="XXXX-XXXX-XXXX-XXXX"
+                    maxLength={19}
+                    className="text-center text-xl h-14 tracking-[0.2em] font-mono uppercase bg-gray-50 border-gray-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-blue-600/10 transition-all placeholder:text-gray-400 font-bold"
+                    disabled={isLoading || success}
+                    autoFocus
+                  />
+                </div>
+                <p className="text-[10px]  text-gray-600 uppercase tracking-widest ml-1 ">
+                  You can find the key inside your Atribot Kit box.
+                </p>
+              </div>
 
-          {success && (
-            <div className="flex items-center gap-3 text-green-600 text-sm font-bold bg-green-50 p-4 rounded-2xl border border-green-100">
-              <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-              License validated successfully!
-            </div>
-          )}
+              {error && (
+                <div className="flex items-center gap-3 text-red-600 text-sm font-bold bg-red-50 p-4 rounded-2xl border border-red-100">
+                  <XCircle className="w-5 h-5 flex-shrink-0" />
+                  {error}
+                </div>
+              )}
 
-          <div className="flex gap-4 pt-2">
-            <Button
-              type="button"
-              variant="blueOutline"
-              className="w-full"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading || success}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="blue"
-              type="submit"
-              disabled={licenseKey.length !== 19 || isLoading || success}
-              className="w-full"
-            >
-              {isLoading ? "Activating..." : success ? "Success!" : "Activate"}
-            </Button>
-          </div>
+              {success && (
+                <div className="flex items-center gap-3 text-green-600 text-sm font-bold bg-green-50 p-4 rounded-2xl border border-green-100">
+                  <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+                  License validated successfully!
+                </div>
+              )}
+
+              <div className="flex gap-4 pt-2">
+                <Button
+                  type="button"
+                  variant="blueOutline"
+                  className="w-full"
+                  onClick={() => onOpenChange(false)}
+                  disabled={isLoading || success}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="blue"
+                  type="submit"
+                  disabled={licenseKey.length !== 19 || isLoading || success}
+                  className="w-full"
+                >
+                  {isLoading ? "Activating..." : success ? "Success!" : "Activate"}
+                </Button>
+              </div>
+            </>
+          )}
         </form>
       </DialogContent>
     </Dialog>
