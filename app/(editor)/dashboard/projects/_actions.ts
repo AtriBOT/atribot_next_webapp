@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable } from "@/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
@@ -74,7 +74,7 @@ export async function getProjects() {
       .leftJoin(categories, eq(projects.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
       .where(eq(projects.authorId, dbUserId))
-      .orderBy(projects.createdAt);
+      .orderBy(desc(projects.createdAt));
     
     const result = data.map((d) => ({
       ...d.project,
@@ -102,7 +102,7 @@ export async function getPublishedProjects() {
       .leftJoin(categories, eq(projects.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
       .where(eq(projects.published, true))
-      .orderBy(projects.createdAt);
+      .orderBy(desc(projects.createdAt));
 
     const result = data.map((d) => ({
       ...d.project,
@@ -331,7 +331,7 @@ export async function getProjectsByCategory(categoryId: number) {
           eq(projects.published, true)
         )
       )
-      .orderBy(projects.createdAt);
+      .orderBy(desc(projects.createdAt));
     return { success: true, data };
   } catch (error) {
     console.error("Error fetching projects by category:", error);

@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable } from "@/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
@@ -101,7 +101,7 @@ export async function getTutorials() {
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
       .where(eq(tutorials.authorId, dbUserId))
-      .orderBy(tutorials.createdAt);
+      .orderBy(desc(tutorials.createdAt));
     
     const result = data.map((d) => ({
       ...d.tutorial,
@@ -129,7 +129,7 @@ export async function getPublishedTutorials() {
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
       .where(eq(tutorials.published, true))
-      .orderBy(tutorials.createdAt);
+      .orderBy(desc(tutorials.createdAt));
 
     const result = data.map((d) => ({
       ...d.tutorial,
@@ -312,7 +312,7 @@ export async function getTutorialsByCategory(categoryId: number) {
           eq(tutorials.published, true)
         )
       )
-      .orderBy(tutorials.createdAt);
+      .orderBy(desc(tutorials.createdAt));
     return { success: true, data };
   } catch (error) {
     console.error("Error fetching tutorials by category:", error);
