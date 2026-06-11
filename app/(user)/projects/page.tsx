@@ -32,7 +32,7 @@ export default async function ProjectsRootPage({
       </div>
 
       {/* Categories Bar */}
-      <div className="flex items-center gap-4 overflow-x-auto pb-12 no-scrollbar justify-center">
+      <div className="flex items-center gap-4 overflow-x-auto pb-12 no-scrollbar justify-start md:justify-center">
         <Link href="/projects" scroll={false}>
           <Button variant={!activeCategory ? "orange" : "orangeOutline"} className="rounded-2xl px-8">All</Button>
         </Link>
