@@ -1,11 +1,11 @@
 "use client";
 
-import { use, useState, useEffect } from "react";
+import { use, useState, useEffect, Suspense } from "react";
 import { getCourseBySlug, Course, Lesson } from "../course";
 import { getAllCourses, getLessonsByCourseId } from "../../../(admin)/admin/courses/_actions";
 import { getKitByCourseId } from "../../../(admin)/admin/store/actions";
 import { Kit } from "@/app/(user)/store/index";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PlayCircle, ShoppingCart, Package, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +27,14 @@ import {
 import { CourseDetailSkeleton } from "@/components/courses/course-skeletons";
 
 export default function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <Suspense fallback={<CourseDetailSkeleton />}>
+      <CourseContent params={params} />
+    </Suspense>
+  );
+}
+
+function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = use(params);
   const [course, setCourse] = useState<Course | null>(null);
   const [kit, setKit] = useState<Kit | null>(null);
@@ -37,6 +45,17 @@ export default function CoursePage({ params }: { params: Promise<{ slug: string 
   const [isKitPopupOpen, setIsKitPopupOpen] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const { isLoaded, userId } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (searchParams.get('activate') === 'true') {
+      setIsLicenseModalOpen(true);
+      // Clean up the URL
+      const newUrl = window.location.pathname;
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, [searchParams]);
 
   const limitWords = (text: string, wordLimit: number) => {
     const words = text.trim().split(/\s+/).filter(word => word.length > 0);

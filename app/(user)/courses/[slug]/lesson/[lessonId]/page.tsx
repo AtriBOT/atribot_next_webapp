@@ -3,7 +3,7 @@
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../../../course";
 import { getAllCourses, getLessonsByCourseId, getLessonById } from "../../../../../(admin)/admin/courses/_actions";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
 import Link from "next/link";
@@ -12,8 +12,21 @@ import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
 import { LessonDetailSkeleton } from "@/components/courses/course-skeletons";
+import { Suspense } from "react";
 
 export default function LessonPage({ 
+  params 
+}: { 
+  params: Promise<{ slug: string; lessonId: string }> 
+}) {
+  return (
+    <Suspense fallback={<LessonDetailSkeleton />}>
+      <LessonContent params={params} />
+    </Suspense>
+  );
+}
+
+function LessonContent({ 
   params 
 }: { 
   params: Promise<{ slug: string; lessonId: string }> 
@@ -25,6 +38,17 @@ export default function LessonPage({
   const [hasValidKey, setHasValidKey] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
   const { isLoaded, userId } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (searchParams.get('activate') === 'true') {
+      setIsLicenseModalOpen(true);
+      // Clean up the URL
+      const newUrl = window.location.pathname;
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const loadData = async () => {

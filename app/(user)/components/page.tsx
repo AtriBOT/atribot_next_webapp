@@ -18,7 +18,7 @@ export default async function ComponentsRootPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in-up">
       {/* Academy Style Hero */}
-      <div className="text-center mb-16">
+      <div className="text-center mb-10">
         <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6">
           <Cpu className="w-4 h-4" />
           Hardware Library
@@ -32,7 +32,7 @@ export default async function ComponentsRootPage({
       </div>
 
       {/* Categories Bar */}
-      <div className="flex items-center gap-4 overflow-x-auto pb-12 no-scrollbar justify-center">
+      <div className="flex items-center gap-4 overflow-x-auto pb-12 no-scrollbar justify-start md:justify-center">
         <Link href="/components" scroll={false}>
           <Button variant={!activeCategory ? "blue" : "blueOutline"} className="rounded-2xl px-8">All</Button>
         </Link>
