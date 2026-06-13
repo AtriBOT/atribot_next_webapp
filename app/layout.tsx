@@ -20,8 +20,6 @@ const orbitron = Orbitron({
   variable: '--font-orbitron',
 })
 
-
-
 export default function RootLayout({
   children,
 }: Readonly<{
