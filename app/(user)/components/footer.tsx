@@ -35,7 +35,7 @@ export default function Footer() {
               <li><Link href="/tutorials" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Tutorials</Link></li>
               <li><Link href="/projects" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Projects</Link></li>
               <li><Link href="/components" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Components</Link></li>
-              <li><Link href="/about-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">About Us</Link></li>
+              <li><Link href="/simulations" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Simulations</Link></li>
             </ul>
           </div>
 
@@ -59,6 +59,7 @@ export default function Footer() {
               <li><Link href="/disclaimer" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Disclaimer</Link></li>
               <li><Link href="/cookie-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Cookie Policy</Link></li>
               <li><Link href="/safety-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Safety Policy</Link></li>
+              <li><Link href="/about-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">About Us</Link></li>
             </ul>
           </div>
         </div>

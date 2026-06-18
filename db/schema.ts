@@ -63,7 +63,7 @@ export const categories = pgTable("categories", {
   name: varchar("name", { length: 255 }).notNull(), 
   slug: varchar("slug", { length: 255 }).notNull().unique(), 
   description: text("description"), 
-  type: varchar("type", { length: 50 }).notNull().default("tutorial"), // component, tutorial, project 
+  type: varchar("type", { length: 50 }).notNull().default("tutorial"), // component, tutorial, project, simulation 
   createdAt: timestamp("created_at").defaultNow().notNull(), 
 }); 
 
@@ -183,6 +183,21 @@ export const lessonsTable = pgTable("lessons", {
   duration: varchar("duration", { length: 20 }).notNull(),
   videoUrl: varchar("video_url", { length: 500 }),
   isPremium: boolean("is_premium").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const simulations = pgTable("simulations", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  slug: varchar("slug", { length: 255 }).notNull().unique(),
+  thumbnail: varchar("thumbnail", { length: 500 }),
+  description: text("description"),
+  images: text("images").array(),
+  url: varchar("url", { length: 500 }),
+  lessonId: integer("lesson_id").references(() => lessonsTable.id),
+  categoryId: integer("category_id").references(() => categories.id),
+  published: boolean("published").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
