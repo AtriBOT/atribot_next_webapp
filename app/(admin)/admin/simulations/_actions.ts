@@ -180,6 +180,38 @@ export async function getSimulationBySlug(slug: string) {
   }
 }
 
+export async function getSimulationByLessonId(lessonId: number) {
+  try {
+    const data = await db
+      .select({
+        simulation: simulations,
+        category: categories,
+        lesson: lessonsTable,
+      })
+      .from(simulations)
+      .leftJoin(categories, eq(simulations.categoryId, categories.id))
+      .leftJoin(lessonsTable, eq(simulations.lessonId, lessonsTable.id))
+      .where(and(
+        eq(simulations.lessonId, lessonId),
+        eq(simulations.published, true)
+      ));
+
+    if (data.length === 0) return { success: false, error: "Simulation not found" };
+
+    return {
+      success: true,
+      data: {
+        ...data[0].simulation,
+        category: data[0].category,
+        lesson: data[0].lesson,
+      }
+    };
+  } catch (error) {
+    console.error("Error fetching simulation by lessonId:", error);
+    return { success: false, error: "Failed to fetch simulation" };
+  }
+}
+
 export async function createSimulation(data: any) {
   const [simulation] = await db.insert(simulations).values({
     ...data,

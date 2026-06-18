@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Gamepad2, Home, ChevronRight, Calendar, Play } from "lucide-react";
+import { Gamepad2, Home, ChevronRight, Calendar, Play, ChevronLeft } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
+import ScreenshotsGallery from "./ScreenshotsGallery";
 
 interface SimulationPageProps {
   params: Promise<{
@@ -126,6 +127,26 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
         [id^="description-"]:target {
           scroll-margin-top: 100px;
         }
+        
+        /* Pulsating animation */
+        @keyframes pulse {
+          0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(132, 0, 255, 0.7);
+          }
+          70% {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 20px rgba(147, 51, 234, 0);
+          }
+          100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0);
+          }
+        }
+        
+        .pulsate {
+          animation: pulse 2s infinite;
+        }
       `}</style>
       <div className="bg-white min-h-screen">
         <JsonLd data={breadcrumbSchema} />
@@ -221,7 +242,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                 
                 {/* Play Button Overlay */}
                 <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                  <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300">
+                  <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300 pulsate">
                     <Play className="h-8 w-8 text-purple-600 ml-1" />
                   </div>
                 </div>
@@ -244,23 +265,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
             {/* Screenshots Gallery */}
             {simulation.images && simulation.images.length > 0 && (
-              <div id="screenshots" className="mb-12">
-                <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight mb-6">
-                  Screenshots
-                </h2>
-                <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
-                  {simulation.images.map((image: string, index: number) => (
-                    <div key={index} className="flex-shrink-0 w-[320px] aspect-video relative overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-                      <Image
-                        src={image}
-                        alt={`Screenshot ${index + 1}`}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ScreenshotsGallery images={simulation.images} />
             )}
 
             {/* Description */}

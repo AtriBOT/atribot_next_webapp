@@ -3,11 +3,13 @@
 import { use, useState, useEffect } from "react";
 import { getCourseBySlug, Course, Lesson } from "../../../course";
 import { getAllCourses, getLessonsByCourseId, getLessonById } from "../../../../../(admin)/admin/courses/_actions";
+import { getSimulationByLessonId } from "../../../../../(admin)/admin/simulations/_actions";
 import { notFound, useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
+import { Play, CheckCircle2, ChevronLeft, ChevronRight, Lock, LockOpen, Gamepad2 } from "lucide-react";
 import Link from "next/link";
 import { LicenseActivationModal } from "@/components/license-activation-modal";
+import { SimulationModal } from "@/components/simulation-modal";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
@@ -37,6 +39,8 @@ function LessonContent({
   const [loading, setLoading] = useState(true);
   const [hasValidKey, setHasValidKey] = useState(false);
   const [isLicenseModalOpen, setIsLicenseModalOpen] = useState(false);
+  const [isSimulationModalOpen, setIsSimulationModalOpen] = useState(false);
+  const [simulation, setSimulation] = useState<any>(null);
   const { isLoaded, userId } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -94,6 +98,12 @@ function LessonContent({
             
             setCourse(courseWithLessons);
             setCurrentLesson(lessonWithCorrectData);
+
+            // Fetch simulation for this lesson
+            const simulationResult = await getSimulationByLessonId(currentLessonData.id);
+            if (simulationResult.success && simulationResult.data) {
+              setSimulation(simulationResult.data);
+            }
           } else {
             // Fallback to mock data
             const mockCourse = getCourseBySlug(resolvedParams.slug);
@@ -184,7 +194,7 @@ function LessonContent({
             <div className="lg:col-span-2">
             <div className="mx-auto relative sticky top-16 lg:top-20 space-y-6 p-0 m-0 ">
                 {/* Video Player */}
-                  <div className="aspect-video bg-gray-900 flex items-center justify-center ">
+                  <div className="aspect-video bg-gray-900 flex items-center justify-center mb-2">
                   {currentLesson.isPremium && !hasValidKey ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-900/95 z-10">
                       <Lock className="w-16 h-16 text-gray-400 mb-4" />
@@ -215,8 +225,22 @@ function LessonContent({
                   )}
 
                 </div>
-
-               <h1 className="text-2xl font-bold text-gray-900">{currentLesson.title}</h1>
+                <div className="flex justify-between items-center py-2 m-0">
+                  <div> 
+                     <h1 className="text-2xl font-bold text-gray-900 p-0 mb-2">{currentLesson.title}</h1>
+                  </div>
+                     <div>
+                      {simulation && (
+                        <Button 
+                          variant="purple" 
+                          onClick={() => setIsSimulationModalOpen(true)}
+                        >
+                           <Gamepad2 className="mr-2 h-6 w-6" />
+                           Try Simulation
+                        </Button>
+                      )}
+                     </div>
+                </div>
               <p className="text-gray-600">{currentLesson.description}</p>
             </div>
             </div>
@@ -309,6 +333,12 @@ function LessonContent({
         open={isLicenseModalOpen}
         onOpenChange={setIsLicenseModalOpen}
         onSuccess={handleLicenseSuccess}
+      />
+
+      <SimulationModal
+        open={isSimulationModalOpen}
+        onOpenChange={setIsSimulationModalOpen}
+        simulation={simulation}
       />
     </>
   );
