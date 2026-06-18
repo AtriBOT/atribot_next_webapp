@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, MoreHorizontal, X } from "lucide-react";
+import { Search, Menu, MoreHorizontal, X, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { useRouter } from "next/navigation";
@@ -60,9 +60,30 @@ export default function Header() {
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Home</Link>
-              <Link href="/components" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Docs</Link>
-              <Link href="/tutorials" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Tutorials</Link>
-              <Link href="/projects" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Projects</Link>
+              
+              {/* Wiki Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+                    Wiki
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link href="/components" className="w-full">Docs</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/tutorials" className="w-full">Tutorials</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/projects" className="w-full">Projects</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
+              <Link href="/simulations" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Simulations</Link>
+              
               <div className="hidden lg:flex items-center space-x-1">
                 <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
                 <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Store</Link>
@@ -78,6 +99,9 @@ export default function Header() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuItem asChild>
+                      <Link href="/simulations" className="w-full">Simulations</Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/courses" className="w-full">Courses</Link>
                     </DropdownMenuItem>
@@ -144,11 +168,9 @@ export default function Header() {
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
-                          { label:"Docs", href: "/components" },
-                          { label: "Tutorials", href: "/tutorials" },
-                          { label: "Projects", href: "/projects" },
+                          { label: "Simulations", href: "/simulations" },
                           { label: "Courses", href: "/courses" },
-                          { label: "store", href: "/store" },
+                          { label: "Store", href: "/store" },
                           { label: "About", href: "/about-us" },
                           { label: "Contact", href: "/contact-us" },
                         ].map((link) => (
@@ -157,7 +179,28 @@ export default function Header() {
                             href={link.href}
                             className="block px-4 py-3 text-lg font-bold text-gray-900 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
                             onClick={() => setMobileMenuOpen(false)}
-                          >
+                            >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* Wiki Section */}
+                      <div className="space-y-1">
+                        <div className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400">
+                          Wiki
+                        </div>
+                        {[
+                          { label: "Docs", href: "/components" },
+                          { label: "Tutorials", href: "/tutorials" },
+                          { label: "Projects", href: "/projects" },
+                        ].map((link) => (
+                          <Link
+                            key={link.label}
+                            href={link.href}
+                            className="block px-8 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                            >
                             {link.label}
                           </Link>
                         ))}
