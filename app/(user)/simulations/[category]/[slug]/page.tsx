@@ -206,14 +206,14 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
             {/* Simulation Display */}
             <div id="simulation" className="mb-12">
               <Link href={simulation.url || '#'} 
-                    className="aspect-video relative overflow-hidden rounded-3xl border border-gray-100 bg-gray-50 flex items-center justify-center group cursor-pointer"
+                    className="aspect-video relative overflow-hidden  border border-gray-100 bg-gray-50 flex items-center justify-center group cursor-pointer"
               >
                 {simulation.thumbnail ? (
                   <Image
                     src={simulation.thumbnail}
                     alt={simulation.name}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover transition-transform duration-300"
                   />
                 ) : (
                   <Gamepad2 className="h-24 w-24 text-gray-300" />
