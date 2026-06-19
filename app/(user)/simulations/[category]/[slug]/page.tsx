@@ -1,11 +1,13 @@
-import { getSimulationBySlug, getCategoryBySlug, getPublishedSimulations } from "../../../../(admin)/admin/simulations/_actions";
+import { getSimulationBySlug, getPublishedSimulations } from "../../../../(admin)/admin/simulations/_actions";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { FaHtml5 } from "react-icons/fa";
 import Link from "next/link";
-import { Gamepad2, Home, ChevronRight, Calendar, Play, ChevronLeft } from "lucide-react";
+import { Gamepad2, Home, ChevronRight, Play } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import ScreenshotsGallery from "./ScreenshotsGallery";
+import TableOfContents from "@/components/user/TableOfContents";
 
 interface SimulationPageProps {
   params: Promise<{
@@ -57,21 +59,12 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
   const simulation = result.data;
 
-  // Extract h2 headings from description and add IDs
-  const h2Headings: { id: string; text: string }[] = [];
-  let processedDescription = simulation.description;
-  if (simulation.description && simulation.description !== "<p></p>") {
-    processedDescription = simulation.description.replace(/<h2>(.*?)<\/h2>/gis, (match, text) => {
-      // Create a slug ID from the text
-      const id = text
-        .toLowerCase()
-        .replace(/<[^>]+>/g, '') // Remove any HTML tags inside h2
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      h2Headings.push({ id, text: text.replace(/<[^>]+>/g, '') });
-      return `<h2 id="${id}">${text}</h2>`;
-    });
-  }
+  const sections = [
+    { id: 'topics', title: 'Topics', content: simulation.topics?.join('\n'), isArray: true },
+    { id: 'learning-goals', title: 'Learning Goals', content: simulation.learningGoals?.join('\n'), isArray: true },
+    { id: 'inclusive-features', title: 'Inclusive Features', content: simulation.inclusiveFeatures?.join('\n'), isArray: true },
+    { id: 'system-requirements', title: 'System Requirements', content: simulation.systemRequirements },
+  ].filter(s => s.content && s.content !== "<p></p>" && s.content !== "");
 
   // Fetch related simulations from same category
   let relatedSimulations: any[] = [];
@@ -115,42 +108,64 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
     ]
   };
 
+  const renderContent = (section: any) => {
+    if (section.isArray && section.content) {
+      const items = section.content.split('\n').filter((item: string) => item.trim());
+      if (items.length === 0) return null;
+      
+      let icon: React.ReactNode = null;
+      if (section.id === 'topics') {
+        icon = <div className="mt-2 w-1.5 h-1.5 rounded-full bg-purple-600 flex-shrink-0" />;
+      } else if (section.id === 'learning-goals') {
+        icon = <svg className="mt-1 w-5 h-5 text-purple-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>;
+      } else if (section.id === 'inclusive-features') {
+        icon = <svg className="mt-1 w-5 h-5 text-purple-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>;
+      }
+      
+      const listClass = section.id === 'learning-goals' ? 'space-y-3' : 'space-y-2';
+      
+      return (
+        <ul className={listClass}>
+          {items.map((item: string, index: number) => (
+            <li key={index} className="flex items-start gap-3">
+              {icon}
+              <span className="text-[16px] md:text-[17px] lg:text-[18px] text-gray-700">{item}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    
+    return (
+      <div 
+        className="prose prose-purple prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed" 
+        dangerouslySetInnerHTML={{ 
+          __html: typeof section.content === 'string' ? section.content.replace(/<table/g, `
+            <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
+              <span>Swipe right to view full table</span>
+              <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7z"></path></svg>
+            </div>
+            <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
+              <table class="w-full caption-bottom text-sm"
+          `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
+            .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+            .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-gray-50/50">')
+            .replace(/<th/g, '<th class="h-12 px-4 text-left align-middle font-bold text-gray-900 uppercase text-[11px] tracking-widest"')
+            .replace(/<td/g, '<td class="p-4 align-middle text-gray-600"')
+            .replace(/<\/table>/g, '</table></div>') : ''
+        }}
+      />
+    );
+  };
+
   return (
-    <>
-      <style>{`
-        /* Scroll offset for anchored sections */
-        [id]:target {
-          scroll-margin-top: 100px;
-        }
-        
-        /* For h2 elements in description */
-        [id^="description-"]:target {
-          scroll-margin-top: 100px;
-        }
-        
-        /* Pulsating animation */
-        @keyframes pulse {
-          0% {
-            transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(132, 0, 255, 0.7);
-          }
-          70% {
-            transform: scale(1.1);
-            box-shadow: 0 0 0 20px rgba(147, 51, 234, 0);
-          }
-          100% {
-            transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0);
-          }
-        }
-        
-        .pulsate {
-          animation: pulse 2s infinite;
-        }
-      `}</style>
-      <div className="bg-white min-h-screen">
-        <JsonLd data={breadcrumbSchema} />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+    <div className="bg-white min-h-screen">
+      <JsonLd data={breadcrumbSchema} />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-[14px] md:text-[15px] lg:text-[16px] text-gray-500 mb-6">
           <Link href="/" className="hover:text-purple-600 transition-colors">
@@ -168,98 +183,58 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
           <span className="font-medium text-gray-900 line-clamp-1">{simulation.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-10">
           {/* Left Sidebar: Table of Contents */}
-          <aside className="lg:block hidden">
-            <div className="lg:sticky lg:top-24">
-              <h4 className="text-[14px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
-                CONTENTS
+          <aside className="hidden lg:block">
+            <div className="sticky top-24">
+              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
+                ON THIS PAGE
               </h4>
-              <nav className="space-y-2">
-                <a 
-                  href="#simulation" 
-                  className="block text-[14px] text-gray-600 hover:text-purple-600 transition-colors py-1.5 border-l-2 border-transparent hover:border-purple-600 pl-3"
-                >
-                  Simulation
-                </a>
-                {simulation.images && simulation.images.length > 0 && (
-                  <a 
-                    href="#screenshots" 
-                    className="block text-[14px] text-gray-600 hover:text-purple-600 transition-colors py-1.5 border-l-2 border-transparent hover:border-purple-600 pl-3"
-                  >
-                    Screenshots
-                  </a>
-                )}
-                {simulation.description && simulation.description !== "<p></p>" && (
-                  <>
-                    <a 
-                      href="#description" 
-                      className="block text-[14px] text-gray-600 hover:text-purple-600 transition-colors py-1.5 border-l-2 border-transparent hover:border-purple-600 pl-3"
-                    >
-                      Description
-                    </a>
-                    {h2Headings.map((heading, index) => (
-                      <a 
-                        key={index}
-                        href={`#${heading.id}`} 
-                        className="block text-[13px] text-gray-500 hover:text-purple-600 transition-colors py-1 border-l-2 border-transparent hover:border-purple-600 pl-5"
-                      >
-                        {heading.text}
-                      </a>
-                    ))}
-                  </>
-                )}
-                {relatedSimulations.length > 0 && (
-                  <a 
-                    href="#related" 
-                    className="block text-[14px] text-gray-600 hover:text-purple-600 transition-colors py-1.5 border-l-2 border-transparent hover:border-purple-600 pl-3"
-                  >
-                    More Simulations
-                  </a>
-                )}
-              </nav>
+              <TableOfContents sections={sections.map(({ id, title }) => ({ id, title }))} />
             </div>
           </aside>
 
           {/* Main Content */}
           <article className="min-w-0">
-           
-            {/* Simulation Display */}
-            <div id="simulation" className="mb-12">
-              <Link href={simulation.url || '#'} 
-                    className="aspect-video relative overflow-hidden  border border-gray-100 bg-gray-50 flex items-center justify-center group cursor-pointer"
-              >
-                {simulation.thumbnail ? (
-                  <Image
-                    src={simulation.thumbnail}
-                    alt={simulation.name}
-                    fill
-                    className="object-cover transition-transform duration-300"
-                  />
-                ) : (
-                  <Gamepad2 className="h-24 w-24 text-gray-300" />
-                )}
-                
-                {/* Play Button Overlay */}
-                <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                  <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300 pulsate">
-                    <Play className="h-8 w-8 text-purple-600 ml-1" />
-                  </div>
-                </div>
-                
-                {/* "Try Simulation" Text */}
-                <div className="absolute bottom-6 left-6 right-6 text-center">
-                  <p className="text-white text-lg font-bold drop-shadow-lg">
-                    Click to Try This Simulation
-                  </p>
-                </div>
-              </Link>
-            </div>
-
-                   <header className="mb-8">
-              <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+            <header className="mb-8">
+              <div className="flex items-center gap-2 justify-between">
+                <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
                 {simulation.name}
               </h1>
+              <FaHtml5 className="h-12 w-12 text-red-600" />
+              </div>
+              
+              {/* Thumbnail */}
+              {simulation.thumbnail && (
+                <div className="mb-8 group relative">
+                  <Link href={simulation.url || '#'} className="aspect-video relative overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center group cursor-pointer rounded-xl shadow-lg">
+                    <Image
+                      src={simulation.thumbnail}
+                      alt={simulation.name}
+                      fill
+                      className="object-cover transition-transform duration-300"
+                      priority
+                    />
+                    
+                    {/* Play Button Overlay */}
+                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
+                      <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300">
+                        <Play className="h-8 w-8 text-purple-600 ml-1" />
+                      </div>
+                    </div>
+                    
+                    {/* "Try Simulation" Text */}
+                    <div className="absolute bottom-6 left-6 right-6 text-center">
+                      <p className="text-white text-lg font-bold drop-shadow-lg">
+                        Click to Try This Simulation
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+              )}
+              <p className="text-[16px] md:text-[18px] lg:text-[20px] text-gray-600">
+                {simulation.description}
+              </p>
               
             </header>
 
@@ -268,32 +243,20 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
               <ScreenshotsGallery images={simulation.images} />
             )}
 
-            {/* Description */}
-            {simulation.description && simulation.description !== "<p></p>" && (
-              <div id="description" className="mb-12">
-                 <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight mb-4">
-                  Description
-                </h2>
-                <div 
-                  className="prose prose-purple prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed" 
-                  dangerouslySetInnerHTML={{ 
-                    __html: typeof processedDescription === 'string' ? processedDescription.replace(/<table/g, `
-                      <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                        <span>Swipe right to view full table</span>
-                        <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                      </div>
-                      <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
-                        <table class="w-full caption-bottom text-sm"
-                    `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
-                      .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
-                      .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-gray-50/50">')
-                      .replace(/<th/g, '<th class="h-12 px-4 text-left align-middle font-bold text-gray-900 uppercase text-[11px] tracking-widest"')
-                      .replace(/<td/g, '<td class="p-4 align-middle text-gray-600"')
-                      .replace(/<\/table>/g, '</table></div>') : ''
-                  }}
-                />
-              </div>
-            )}
+            <div className="space-y-12">
+              {sections.map((section) => {
+                return (
+                  <section key={section.id} id={section.id} className="scroll-mt-20">
+                    <div className="flex items-center gap-4 mb-2">
+                      <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
+                        {section.title}
+                      </h2>
+                    </div>
+                    {renderContent(section)}
+                  </section>
+                );
+              })}
+            </div>
 
             {/* Related Simulations */}
             {relatedSimulations.length > 0 && (
@@ -368,7 +331,6 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
           </aside>
         </div>
       </div>
-      </div>
-    </>
+    </div>
   );
 }

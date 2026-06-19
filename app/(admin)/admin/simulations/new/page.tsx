@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { createSimulation, getCategories, getLessons, createCategory } from "../_actions";
 import { toast } from "sonner";
-import TiptapEditor from "@/components/editor/TiptapEditor";
 import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
 
 export default function NewSimulationPage() {
@@ -44,6 +43,10 @@ export default function NewSimulationPage() {
     url: "",
     lessonId: "",
     categoryId: "",
+    topics: "",
+    learningGoals: "",
+    inclusiveFeatures: "",
+    systemRequirements: "",
     published: false,
   });
 
@@ -141,6 +144,10 @@ export default function NewSimulationPage() {
     setLoading(true);
 
     try {
+      const topicsArray = formData.topics ? formData.topics.split('\n').filter(t => t.trim()) : [];
+      const learningGoalsArray = formData.learningGoals ? formData.learningGoals.split('\n').filter(g => g.trim()) : [];
+      const inclusiveFeaturesArray = formData.inclusiveFeatures ? formData.inclusiveFeatures.split('\n').filter(f => f.trim()) : [];
+
       const data = {
         name: formData.name,
         slug: formData.slug,
@@ -150,6 +157,10 @@ export default function NewSimulationPage() {
         url: formData.url || null,
         lessonId: formData.lessonId ? parseInt(formData.lessonId) : null,
         categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
+        topics: topicsArray.length > 0 ? topicsArray : null,
+        learningGoals: learningGoalsArray.length > 0 ? learningGoalsArray : null,
+        inclusiveFeatures: inclusiveFeaturesArray.length > 0 ? inclusiveFeaturesArray : null,
+        systemRequirements: formData.systemRequirements || null,
         published: formData.published,
       };
 
@@ -220,10 +231,13 @@ export default function NewSimulationPage() {
 
                 <div className="space-y-2">
                   <Label>Description</Label>
-                  <TiptapEditor
-                    content={formData.description}
-                    onChange={(content) => setFormData({ ...formData, description: content })}
+                  <Textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
                     placeholder="Simulation description"
+                    rows={3}
                   />
                 </div>
 
@@ -250,6 +264,60 @@ export default function NewSimulationPage() {
                 </div>
 
                 <ImageGalleryManager images={images} onChange={setImages} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Learning & Features</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="topics">Topics (one per line)</Label>
+                  <Textarea
+                    id="topics"
+                    name="topics"
+                    value={formData.topics}
+                    onChange={handleInputChange}
+                    placeholder="Cell Membrane&#10;Diffusion&#10;Active Transport"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="learningGoals">Learning Goals (one per line)</Label>
+                  <Textarea
+                    id="learningGoals"
+                    name="learningGoals"
+                    value={formData.learningGoals}
+                    onChange={handleInputChange}
+                    placeholder="Predict how molecules and ions with specific size and charge properties will move through the membrane..."
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="inclusiveFeatures">Inclusive Features (one per line)</Label>
+                  <Textarea
+                    id="inclusiveFeatures"
+                    name="inclusiveFeatures"
+                    value={formData.inclusiveFeatures}
+                    onChange={handleInputChange}
+                    placeholder="Alternative Input&#10;Sound and Sonification"
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>System Requirements</Label>
+                  <Textarea
+                    id="systemRequirements"
+                    name="systemRequirements"
+                    value={formData.systemRequirements}
+                    onChange={handleInputChange}
+                    placeholder="HTML5 simulations can run on iPads, Chromebooks, PCs, and Linux..."
+                  />
+                </div>
               </CardContent>
             </Card>
           </div>
