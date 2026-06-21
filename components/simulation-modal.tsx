@@ -99,9 +99,7 @@ export function SimulationModal({ open, onOpenChange, simulation }: SimulationMo
             <h2 className="text-white text-2xl font-extrabold drop-shadow-lg mb-2">
               {simulation.name}
             </h2>
-            <p className="text-white text-lg font-bold drop-shadow-lg">
-              Click to Try This Simulation
-            </p>
+      
           </div>
         </div>
       </DialogContent>

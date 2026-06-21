@@ -164,6 +164,27 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
   return (
     <div className="bg-white min-h-screen">
+      <style>{`
+        /* Pulsating animation */
+        @keyframes pulse {
+          0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.7);
+          }
+          70% {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 20px rgba(147, 51, 234, 0);
+          }
+          100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0);
+          }
+        }
+        
+        .pulsate {
+          animation: pulse 2s infinite;
+        }
+      `}</style>
       <JsonLd data={breadcrumbSchema} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         {/* Breadcrumbs */}
@@ -218,7 +239,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                     
                     {/* Play Button Overlay */}
                     <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                      <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300">
+                      <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300 pulsate">
                         <Play className="h-8 w-8 text-purple-600 ml-1" />
                       </div>
                     </div>
@@ -257,36 +278,6 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                 );
               })}
             </div>
-
-            {/* Related Simulations */}
-            {relatedSimulations.length > 0 && (
-              <div id="related" className="mt-20 p-8 rounded-3xl bg-gray-50 border border-gray-100 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-purple-100/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                <div className="relative z-10">
-                  <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 mb-8 tracking-tight">More Simulations</h2>
-                  <div className="grid gap-6 sm:grid-cols-3">
-                    {relatedSimulations.map((sim: any) => (
-                      <Link 
-                        key={sim.id}
-                        href={`/simulations/${sim.categorySlug || 'uncategorized'}/${sim.slug}`} 
-                        className="group flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 border border-gray-100"
-                      >
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                          <Gamepad2 className="h-6 w-6" />
-                        </div>
-                        <div>
-                          <p className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-purple-600 mb-1">Simulation</p>
-                          <h3 className="text-[20px] md:text-[24px] font-bold text-gray-900 group-hover:text-purple-600 transition-colors line-clamp-2 leading-snug">{sim.name}</h3>
-                        </div>
-                        <div className="mt-auto flex items-center text-[14px] md:text-[15px] lg:text-[16px] font-bold text-purple-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                          Explore <ChevronRight className="h-3 w-3 ml-1" />
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
           </article>
 
           {/* Right Sidebar: Related Simulations */}
