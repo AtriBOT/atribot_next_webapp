@@ -45,6 +45,16 @@ function LessonContent({
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  // Initialize from localStorage when course slug is available
+  useEffect(() => {
+    if (resolvedParams?.slug) {
+      const cached = localStorage.getItem(`license_course_${resolvedParams.slug}`);
+      if (cached) {
+        setHasValidKey(JSON.parse(cached));
+      }
+    }
+  }, [resolvedParams?.slug]);
+
   useEffect(() => {
     if (searchParams.get('activate') === 'true') {
       setIsLicenseModalOpen(true);
@@ -152,6 +162,8 @@ function LessonContent({
           const res = await fetch(`/api/licenses/check?courseId=${course.id}`);
           const data = await res.json();
           setHasValidKey(data.hasAccess);
+          // Save to localStorage
+          localStorage.setItem(`license_course_${course.slug}`, JSON.stringify(data.hasAccess));
         } catch (error) {
           console.error("Error checking access:", error);
         }
@@ -160,11 +172,12 @@ function LessonContent({
     if (isLoaded && course?.id) {
       checkAccess();
     }
-  }, [course?.id, userId, isLoaded]);
+  }, [course?.id, course?.slug, userId, isLoaded]);
 
   const handleLicenseSuccess = (activatedCourseId: number) => {
     if (course?.id && activatedCourseId === parseInt(course.id)) {
       setHasValidKey(true);
+      localStorage.setItem(`license_course_${course.slug}`, JSON.stringify(true));
     } else {
       toast.success("License activated for another course!");
     }
@@ -250,6 +263,7 @@ function LessonContent({
               <div className="flex items-center gap-2 mb-4">
                 <Link href={`/courses/${course.slug}`}>
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
+                  
                 </Link>
                 <h1 className="text-xl font-bold text-gray-900">{course.title}</h1>
               </div>

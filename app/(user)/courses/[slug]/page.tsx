@@ -48,6 +48,16 @@ function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
+  // Initialize from localStorage when course slug is available
+  useEffect(() => {
+    if (resolvedParams?.slug) {
+      const cached = localStorage.getItem(`license_course_${resolvedParams.slug}`);
+      if (cached) {
+        setHasValidKey(JSON.parse(cached));
+      }
+    }
+  }, [resolvedParams?.slug]);
+
   useEffect(() => {
     if (searchParams.get('activate') === 'true') {
       setIsLicenseModalOpen(true);
@@ -150,6 +160,8 @@ function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
           const res = await fetch(`/api/licenses/check?courseId=${course.id}`);
           const data = await res.json();
           setHasValidKey(data.hasAccess);
+          // Save to localStorage
+          localStorage.setItem(`license_course_${course.slug}`, JSON.stringify(data.hasAccess));
         } catch (error) {
           console.error("Error checking access:", error);
         }
@@ -158,11 +170,12 @@ function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
     if (isLoaded && course?.id) {
       checkAccess();
     }
-  }, [course?.id, userId, isLoaded]);
+  }, [course?.id, course?.slug, userId, isLoaded]);
 
   const handleLicenseSuccess = (activatedCourseId: number) => {
     if (course?.id && activatedCourseId === parseInt(course.id)) {
       setHasValidKey(true);
+      localStorage.setItem(`license_course_${course.slug}`, JSON.stringify(true));
     } else {
       // If they activated a key for a different course, we should probably tell them
       toast.success("License activated for another course!");
@@ -181,6 +194,7 @@ function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
 
       if (res.ok) {
         setHasValidKey(false);
+        localStorage.setItem(`license_course_${course.slug}`, JSON.stringify(false));
         setIsDeactivateDialogOpen(false);
         toast.success("License deactivated successfully.");
       } else {
