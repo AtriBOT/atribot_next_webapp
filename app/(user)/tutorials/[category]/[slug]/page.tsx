@@ -322,6 +322,7 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-10">
+          
           {/* Left Sidebar: Table of Contents */}
           <aside className="hidden lg:block">
             <div className="sticky top-24">
@@ -475,6 +476,7 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
               </div>
             </div>
           </aside>
+
         </div>
       </div>
     </div>

@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, MoreHorizontal, X, ChevronDown } from "lucide-react";
+import { Search, Menu, MoreHorizontal, X, ChevronDown, Loader, User } from "lucide-react";
 import { useState, useEffect } from "react";
-import { SignInButton, UserButton, useAuth, useUser } from '@clerk/nextjs'
+import { SignInButton, UserAvatar, useAuth, useUser, ClerkLoading, ClerkLoaded } from '@clerk/nextjs'
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
@@ -64,20 +64,20 @@ export default function Header() {
               {/* Wiki Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">
+                  <button className="flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer">
                     Wiki
                     <ChevronDown className="h-4 w-4" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-48">
                   <DropdownMenuItem asChild>
-                    <Link href="/components" className="w-full">Docs</Link>
+                    <Link href="/components" className="w-full cursor-pointer">Docs</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/tutorials" className="w-full">Tutorials</Link>
+                    <Link href="/tutorials" className="w-full cursor-pointer">Tutorials</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/projects" className="w-full">Projects</Link>
+                    <Link href="/projects" className="w-full cursor-pointer">Projects</Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -121,12 +121,26 @@ export default function Header() {
 
             <div className="hidden md:flex items-center gap-3">
               <SearchInput className="lg:w-64 md:w-48" />
-              {!isSignedIn && (
+
+              <ClerkLoading > 
+                <Loader className="h-6 w-6  text-gray-500  animate-spin duration-500" />
+              </ClerkLoading>
+
+              <ClerkLoaded>
+               {!isSignedIn && (
                 <SignInButton mode="modal">
                   <Button variant="blue" >Sign In</Button>
                 </SignInButton>
               )}
-              {isSignedIn && <UserButton />}
+              {isSignedIn && (
+                <div className="flex items-center gap-2 cursor-pointer">
+                  <Link href="/student">
+                  <UserAvatar />
+                  </Link>
+                </div>
+              )}
+                </ClerkLoaded>
+              
             </div>
 
             <div className="flex md:hidden items-center gap-2">
@@ -216,9 +230,14 @@ export default function Header() {
                           </Button>
                         </SignInButton>
                       ) : (
-                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl">
-                          <span className="text-sm font-medium text-gray-600 px-2">Account</span>
-                          <UserButton />
+                        <div className="space-y-3">
+                        
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl">
+                            <Link href="/student">
+                            <span className="text-sm font-medium text-gray-600 px-2">Account</span>
+                            <UserAvatar />
+                            </Link>
+                          </div>
                         </div>
                       )}
                     </div>

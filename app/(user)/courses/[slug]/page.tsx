@@ -48,15 +48,18 @@ function CourseContent({ params }: { params: Promise<{ slug: string }> }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // Initialize from localStorage when course slug is available
+  // Initialize from localStorage when course slug is available AND user is logged in
   useEffect(() => {
-    if (resolvedParams?.slug) {
+    if (resolvedParams?.slug && userId) {
       const cached = localStorage.getItem(`license_course_${resolvedParams.slug}`);
       if (cached) {
         setHasValidKey(JSON.parse(cached));
       }
+    } else {
+      // If no user, reset to false
+      setHasValidKey(false);
     }
-  }, [resolvedParams?.slug]);
+  }, [resolvedParams?.slug, userId]);
 
   useEffect(() => {
     if (searchParams.get('activate') === 'true') {
