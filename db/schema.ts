@@ -225,6 +225,48 @@ export const simulations = pgTable("simulations", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const projectSubmissions = pgTable("project_submissions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  projectTitle: varchar("project_title", { length: 255 }).notNull(),
+  courseId: integer("course_id").notNull().references(() => coursesTable.id, { onDelete: "cascade" }),
+  images: text("images").array().notNull(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, approved, needsChanges
+  teacherFeedback: text("teacher_feedback"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  projectSubmissionsUserIdx: index("project_submissions_user_idx").on(table.userId),
+  projectSubmissionsCourseIdx: index("project_submissions_course_idx").on(table.courseId),
+}));
+
+export const badgesTable = pgTable("badges", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  image: varchar("image", { length: 500 }),
+  type: varchar("type", { length: 50 }).default("project").notNull(), // project, course, etc.
+  requirementType: varchar("requirement_type", { length: 50 }).notNull(), // project_count, approved_projects, etc.
+  requirementValue: integer("requirement_value").notNull(), // e.g., 1 for first project
+  courseId: integer("course_id").references(() => coursesTable.id, { onDelete: "cascade" }), // optional, if course-specific
+  order: integer("order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  badgesCourseIdx: index("badges_course_idx").on(table.courseId),
+}));
+
+export const userBadgesTable = pgTable("user_badges", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  badgeId: integer("badge_id").notNull().references(() => badgesTable.id, { onDelete: "cascade" }),
+  projectSubmissionId: integer("project_submission_id").references(() => projectSubmissions.id, { onDelete: "cascade" }), // optional, if earned via a specific project
+  earnedAt: timestamp("earned_at").defaultNow().notNull(),
+}, (table) => ({
+  userBadgesUserIdx: index("user_badges_user_idx").on(table.userId),
+  userBadgesBadgeIdx: index("user_badges_badge_idx").on(table.badgeId),
+}));
+
 export const kitsTable = pgTable("kits", {
   id: serial("id").primaryKey(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),

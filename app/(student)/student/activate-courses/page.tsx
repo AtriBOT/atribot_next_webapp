@@ -75,9 +75,9 @@ export default function ActivateCourses() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
         </div>
       ) : activeCourses.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {activeCourses.map((course) => (
-            <CourseCard key={course.id} course={course} showLessons />
+            <CourseCard key={course.id} course={course} />
           ))}
         </div>
       ) : (

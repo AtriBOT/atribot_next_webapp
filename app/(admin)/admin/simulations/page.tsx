@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Edit, Trash2, MoreHorizontal } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MoreHorizontal, TagIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -107,12 +107,20 @@ export default function SimulationsPage() {
           <h1 className="text-3xl font-bold text-gray-900">Simulations</h1>
           <p className="text-gray-500 mt-1">Manage your interactive simulations</p>
         </div>
+        <div className="flex gap-2">
+        <Link href="/admin/simulations/categories">
+          <Button>
+            <TagIcon className="h-4 w-4 mr-2" />
+            add Categories
+          </Button>
+        </Link>
         <Link href="/admin/simulations/new">
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             New Simulation
           </Button>
         </Link>
+        </div>
       </div>
 
       <Card>

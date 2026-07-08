@@ -10,10 +10,22 @@ import {
   tableTools, 
   tableSoftware, 
   authorProfiles, 
-  usersTable 
+  usersTable,
+  projectSubmissions,
+  coursesTable,
+  badgesTable,
+  userBadgesTable
 } from "@/db/schema";
-import { eq, desc, count } from "drizzle-orm";
+import { eq, desc, count, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import {
+  getAllProjectSubmissions,
+  updateProjectSubmission,
+  createBadge,
+  updateBadge,
+  deleteBadge,
+  getAllBadges
+} from "@/db/index";
 
 // --- Stats ---
 export async function getDashboardStats() {
@@ -144,5 +156,92 @@ export async function getPostsTablesData() {
   } catch (error) {
     console.error("Error fetching posts tables data:", error);
     return { success: false, error: "Failed to fetch data" };
+  }
+}
+
+// --- Student Project Submissions ---
+export async function getAllStudentProjectSubmissions() {
+  try {
+    const data = await getAllProjectSubmissions();
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error fetching student project submissions:", error);
+    return { success: false, error: "Failed to fetch submissions" };
+  }
+}
+
+export async function updateStudentProjectSubmission(id: number, data: {
+  status?: string;
+  teacherFeedback?: string;
+}) {
+  try {
+    const submission = await updateProjectSubmission(id, data);
+    revalidatePath("/admin/student-projects");
+    return { success: true, data: submission };
+  } catch (error) {
+    console.error("Error updating submission:", error);
+    return { success: false, error: "Failed to update submission" };
+  }
+}
+
+// --- Badges ---
+export async function getAllBadgesAdmin() {
+  try {
+    const data = await getAllBadges();
+    return { success: true, data };
+  } catch (error) {
+    console.error("Error fetching badges:", error);
+    return { success: false, error: "Failed to fetch badges" };
+  }
+}
+
+export async function createBadgeAdmin(data: {
+  name: string;
+  description: string;
+  image?: string;
+  type: string;
+  requirementType: string;
+  requirementValue: number;
+  courseId?: number;
+  order?: number;
+}) {
+  try {
+    const badge = await createBadge(data);
+    revalidatePath("/admin/badges");
+    return { success: true, data: badge };
+  } catch (error) {
+    console.error("Error creating badge:", error);
+    return { success: false, error: "Failed to create badge" };
+  }
+}
+
+export async function updateBadgeAdmin(id: number, data: {
+  name?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  requirementType?: string;
+  requirementValue?: number;
+  courseId?: number;
+  order?: number;
+}) {
+  try {
+    const badge = await updateBadge(id, data);
+    revalidatePath("/admin/badges");
+    return { success: true, data: badge };
+  } catch (error) {
+    console.error("Error updating badge:", error);
+    return { success: false, error: "Failed to update badge" };
+  }
+}
+
+export async function deleteBadgeAdmin(id: number) {
+  try {
+    await deleteBadge(id);
+    revalidatePath("/admin/badges");
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting badge:", error);
+    return { success: false, error: "Failed to delete badge" };
   }
 }

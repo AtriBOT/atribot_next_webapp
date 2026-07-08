@@ -19,7 +19,9 @@ import {
   TableProperties,
   User,
   Gamepad2,
-  Tag
+  Tag,
+  Award,
+  FolderOpen
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -90,11 +92,12 @@ export default function AdminLayout({
     { name: "Projects", href: "/admin/projects", icon: Rocket, roles: ['admin'] },
     { name: "Components", href: "/admin/components", icon: Cpu, roles: ['admin'] },
     { name: "Simulations", href: "/admin/simulations", icon: Gamepad2, roles: ['admin'] },
-    { name: "Simulation Categories", href: "/admin/simulations/categories", icon: Tag, roles: ['admin'] },
     { name: "Posts Tables", href: "/admin/posts-tables", icon: TableProperties, roles: ['admin'] },
     { name: "Courses", href: "/admin/courses", icon: GraduationCap, roles: ['admin', 'editor'] },
     { name: "Store", href: "/admin/store", icon: Package, roles: ['admin', 'editor'] },
     { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
+    { name: "Student Projects", href: "/admin/student-projects", icon: FolderOpen, roles: ['admin'] },
+    { name: "Badges", href: "/admin/badges", icon: Award, roles: ['admin'] },
     { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
     { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin', 'editor'] },
     { name: "Profile", href: "/admin/profile", icon: User, roles: ['admin'] },

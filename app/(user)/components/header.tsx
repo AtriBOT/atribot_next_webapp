@@ -152,6 +152,24 @@ export default function Header() {
               >
                 <Search className="h-6 w-6" />
               </Button>
+               <ClerkLoading > 
+                <Loader className="h-6 w-6  text-gray-500  animate-spin duration-500" />
+              </ClerkLoading>
+
+              <ClerkLoaded>
+               {!isSignedIn && (
+                <SignInButton mode="modal">
+                  <Button variant="blue" >Sign In</Button>
+                </SignInButton>
+              )}
+              {isSignedIn && (
+                <div className="flex items-center gap-2 cursor-pointer">
+                  <Link href="/student">
+                  <UserAvatar  />
+                  </Link>
+                </div>
+              )}
+                </ClerkLoaded>
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
                   <Button 
@@ -231,12 +249,12 @@ export default function Header() {
                         </SignInButton>
                       ) : (
                         <div className="space-y-3">
-                        
                           <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl">
                             <Link href="/student">
                             <span className="text-sm font-medium text-gray-600 px-2">Account</span>
-                            <UserAvatar />
+                           
                             </Link>
+                             <UserAvatar />
                           </div>
                         </div>
                       )}
@@ -244,6 +262,9 @@ export default function Header() {
                   </div>
                 </SheetContent>
               </Sheet>
+
+              
+              
             </div>
           </div>
 
