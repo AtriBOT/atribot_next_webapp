@@ -24,41 +24,65 @@ export async function getCategories(type?: string) {
 
 export async function createCategory(data: any) {
   try {
-    const [category] = await db.insert(categories).values({ ...data, type: "simulation" }).returning();
+    console.log("Creating category with data:", data);
+    const [category] = await db.insert(categories).values({ 
+      name: data.name, 
+      slug: data.slug, 
+      description: data.description,
+      type: "simulation" 
+    }).returning();
     revalidatePath("/admin/simulations");
     revalidatePath("/admin/simulations/categories");
     return { success: true, data: category };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error creating simulation category:", error);
-    return { success: false, error: "Failed to create simulation category" };
+    
+    // Check for duplicate slug error
+    if (error.code === '23505' && error.constraint === 'categories_slug_unique') {
+      return { success: false, error: "A category with this slug already exists. Please choose a different name or slug." };
+    }
+    
+    return { success: false, error: error.message || "Failed to create simulation category" };
   }
 }
 
 export async function updateCategory(id: number, data: any) {
   try {
+    console.log("Updating category with id:", id, "data:", data);
     const [category] = await db
       .update(categories)
-      .set(data)
+      .set({
+        name: data.name,
+        slug: data.slug,
+        description: data.description,
+      })
       .where(eq(categories.id, id))
       .returning();
     revalidatePath("/admin/simulations");
     revalidatePath("/admin/simulations/categories");
     return { success: true, data: category };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating simulation category:", error);
-    return { success: false, error: "Failed to update simulation category" };
+    
+    // Check for duplicate slug error
+    if (error.code === '23505' && error.constraint === 'categories_slug_unique') {
+      return { success: false, error: "A category with this slug already exists. Please choose a different name or slug." };
+    }
+    
+    return { success: false, error: error.message || "Failed to update simulation category" };
   }
 }
 
 export async function deleteCategory(id: number) {
   try {
+    console.log("Deleting category with id:", id);
     await db.delete(categories).where(eq(categories.id, id));
     revalidatePath("/admin/simulations");
     revalidatePath("/admin/simulations/categories");
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error deleting simulation category:", error);
-    return { success: false, error: "Failed to delete simulation category" };
+    return { success: false, error: error.message || "Failed to delete simulation category" };
   }
 }
 
