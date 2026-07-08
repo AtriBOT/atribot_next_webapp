@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
-import { kitsTable, coursesTable } from './schema';
-import { eq, sql } from 'drizzle-orm';
+import { kitsTable, coursesTable, usersTable, studentProfilesTable, licenseKeys } from './schema';
+import { eq, sql, and } from 'drizzle-orm';
 
 const connectionString = neon(process.env.DATABASE_URL!);
 export const db = drizzle({ client: connectionString });
@@ -48,4 +48,90 @@ export async function getKitBySlug(slug: string) {
   }));
   
   return kits[0];
+}
+
+export async function getUserByClerkId(clerkId: string) {
+  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId));
+  return user[0];
+}
+
+export async function getStudentProfileByUserId(userId: number) {
+  const profile = await db.select().from(studentProfilesTable).where(eq(studentProfilesTable.userId, userId));
+  return profile[0];
+}
+
+export async function createStudentProfile(data: {
+  userId: number;
+  studentId: string;
+  fullName?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  class?: string;
+  schoolName?: string;
+  parentName?: string;
+  parentRelationship?: string;
+  parentMobileNumber?: string;
+  studentImageUrl?: string;
+  currentLevel?: number;
+  onboardingComplete?: boolean;
+}) {
+  const profile = await db.insert(studentProfilesTable).values(data).returning();
+  return profile[0];
+}
+
+export async function updateStudentProfile(
+  userId: number,
+  data: Partial<{
+    fullName?: string;
+    dateOfBirth?: string;
+    gender?: string;
+    class?: string;
+    schoolName?: string;
+    parentName?: string;
+    parentRelationship?: string;
+    parentMobileNumber?: string;
+    studentImageUrl?: string;
+    currentLevel?: number;
+    onboardingComplete?: boolean;
+  }>
+) {
+  const profile = await db
+    .update(studentProfilesTable)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(eq(studentProfilesTable.userId, userId))
+    .returning();
+  return profile[0];
+}
+
+export async function getUserActiveCourses(clerkUserId: string) {
+  const activeLicenses = await db
+    .select({
+      courseId: licenseKeys.courseId,
+      course: {
+        id: coursesTable.id,
+        name: coursesTable.name,
+        slug: coursesTable.slug,
+        description: coursesTable.description,
+        image: coursesTable.image,
+        whatYouWillLearn: coursesTable.whatYouWillLearn,
+        createdAt: coursesTable.createdAt,
+        updatedAt: coursesTable.updatedAt
+      }
+    })
+    .from(licenseKeys)
+    .innerJoin(coursesTable, eq(licenseKeys.courseId, coursesTable.id))
+    .where(
+      and(
+        eq(licenseKeys.assignedUserId, clerkUserId),
+        eq(licenseKeys.used, true)
+      )
+    );
+  return activeLicenses;
+}
+
+export async function getAllCourses() {
+  return db.select().from(coursesTable).orderBy(coursesTable.order);
 }

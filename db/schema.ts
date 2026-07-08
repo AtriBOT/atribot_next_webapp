@@ -13,6 +13,25 @@ export const usersTable = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const studentProfilesTable = pgTable("student_profiles", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().unique().references(() => usersTable.id, { onDelete: "cascade" }),
+  studentId: varchar("student_id", { length: 50 }).notNull().unique(),
+  fullName: varchar("full_name", { length: 255 }),
+  dateOfBirth: varchar("date_of_birth", { length: 20 }),
+  gender: varchar("gender", { length: 20 }),
+  class: varchar("class", { length: 20 }),
+  schoolName: varchar("school_name", { length: 255 }),
+  parentName: varchar("parent_name", { length: 255 }),
+  parentRelationship: varchar("parent_relationship", { length: 50 }),
+  parentMobileNumber: varchar("parent_mobile_number", { length: 20 }),
+  studentImageUrl: varchar("student_image_url", { length: 500 }),
+  currentLevel: integer("current_level").notNull().default(1),
+  onboardingComplete: boolean("onboarding_complete").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const authorProfiles = pgTable("author_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().unique().references(() => usersTable.id, { onDelete: 'cascade' }),

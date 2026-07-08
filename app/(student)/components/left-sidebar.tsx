@@ -46,7 +46,7 @@ export default function LeftSidebar() {
 
   return (
     <>
-      <div className="hidden lg:block">
+      <div className="hidden lg:block sticky top-20 bg-white z-10">
         <SidebarContent />
       </div>
       <div className="lg:hidden">

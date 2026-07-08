@@ -1,0 +1,1 @@
+ALTER TABLE "student_profiles" ADD COLUMN "student_image_url" varchar(500);

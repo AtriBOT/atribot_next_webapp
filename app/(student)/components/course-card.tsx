@@ -38,24 +38,7 @@ export default function CourseCard({ course, showLessons = false }: CourseCardPr
             ></div>
           </div>
         </div>
-        {showLessons && course.lessons.length > 0 && (
-          <div className="mt-6 space-y-3">
-            <h4 className="font-semibold text-gray-700">Lessons</h4>
-            {course.lessons.map((lesson) => (
-              <div
-                key={lesson.id}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-              >
-                <span className="font-medium text-gray-800">
-                  {lesson.status === "completed" && "✅ "}
-                  {lesson.status === "in-progress" && "🟡 "}
-                  {lesson.status === "locked" && "🔒 "}
-                  {lesson.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+  
       </CardContent>
       <CardFooter className="p-6 pt-0">
         <Button className="w-full bg-blue-600 hover:bg-blue-700">
