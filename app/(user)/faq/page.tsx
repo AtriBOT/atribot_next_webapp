@@ -1,4 +1,32 @@
+import type { Metadata } from "next";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import JsonLd from "@/components/seo/JsonLd";
+
+export const metadata: Metadata = {
+  title: "FAQ | AtriBOT - Robotics Education Questions",
+  description: "Find answers to common questions about AtriBOT's robotics kits, courses, tutorials, and STEM education platform.",
+  keywords: ["AtriBOT FAQ", "robotics kits questions", "STEM education FAQ", "AtriBOT support"],
+  openGraph: {
+    title: "FAQ | AtriBOT - Robotics Education Questions",
+    description: "Find answers to common questions about AtriBOT's robotics kits, courses, tutorials, and STEM education platform.",
+    type: "website",
+    url: "https://atribot.in/faq",
+    images: [
+      {
+        url: "/logos/atribot-black.svg",
+        width: 1200,
+        height: 630,
+        alt: "AtriBOT FAQ",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FAQ | AtriBOT - Robotics Education Questions",
+    description: "Find answers to common questions about AtriBOT's robotics kits, courses, tutorials, and STEM education platform.",
+    images: ["/logos/atribot-black.svg"],
+  },
+};
 
 export default function FAQPage() {
   const faqs = [
@@ -24,8 +52,22 @@ export default function FAQPage() {
     }
   ];
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map(faq => ({
+      "@type": "Question",
+      "name": faq.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": faq.answer
+      }
+    }))
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
+      <JsonLd data={faqSchema} />
       <h1 className="text-4xl font-bold mb-8 text-gray-900">Frequently Asked Questions</h1>
       
       <div className="prose prose-lg max-w-none">

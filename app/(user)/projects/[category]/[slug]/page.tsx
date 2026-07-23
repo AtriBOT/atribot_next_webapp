@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!result.success || !result.data) return { title: "Project Not Found" };
   
   const project = result.data;
-  const url = `https://atribot.com/projects/${category}/${slug}`;
+  const url = `https://atribot.in/projects/${category}/${slug}`;
 
   return {
     title: project.title + " | Atribot Projects",
@@ -310,25 +310,25 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://atribot.com"
+        "item": "https://atribot.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Projects",
-        "item": "https://atribot.com/projects"
+        "item": "https://atribot.in/projects"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": project.category?.name,
-        "item": `https://atribot.com/projects/${categorySlug}`
+        "item": `https://atribot.in/projects/${categorySlug}`
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": project.title,
-        "item": `https://atribot.com/projects/${categorySlug}/${slug}`
+        "item": `https://atribot.in/projects/${categorySlug}/${slug}`
       }
     ]
   };

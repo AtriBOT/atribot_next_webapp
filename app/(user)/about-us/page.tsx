@@ -1,6 +1,33 @@
-import { Target, Eye, Wrench, BookOpen, Lightbulb, Rocket, Users, Sparkles, Globe, Heart, GraduationCap } from "lucide-react";
+import type { Metadata } from "next";
+import { Target, Eye, Wrench, BookOpen, Lightbulb, Rocket, Users, Sparkles, Globe, Heart, GraduationCap, Brain } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "About Us | AtriBOT - Robotics & STEM Education",
+  description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
+  keywords: ["AtriBOT founders", "about AtriBOT", "STEM education mission", "robotics learning platform"],
+  openGraph: {
+    title: "About Us | AtriBOT - Robotics & STEM Education",
+    description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
+    type: "website",
+    url: "https://atribot.in/about-us",
+    images: [
+      {
+        url: "/logos/atribot-black.svg",
+        width: 1200,
+        height: 630,
+        alt: "AtriBOT - Our Story",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Us | AtriBOT - Robotics & STEM Education",
+    description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
+    images: ["/logos/atribot-black.svg"],
+  },
+};
 
 export default function AboutUs() {
   return (
@@ -46,7 +73,7 @@ export default function AboutUs() {
           <div className="aspect-square bg-blue-50 rounded-3xl overflow-hidden flex items-center justify-center p-12">
             <div className="grid grid-cols-2 gap-4">
               <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float">
-                <Cpu className="w-16 h-16 text-blue-600" />
+                <Brain className="w-16 h-16 text-blue-600" />
               </div>
               <div className="w-32 h-32 bg-white rounded-2xl shadow-sm flex items-center justify-center animate-float [animation-delay:1s]">
                 <Wrench className="w-16 h-16 text-blue-600" />
@@ -157,7 +184,7 @@ export default function AboutUs() {
           {[
             { title: "Robotics Curriculum", icon: BookOpen, color: "blue" },
             { title: "DIY Learning Kits", icon: Wrench, color: "orange" },
-            { title: "STEM Education Systems", icon: Cpu, color: "teal" },
+            { title: "STEM Education Systems", icon: Brain, color: "teal" },
             { title: "Hands-on Experiences", icon: Heart, color: "red" },
             { title: "Educational Content", icon: Lightbulb, color: "yellow" },
             { title: "Step-by-Step Tutorials", icon: Rocket, color: "purple" }
@@ -197,24 +224,5 @@ export default function AboutUs() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Cpu({ className }: { className?: string }) {
-  return (
-    <svg 
-      className={className} 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round"
-    >
-      <rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>
-    </svg>
   );
 }

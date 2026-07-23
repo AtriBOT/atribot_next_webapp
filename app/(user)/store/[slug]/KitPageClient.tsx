@@ -130,14 +130,14 @@ export default function KitPageClient({ kit }: KitPageProps) {
 
   const handleWhatsAppEnquiry = () => {
     const whatsappNumber = "917207517297";
-    const productLink = typeof window !== 'undefined' ? window.location.href : `https://atribot.com/store/${kit.slug}`;
+    const productLink = typeof window !== 'undefined' ? window.location.href : `https://atribot.in/store/${kit.slug}`;
     const message = `Hi, I'm interested in this product\n\n${kit.name}\n${kit.description}\n\n ${productLink}\n\nPlease provide more details.`;
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
   const handleWhatsAppShare = () => {
-    const productLink = typeof window !== 'undefined' ? window.location.href : `https://atribot.com/store/${kit.slug}`;
+    const productLink = typeof window !== 'undefined' ? window.location.href : `https://atribot.in/store/${kit.slug}`;
     const message = `Check out this amazing STEM kit: ${kit.name}\n\n${kit.description}\n\n${productLink}`;
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');

@@ -331,7 +331,7 @@ export default function ComponentsPage() {
                 id="postLink"
                 value={formData.postLink}
                 onChange={(e) => setFormData({ ...formData, postLink: e.target.value })}
-                placeholder="https://atribot.com/blog/arduino-guide"
+                placeholder="https://atribot.in/blog/arduino-guide"
               />
             </div>
 

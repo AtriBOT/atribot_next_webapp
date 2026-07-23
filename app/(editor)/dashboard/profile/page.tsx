@@ -236,7 +236,7 @@ export default function ProfilePage() {
                 <Input
                   value={formData.website}
                   onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                  placeholder="https://atribot.com"
+                  placeholder="https://atribot.in"
                   className="h-9 text-sm"
                 />
               </div>

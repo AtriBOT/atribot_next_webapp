@@ -140,7 +140,7 @@ export default function AdminLayout({
                 {user.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin'}
               </p>
               <p className="text-xs text-gray-500 truncate">
-                {user.emailAddresses[0]?.emailAddress || 'admin@atribot.com'}
+                {user.emailAddresses[0]?.emailAddress || 'admin@atribot.in'}
               </p>
             </div>
           </div>
@@ -185,7 +185,7 @@ export default function AdminLayout({
                       {user.firstName ? `${user.firstName} ${user.lastName || ''}` : 'Admin'}
                     </p>
                     <p className="text-xs text-gray-500 truncate">
-                      {user.emailAddresses[0]?.emailAddress || 'admin@atribot.com'}
+                      {user.emailAddresses[0]?.emailAddress || 'admin@atribot.in'}
                     </p>
                   </div>
                 </div>

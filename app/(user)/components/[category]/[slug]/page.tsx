@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ComponentPageProps): Promise<
   if (!result.success || !result.data) return { title: "Component Not Found" };
   
   const component = result.data;
-  const url = `https://atribot.com/components/${category}/${slug}`;
+  const url = `https://atribot.in/components/${category}/${slug}`;
 
   return {
     title: component.title + " | Atribot Components",
@@ -84,25 +84,25 @@ export default async function ComponentDetailPage({ params }: ComponentPageProps
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://atribot.com"
+        "item": "https://atribot.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Components",
-        "item": "https://atribot.com/components"
+        "item": "https://atribot.in/components"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": component.category?.name,
-        "item": `https://atribot.com/components/${categorySlug}`
+        "item": `https://atribot.in/components/${categorySlug}`
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": component.title,
-        "item": `https://atribot.com/components/${categorySlug}/${slug}`
+        "item": `https://atribot.in/components/${categorySlug}/${slug}`
       }
     ]
   };

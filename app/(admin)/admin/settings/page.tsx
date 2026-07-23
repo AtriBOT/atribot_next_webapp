@@ -91,7 +91,7 @@ export default function SettingsPage() {
                       <Input
                         id="email"
                         type="email"
-                        defaultValue="admin@atribot.com"
+                        defaultValue="admin@atribot.in"
                         placeholder="Enter your email"
                       />
                     </div>

@@ -94,7 +94,7 @@ export default function RightSidebar() {
             </div>
           </Link>
           <Link
-            href="mailto:support@atribot.com"
+            href="mailto:support@atribot.in"
             className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
           >
             <div className="p-2 bg-blue-50 rounded-full text-blue-600">
@@ -102,7 +102,7 @@ export default function RightSidebar() {
             </div>
             <div>
               <p className="font-medium text-gray-800">Email Us</p>
-              <p className="text-xs text-gray-500">support@atribot.com</p>
+              <p className="text-xs text-gray-500">support@atribot.in</p>
             </div>
           </Link>
           <Link

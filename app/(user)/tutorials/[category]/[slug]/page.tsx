@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: TutorialPageProps): Promise<M
   if (!result.success || !result.data) return { title: "Tutorial Not Found" };
   
   const tutorial = result.data;
-  const url = `https://atribot.com/tutorials/${category}/${slug}`;
+  const url = `https://atribot.in/tutorials/${category}/${slug}`;
 
   return {
     title: tutorial.title + " | Atribot Tutorials",
@@ -277,25 +277,25 @@ export default async function TutorialDetailPage({ params }: TutorialPageProps) 
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://atribot.com"
+        "item": "https://atribot.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Tutorials",
-        "item": "https://atribot.com/tutorials"
+        "item": "https://atribot.in/tutorials"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": tutorial.category?.name,
-        "item": `https://atribot.com/tutorials/${categorySlug}`
+        "item": `https://atribot.in/tutorials/${categorySlug}`
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": tutorial.title,
-        "item": `https://atribot.com/tutorials/${categorySlug}/${slug}`
+        "item": `https://atribot.in/tutorials/${categorySlug}/${slug}`
       }
     ]
   };

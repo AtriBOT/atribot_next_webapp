@@ -35,7 +35,7 @@ export default function RefundPolicy() {
         <section>
           <h2 className="text-2xl font-semibold mb-4 text-gray-800">5. Contact Information</h2>
           <p className="text-gray-700 leading-relaxed">
-            To start a return, you can contact us through our contact page or at support@atribot.com. If your return is accepted, we’ll send you a return shipping label, as well as instructions on how and where to send your package.
+            To start a return, you can contact us through our contact page or at support@atribot.in. If your return is accepted, we’ll send you a return shipping label, as well as instructions on how and where to send your package.
           </p>
         </section>
       </div>

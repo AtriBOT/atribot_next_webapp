@@ -62,7 +62,7 @@ export default function TermsAndConditions() {
         <section>
           <h2 className="text-2xl font-semibold mb-4 text-gray-800">8. Contact Information</h2>
           <p className="text-gray-700 leading-relaxed">
-            If you have any questions about these Terms and Conditions, please contact us at info@atribot.com.
+            If you have any questions about these Terms and Conditions, please contact us at info@atribot.in.
           </p>
         </section>
       </div>

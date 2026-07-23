@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: SimulationPageProps): Promise
   if (!result.success || !result.data) return { title: "Simulation Not Found" };
   
   const simulation = result.data;
-  const url = `https://atribot.com/simulations/${category}/${slug}`;
+  const url = `https://atribot.in/simulations/${category}/${slug}`;
 
   return {
     title: simulation.name + " | Atribot Simulations",
@@ -85,25 +85,25 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://atribot.com"
+        "item": "https://atribot.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Simulations",
-        "item": "https://atribot.com/simulations"
+        "item": "https://atribot.in/simulations"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": simulation.category?.name,
-        "item": `https://atribot.com/simulations/${categorySlug}`
+        "item": `https://atribot.in/simulations/${categorySlug}`
       },
       {
         "@type": "ListItem",
         "position": 4,
         "name": simulation.name,
-        "item": `https://atribot.com/simulations/${categorySlug}/${slug}`
+        "item": `https://atribot.in/simulations/${categorySlug}/${slug}`
       }
     ]
   };

@@ -1,8 +1,35 @@
+import type { Metadata } from "next";
 import { getAllCourses } from "../../(admin)/admin/courses/_actions";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Star, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Courses | AtriBOT - Learn Robotics & Coding",
+  description: "Explore AtriBOT's courses on robotics, electronics, and coding. Step-by-step video tutorials designed to help you master robotics and programming.",
+  keywords: ["robotics courses", "coding for kids", "electronics tutorials", "STEM courses for beginners", "AtriBOT courses"],
+  openGraph: {
+    title: "Courses | AtriBOT - Learn Robotics & Coding",
+    description: "Explore AtriBOT's courses on robotics, electronics, and coding. Step-by-step video tutorials designed to help you master robotics and programming.",
+    type: "website",
+    url: "https://atribot.in/courses",
+    images: [
+      {
+        url: "/logos/atribot-black.svg",
+        width: 1200,
+        height: 630,
+        alt: "AtriBOT - Robotics Courses",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Courses | AtriBOT - Learn Robotics & Coding",
+    description: "Explore AtriBOT's courses on robotics, electronics, and coding. Step-by-step video tutorials designed to help you master robotics and programming.",
+    images: ["/logos/atribot-black.svg"],
+  },
+};
 
 export default async function Learn() {
   const courses = await getAllCourses();

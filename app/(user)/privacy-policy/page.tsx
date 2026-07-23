@@ -104,7 +104,7 @@ export default function PrivacyPolicy() {
             If you have any questions about this Privacy Policy, please contact us at:
           </p>
           <ul className="list-none pl-0 mt-3 text-gray-700 space-y-1">
-            <li>Email: info@atribot.com</li>
+            <li>Email: info@atribot.in</li>
             <li>Phone: +1 (555) 123-4567</li>
             <li>Address: 123 Tech Street, Silicon Valley, CA 94025</li>
           </ul>
