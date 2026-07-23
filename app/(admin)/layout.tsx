@@ -39,7 +39,7 @@ export default function AdminLayout({
   const router = useRouter();
   const [dbUser, setDbUser] = useState<any>(null);
   const [checkingRole, setCheckingRole] = useState(true);
-  const ALLOWED_ADMIN_ID = 'user_3DUbGOnsj2vzdCDEfr86msi6wWo';
+  const ALLOWED_ADMIN_IDS = ['user_3DUbGOnsj2vzdCDEfr86msi6wWo', 'user_3Gt2zpsdBU6e1vT7q7ejoDi3M30'];
 
   useEffect(() => {
     async function checkRole() {
@@ -51,7 +51,7 @@ export default function AdminLayout({
       }
 
       // Super admin bypass
-      if (user.id === ALLOWED_ADMIN_ID) {
+      if (ALLOWED_ADMIN_IDS.includes(user.id)) {
         setDbUser({ role: 'admin' });
         setCheckingRole(false);
         return;
@@ -105,7 +105,7 @@ export default function AdminLayout({
   ];
 
   const navigation = allNavigation.filter(item => 
-    user.id === ALLOWED_ADMIN_ID || item.roles.includes(dbUser.role)
+    ALLOWED_ADMIN_IDS.includes(user.id) || item.roles.includes(dbUser.role)
   );
 
   return (

@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
 const isDashboardRoute = createRouteMatcher(['/dashboard(.*)']);
 const isArticleRoute = createRouteMatcher(['/admin/articles(.*)']);
-const ALLOWED_ADMIN_ID = 'user_3DUbGOnsj2vzdCDEfr86msi6wWo';
+const ALLOWED_ADMIN_IDS = ['user_3DUbGOnsj2vzdCDEfr86msi6wWo', 'user_3Gt2zpsdBU6e1vT7q7ejoDi3M30'];
 
 export default clerkMiddleware(async (auth, req) => {
   const isDashboard = isDashboardRoute(req);
@@ -17,7 +17,7 @@ export default clerkMiddleware(async (auth, req) => {
     const { userId } = await auth();
     
     // 1. Always allow super admin
-    if (userId === ALLOWED_ADMIN_ID) return;
+    if (userId && ALLOWED_ADMIN_IDS.includes(userId)) return;
 
     // 2. If no user, redirect to home
     if (!userId) {
