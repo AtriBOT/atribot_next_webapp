@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/logos/atribot-black.svg",
+        url: `${siteUrl}/logos/atribot-black.svg`,
         width: 1200,
         height: 630,
         alt: "AtriBOT Logo",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     title: "AtriBOT | Hands-On Robotics Education for Kids",
     description: siteDescription,
     creator: "@atribot",
-    images: ["/logos/atribot-black.svg"],
+    images: [`${siteUrl}/logos/atribot-black.svg`],
   },
   icons: {
     icon: "/favicon.ico",

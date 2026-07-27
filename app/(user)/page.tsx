@@ -15,12 +15,14 @@ export const metadata: Metadata = {
   description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
   keywords: ["robotics for kids", "electronics for beginners", "STEM education", "coding for kids", "DIY robotics kits", "AtriBOT"],
   openGraph: {
+    type: "website",
     title: "Hands-On Robotics Education for Kids | AtriBOT",
     description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
     url: "https://atribot.in",
+    siteName: "AtriBOT",
     images: [
       {
-        url: "/logos/atribot-black.svg",
+        url: "https://atribot.in/logos/atribot-black.svg",
         width: 1200,
         height: 630,
         alt: "AtriBOT - Robotics & Electronics for Kids",
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Learn Robotics & Electronics for Kids & Teens | AtriBOT",
     description: "Discover AtriBOT - the ultimate platform for learning robotics, electronics, and coding. Get DIY STEM kits, interactive projects, and step-by-step tutorials for curious young minds.",
-    images: ["/logos/atribot-black.svg"],
+    images: ["https://atribot.in/logos/atribot-black.svg"],
   },
 };
 
