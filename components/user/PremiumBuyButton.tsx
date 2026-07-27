@@ -64,6 +64,7 @@ export default function PremiumBuyButton({
       const orderData = await orderRes.json();
 
       if (!orderRes.ok) {
+        console.error("Create order HTTP:", orderRes.status, orderData);
         throw new Error(orderData.error || "Failed to create order");
       }
 
@@ -76,10 +77,35 @@ export default function PremiumBuyButton({
         return;
       }
 
-      // If live Razorpay checkout not configured or Razorpay SDK missing, do demo redirect
-      const keyId = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-      if (!keyId || !razorpayLoaded || !orderData.razorpay) {
-        // Demo flow: mark as paid via verify endpoint with dummy signature
+      const keyId = orderData.publicKeyId || orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+
+      if (!razorpayLoaded) {
+        toast.error("Razorpay SDK failed to load. Check network connection.");
+        return;
+      }
+      if (!keyId) {
+        if (orderData.reason) console.error("Razorpay key missing - order reason:", orderData.reason);
+        toast.error("Razorpay key not configured.");
+        return;
+      }
+      if (!orderData.razorpay) {
+        const detailMsg = orderData.reason || orderData.details || orderData.error || "Payment service unreachable";
+        toast.error(detailMsg);
+        const allowDemoFallback =
+          orderData.razorpayMode === "test" ||
+          ((!orderData.razorpayMode) &&
+            process.env.NODE_ENV !== "production" &&
+            !process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
+        if (!allowDemoFallback) {
+          return;
+        }
+        if (orderData.razorpayMode === "live") {
+          return;
+        }
+      }
+
+      if (!keyId || !orderData.razorpay) {
+        console.warn("[DEMO MODE] Skipping real Razorpay payment. This will NOT charge a card. ONLY USE IN TEST MODE.");
         toast.info("Demo mode: simulating successful payment");
         const verifyRes = await fetch("/api/razorpay/verify", {
           method: "POST",
@@ -143,13 +169,31 @@ export default function PremiumBuyButton({
           }
         },
         prefill: {},
+        notes: {
+          projectId,
+          userId: userId || "unknown",
+        },
         theme: {
           color: "#6366f1",
         },
       };
 
-      const rzp = new (window as any).Razorpay(options);
-      rzp.open();
+      if (!options.key.startsWith("rzp_live_") && !options.key.startsWith("rzp_test_")) {
+        const keyPreview =
+          process.env.NODE_ENV === "production"
+            ? options.key.slice(0, 8) + "..."
+            : options.key;
+        console.warn("Razorpay key format suspicious:", keyPreview);
+        toast.warn(`Razorpay key format looks incorrect: ${keyPreview}`);
+      }
+
+      try {
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+      } catch (err: any) {
+        console.error("Razorpay launch error:", err);
+        toast.error("Failed to launch Razorpay checkout: " + err.message);
+      }
     } catch (err: any) {
       console.error("Buy error:", err);
       toast.error(err.message || "Purchase failed");

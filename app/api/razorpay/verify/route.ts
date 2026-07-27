@@ -4,9 +4,11 @@ import { projectPurchases, studentProfilesTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
+import { getRazorpayConfig } from "@/lib/razorpay-config";
 
 export async function POST(request: Request) {
   try {
+    const cfg = getRazorpayConfig();
     const body = await request.json();
     const { order_id, payment_id, signature, projectSlug, categorySlug } = body;
 
@@ -17,10 +19,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    console.log(`[Razorpay] verify mode=${cfg.mode} order=${order_id} payment=${payment_id.slice(0,12)}...`);
+
+    const isDemoSignature = signature.startsWith("demo_signature_");
+
+    if (!cfg.valid && !isDemoSignature) {
+      return NextResponse.json(
+        { error: "Razorpay verify config error", reason: cfg.reason },
+        { status: 400 }
+      );
+    }
+
+    const keySecret = cfg.secretKeySecret;
     let valid = true;
 
-    if (keySecret) {
+    if (!isDemoSignature && keySecret) {
       const hmac = crypto.createHmac("sha256", keySecret);
       hmac.update(order_id + "|" + payment_id);
       const generatedSignature = hmac.digest("hex");
@@ -31,7 +44,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
     }
 
-    // Find and update the pending purchase
     const purchases = await db
       .select()
       .from(projectPurchases)

@@ -4,9 +4,13 @@ import { projects, projectPurchases } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 import { usersTable } from "@/db/schema";
+import { getRazorpayConfig } from "@/lib/razorpay-config";
 
 export async function POST(request: Request) {
   try {
+    const cfg = getRazorpayConfig();
+    console.log(`[Razorpay] create-order mode=${cfg.mode} key=${cfg.secretKeyId?.slice(0,8)}...`);
+
     const { userId: clerkId } = await auth();
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -33,7 +37,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Project is not for sale" }, { status: 400 });
     }
 
-    // Check if user already purchased
     const existingPurchase = await db
       .select()
       .from(projectPurchases)
@@ -49,43 +52,54 @@ export async function POST(request: Request) {
       return NextResponse.json({ alreadyPurchased: true, message: "Already purchased" });
     }
 
-    const amountInPaise = Math.round(p.price * 100);
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    
-    let razorpayOrder: any = null;
-    let generatedOrderId = `order_local_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
-
-    if (keyId && keySecret) {
-      try {
-        const orderPayload = {
-          amount: amountInPaise,
-          currency: "INR",
-          receipt: `receipt_${projectId}_${buyerId}_${Date.now()}`,
-        };
-
-        const response = await fetch("https://api.razorpay.com/v1/orders", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
-          },
-          body: JSON.stringify(orderPayload),
-        });
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`Razorpay order creation failed: ${response.status} ${errText}`);
-        }
-
-        razorpayOrder = await response.json();
-        generatedOrderId = razorpayOrder.id;
-      } catch (err: any) {
-        console.error("Razorpay create-order error:", err.message || err);
-      }
+    if (!cfg.valid) {
+      return NextResponse.json(
+        { error: "Razorpay configuration error", razorpayMode: cfg.mode, reason: cfg.reason, configured: false },
+        { status: 503 }
+      );
     }
 
-    // Always insert pending purchase record (with local or Razorpay order id)
+    const amountInPaise = Math.round(p.price * 100);
+
+    const orderPayload = {
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: `receipt_${projectId}_${buyerId}_${Date.now()}`,
+    };
+
+    let response;
+    try {
+      response = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Basic ${Buffer.from(`${cfg.secretKeyId}:${cfg.secretKeySecret}`).toString("base64")}`,
+        },
+        body: JSON.stringify(orderPayload),
+      });
+    } catch (err: any) {
+      return NextResponse.json(
+        { error: "Razorpay order creation failed", razorpayMode: cfg.mode, details: err.message || String(err) },
+        { status: 502 }
+      );
+    }
+
+    if (!response.ok) {
+      let details: any;
+      try {
+        details = await response.json();
+      } catch {
+        details = await response.text();
+      }
+      return NextResponse.json(
+        { error: "Razorpay order creation failed", razorpayMode: cfg.mode, details },
+        { status: 502 }
+      );
+    }
+
+    const razorpayOrder = await response.json();
+    const generatedOrderId = razorpayOrder.id;
+
     await db.insert(projectPurchases).values({
       projectId: p.id,
       buyerId,
@@ -98,7 +112,9 @@ export async function POST(request: Request) {
       orderId: generatedOrderId,
       amount: amountInPaise,
       currency: "INR",
-      keyId: keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      keyId: cfg.publicKeyId,
+      razorpayMode: cfg.mode,
+      publicKeyId: cfg.publicKeyId,
       project: {
         id: p.id,
         title: p.title,
