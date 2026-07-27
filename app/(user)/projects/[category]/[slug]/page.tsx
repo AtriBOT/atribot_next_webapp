@@ -526,9 +526,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       {isLocked && (
                         <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-md z-10">
                           <div className="relative w-full max-w-sm mx-4 rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-2xl shadow-purple-200/50 p-8 text-center space-y-6">
-                            <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-xl">
-                              <Crown className="h-10 w-10 text-white" />
-                            </div>
+    
                             <div className="space-y-3">
                               <h3 className="text-2xl font-extrabold text-gray-900 leading-tight">Premium Project</h3>
                               <p className="text-sm text-gray-500 leading-relaxed">Purchase this project to unlock:</p>
@@ -546,12 +544,6 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                                   </li>
                                 )}
                               </ul>
-                            </div>
-                            <div className="rounded-2xl bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 border border-purple-100 p-4">
-                              <p className="text-xs uppercase tracking-widest font-black text-gray-400 mb-1">Full Access</p>
-                              <p className="text-4xl font-extrabold bg-gradient-to-r from-purple-700 to-blue-700 bg-clip-text text-transparent">
-                                ₹{Number(project.price || 0).toLocaleString()}
-                              </p>
                             </div>
                             <PremiumBuyButton
                               projectId={project.id}
