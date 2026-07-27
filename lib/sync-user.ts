@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { usersTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 
 interface ClerkUser {
   id: string;
@@ -12,56 +12,148 @@ interface ClerkUser {
   imageUrl?: string | null;
 }
 
-export async function syncClerkUserToDatabase(clerkUser: ClerkUser) {
-  try {
-    const email = clerkUser.emailAddresses[0]?.emailAddress;
-    
-    if (!email) {
-      console.error("No email found for Clerk user");
-      return null;
-    }
+type UserRow = typeof usersTable.$inferSelect;
 
-    // Check if user already exists
-    const existingUsers = await db
+function isUniqueViolation(error: unknown): boolean {
+  if (!error) return false;
+  const msg =
+    typeof error === "string"
+      ? error
+      : (error as { message?: string; code?: string }).message ??
+        (error as { code?: string }).code ??
+        "";
+  return (
+    msg.includes("23505") ||
+    msg.includes("duplicate key") ||
+    msg.toLowerCase().includes("unique")
+  );
+}
+
+export async function syncClerkUserToDatabase(
+  clerkUser: ClerkUser
+): Promise<UserRow | null> {
+  const clerkIdShort = clerkUser.id.slice(0, 10);
+  const email = clerkUser.emailAddresses[0]?.emailAddress;
+
+  if (!email) {
+    console.error("[sync-user] No email found for Clerk user");
+    return null;
+  }
+
+  const emailShort = email.slice(0, 20);
+  const userFields = {
+    firstName: clerkUser.firstName || null,
+    lastName: clerkUser.lastName || null,
+    imageUrl: clerkUser.imageUrl || null,
+  };
+
+  try {
+    console.log(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=start`
+    );
+
+    console.log(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=find-by-clerkId`
+    );
+    const byClerkId = await db
       .select()
       .from(usersTable)
       .where(eq(usersTable.clerkId, clerkUser.id))
       .limit(1);
 
-    if (existingUsers.length > 0) {
-      // Update existing user
-      const [updatedUser] = await db
+    if (byClerkId.length > 0) {
+      console.log(
+        `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=update-by-clerkId`
+      );
+      const [updated] = await db
         .update(usersTable)
         .set({
           email,
-          firstName: clerkUser.firstName || null,
-          lastName: clerkUser.lastName || null,
-          imageUrl: clerkUser.imageUrl || null,
+          ...userFields,
           updatedAt: new Date(),
         })
         .where(eq(usersTable.clerkId, clerkUser.id))
         .returning();
+      return updated ?? null;
+    }
 
-      return updatedUser;
-    } else {
-      // Create new user
-      const [newUser] = await db
+    console.log(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=find-by-email`
+    );
+    const byEmail = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+
+    if (byEmail.length > 0) {
+      console.log(
+        `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=merge-by-email`
+      );
+      const [updated] = await db
+        .update(usersTable)
+        .set({
+          clerkId: clerkUser.id,
+          email,
+          ...userFields,
+          updatedAt: new Date(),
+        })
+        .where(eq(usersTable.email, email))
+        .returning();
+      return updated ?? null;
+    }
+
+    console.log(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=insert`
+    );
+    try {
+      const [inserted] = await db
         .insert(usersTable)
         .values({
           clerkId: clerkUser.id,
           email,
-          firstName: clerkUser.firstName || null,
-          lastName: clerkUser.lastName || null,
-          imageUrl: clerkUser.imageUrl || null,
+          ...userFields,
           createdAt: new Date(),
           updatedAt: new Date(),
         })
         .returning();
-
-      return newUser;
+      return inserted ?? null;
+    } catch (insertErr) {
+      if (isUniqueViolation(insertErr)) {
+        console.log(
+          `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=insert-conflict-reselect`
+        );
+        const existing = await db
+          .select()
+          .from(usersTable)
+          .where(or(eq(usersTable.clerkId, clerkUser.id), eq(usersTable.email, email)))
+          .limit(1);
+        return existing[0] ?? null;
+      }
+      throw insertErr;
     }
   } catch (error) {
-    console.error("Error syncing Clerk user to database:", error);
-    return null;
+    console.error(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=error`,
+      error
+    );
+
+    console.log(
+      `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=final-fallback-select`
+    );
+    try {
+      const fallback = await db
+        .select()
+        .from(usersTable)
+        .where(eq(usersTable.clerkId, clerkUser.id))
+        .limit(1);
+      return fallback[0] ?? null;
+    } catch (fallbackErr) {
+      console.error(
+        `[sync-user] clerkId=${clerkIdShort}... email=${emailShort}... step=final-fallback-failed`,
+        fallbackErr
+      );
+      return null;
+    }
   }
 }

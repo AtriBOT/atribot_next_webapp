@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { projects, projectPurchases } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { usersTable } from "@/db/schema";
 import { getRazorpayConfig } from "@/lib/razorpay-config";
+import { syncClerkUserToDatabase } from "@/lib/sync-user";
 
 export async function POST(request: Request) {
   try {
@@ -17,10 +18,23 @@ export async function POST(request: Request) {
     }
 
     const userRes = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
+    let buyerId: number;
     if (!userRes[0]) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+      const clerkUserFull = await currentUser();
+      if (clerkUserFull) {
+        const syncedUser = await syncClerkUserToDatabase(clerkUserFull);
+        console.log(`[razorpay create-order] User not found, syncing clerkId=${clerkId?.slice(0,12)}... result=${syncedUser ? "ok id="+syncedUser.id : "failed"}`);
+        if (syncedUser) {
+          buyerId = syncedUser.id;
+        } else {
+          return NextResponse.json({ error: "User sync failed. Please refresh the page and try again." }, { status: 401 });
+        }
+      } else {
+        return NextResponse.json({ error: "User not found in database and Clerk session unavailable. Please sign in again." }, { status: 404 });
+      }
+    } else {
+      buyerId = userRes[0].id;
     }
-    const buyerId = userRes[0].id;
 
     const body = await request.json();
     const { projectId } = body;

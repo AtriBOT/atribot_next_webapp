@@ -55,13 +55,31 @@ export default function PremiumBuyButton({
     setLoading(true);
 
     try {
-      const orderRes = await fetch("/api/razorpay/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId }),
-      });
+      async function tryCreateOrder(): Promise<{ res: Response; data: any }> {
+        const res = await fetch("/api/razorpay/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ projectId }),
+        });
+        const data = await res.json();
+        return { res, data };
+      }
 
-      const orderData = await orderRes.json();
+      let { res: orderRes, data: orderData } = await tryCreateOrder();
+
+      if (!orderRes.ok && orderData.error === "User not found") {
+        toast.info("Syncing your account... (1/2)");
+        try { await fetch("/api/sync-user", { method: "POST" }); } catch {}
+        toast.info("Retrying payment setup... (2/2)");
+        const retry = await tryCreateOrder();
+        orderRes = retry.res;
+        orderData = retry.data;
+
+        if (!orderRes.ok && orderData.error === "User not found") {
+          toast.error("Account sync failed, please refresh your page and sign in again.");
+          return;
+        }
+      }
 
       if (!orderRes.ok) {
         console.error("Create order HTTP:", orderRes.status, orderData);
