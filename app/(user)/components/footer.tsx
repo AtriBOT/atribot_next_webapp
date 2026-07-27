@@ -8,7 +8,7 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-2">
             <Image
@@ -36,6 +36,13 @@ export default function Footer() {
               <li><Link href="/projects" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Projects</Link></li>
               <li><Link href="/components" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Components</Link></li>
               <li><Link href="/simulations" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Simulations</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Make money with us</h3>
+            <ul className="space-y-3">
+              <li><Link href="/become-a-maker" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Become a Maker</Link></li>
             </ul>
           </div>
 

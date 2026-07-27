@@ -88,14 +88,14 @@ export default function ContactUsClient() {
                 {[
                   { 
                     title: "Email Us", 
-                    value: "atribot360@gmail.com", 
+                    value: "team@atribot.in", 
                     icon: Mail, 
                     bg: "bg-purple-50",
                     text: "text-purple-600"
                   },
                   { 
                     title: "Call Us", 
-                    value: "+91 7207517297", 
+                    value: "+91 8931796028", 
                     icon: Phone, 
                     bg: "bg-green-50",
                     text: "text-green-600"

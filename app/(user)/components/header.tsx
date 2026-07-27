@@ -87,7 +87,6 @@ export default function Header() {
               <div className="hidden lg:flex items-center space-x-1">
                 <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
                 <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Store</Link>
-                <Link href="/become-a-maker" className="text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200">Become a Maker</Link>
                 <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
                 <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
               </div>
@@ -109,9 +108,7 @@ export default function Header() {
                     <DropdownMenuItem asChild>
                       <Link href="/store" className="w-full">Store</Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/become-a-maker" className="w-full font-bold text-blue-600">Become a Maker</Link>
-                    </DropdownMenuItem>
+    
                     <DropdownMenuItem asChild>
                       <Link href="/about-us" className="w-full">About</Link>
                     </DropdownMenuItem>
@@ -156,18 +153,7 @@ export default function Header() {
                         <span>My Purchases</span>
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/my-purchased-projects" className="w-full cursor-pointer flex items-center gap-2">
-                        <FolderKanban className="h-4 w-4 text-gray-500" />
-                        <span>My Projects Library</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard" className="w-full cursor-pointer flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 text-gray-500" />
-                        <span>Editor Dashboard</span>
-                      </Link>
-                    </DropdownMenuItem>
+                   
                     <div className="h-px bg-gray-100 my-1" />
                     <SignOutButton>
                       <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50">
@@ -238,7 +224,6 @@ export default function Header() {
                           { label: "Simulations", href: "/simulations" },
                           { label: "Courses", href: "/courses" },
                           { label: "Store", href: "/store" },
-                          { label: "Become a Maker", href: "/become-a-maker", highlight: true },
                           { label: "About", href: "/about-us" },
                           { label: "Contact", href: "/contact-us" },
                         ].map((link) => (
@@ -307,22 +292,7 @@ export default function Header() {
                             <ShoppingBag className="h-5 w-5 text-gray-500" />
                             My Purchases
                           </Link>
-                          <Link
-                            href="/my-purchased-projects"
-                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <FolderKanban className="h-5 w-5 text-gray-500" />
-                            My Projects Library
-                          </Link>
-                          <Link
-                            href="/dashboard"
-                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <BookOpen className="h-5 w-5 text-gray-500" />
-                            Editor Dashboard
-                          </Link>
+                
                           <SignOutButton>
                             <button className="w-full flex items-center gap-2 px-4 py-3 text-base font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all">
                               <LogOut className="h-5 w-5" />

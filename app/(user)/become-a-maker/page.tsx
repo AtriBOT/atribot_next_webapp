@@ -278,7 +278,7 @@ const platformComparison = [
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Link href="/dashboard">
+                <Link href="https://docs.google.com/forms/d/e/1FAIpQLSdwRlYvVLNd3b55J7Cuc8b9xWk_ui18KHU_RXZafWpx3xuQoQ/viewform?usp=header">
                   <Button variant="blue" size="lg" className="px-8 py-6 text-lg shadow-lg shadow-blue-200">
                     <Rocket className="mr-2 h-6 w-6" /> Become a Maker
                   </Button>
@@ -613,7 +613,7 @@ const platformComparison = [
                 Thousands of students are looking for practical electronics projects. Share your knowledge, grow your audience, and earn from your work.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/dashboard">
+                <Link href="https://docs.google.com/forms/d/e/1FAIpQLSdwRlYvVLNd3b55J7Cuc8b9xWk_ui18KHU_RXZafWpx3xuQoQ/viewform?usp=header">
                   <Button
                     variant="orange"
                     size="lg"
