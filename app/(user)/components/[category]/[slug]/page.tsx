@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: ComponentPageProps): Promise<
   const url = `https://atribot.in/components/${category}/${slug}`;
 
   return {
-    title: component.title + " | AtriBOT",
+    title: component.title,
     description: component.excerpt || "",
     alternates: {
       canonical: url,

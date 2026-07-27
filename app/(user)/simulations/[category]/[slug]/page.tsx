@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: SimulationPageProps): Promise
   const url = `https://atribot.in/simulations/${category}/${slug}`;
 
   return {
-    title: simulation.name + " | Atribot Simulations",
+    title: simulation.name,
     description: simulation.description || "",
     alternates: {
       canonical: url,

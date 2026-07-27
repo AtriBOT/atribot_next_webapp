@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: TutorialPageProps): Promise<M
   const url = `https://atribot.in/tutorials/${category}/${slug}`;
 
   return {
-    title: tutorial.title + " | Atribot Tutorials",
+    title: tutorial.title,
     description: tutorial.excerpt || "",
     alternates: {
       canonical: url,

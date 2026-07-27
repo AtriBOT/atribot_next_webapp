@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const url = `https://atribot.in/projects/${category}/${slug}`;
 
   return {
-    title: project.title + " | Atribot Projects",
+    title: project.title,
     description: project.excerpt || "",
     alternates: {
       canonical: url,
