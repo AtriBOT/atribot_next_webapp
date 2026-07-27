@@ -1,7 +1,8 @@
 import { getPublishedProjects } from "../../(editor)/dashboard/projects/_actions";
 import Link from "next/link";
-import { ArrowRight, FolderOpen, Clock, User } from "lucide-react";
+import { ArrowRight, FolderOpen, Clock, User, Crown, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 
 export default async function LatestProjects() {
@@ -59,6 +60,22 @@ export default async function LatestProjects() {
                     </span>
                   </div>
                 )}
+                {project.isPaid ? (
+                  <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
+                    <Badge className="bg-purple-600 hover:bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 shadow-lg">
+                      <Crown className="mr-1 h-3 w-3" /> Premium
+                    </Badge>
+                    <span className="bg-white/95 backdrop-blur-md text-purple-700 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">
+                      ₹{Number(project.price || 0).toLocaleString()}
+                    </span>
+                  </div>
+                ) : (
+                    <div className="absolute top-4 right-4">
+                      <Badge className="bg-green-600 hover:bg-green-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 shadow-lg">
+                        <CheckCircle2 className="mr-1 h-3 w-3" /> Free
+                      </Badge>
+                    </div>
+                  )}
               </div>
 
               <div className="p-6 flex flex-col flex-grow">

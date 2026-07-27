@@ -186,7 +186,7 @@ export async function getSimulationBySlug(slug: string) {
       .from(simulations)
       .leftJoin(categories, eq(simulations.categoryId, categories.id))
       .leftJoin(lessonsTable, eq(simulations.lessonId, lessonsTable.id))
-      .where(eq(simulations.slug, slug));
+      .where(and(eq(simulations.slug, slug), eq(simulations.published, true)));
 
     if (data.length === 0) return { success: false, error: "Simulation not found" };
 

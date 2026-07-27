@@ -231,7 +231,7 @@ export async function getTutorialBySlug(slug: string) {
       .from(tutorials)
       .leftJoin(categories, eq(tutorials.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(tutorials.authorId, authorProfiles.userId))
-      .where(eq(tutorials.slug, slug));
+      .where(and(eq(tutorials.slug, slug), eq(tutorials.published, true)));
 
     if (data.length === 0) return { success: false, error: "Tutorial not found" };
     

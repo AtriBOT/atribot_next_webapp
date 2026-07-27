@@ -7,6 +7,8 @@ import { Cpu, Rocket, BookOpen, Home, ChevronRight, Calendar, User } from "lucid
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 
+export const dynamic = "force-dynamic";
+
 interface ComponentPageProps {
   params: Promise<{
     category: string;

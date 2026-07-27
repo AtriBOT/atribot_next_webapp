@@ -2,17 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, MoreHorizontal, X, ChevronDown, Loader, User } from "lucide-react";
+import { Search, Menu, MoreHorizontal, ChevronDown, Loader, BookOpen, CreditCard, LayoutDashboard, ShoppingBag, FolderKanban, UserCircle, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
-import { SignInButton, UserAvatar, useAuth, useUser, ClerkLoading, ClerkLoaded } from '@clerk/nextjs'
-import { useRouter } from "next/navigation";
+import { SignInButton, UserAvatar, useAuth, useUser, ClerkLoading, ClerkLoaded, SignOutButton } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SearchInput } from "./SearchInput";
 
 export default function Header() {
-  const router = useRouter();
   const { isSignedIn } = useAuth();
   const { user } = useUser();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -43,7 +41,9 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md z-50">
+      <header className={`sticky top-0 w-full border-b z-50 transition-all duration-200 ${
+        isScrolled ? "border-gray-100 bg-white/90 backdrop-blur-md shadow-sm" : "border-gray-100 bg-white/80 backdrop-blur-md"
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-4">
             <Link href="/" className="flex items-center transition-opacity duration-200 gap-2">
@@ -87,6 +87,7 @@ export default function Header() {
               <div className="hidden lg:flex items-center space-x-1">
                 <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
                 <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Store</Link>
+                <Link href="/become-a-maker" className="text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200">Become a Maker</Link>
                 <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
                 <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
               </div>
@@ -109,6 +110,9 @@ export default function Header() {
                       <Link href="/store" className="w-full">Store</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
+                      <Link href="/become-a-maker" className="w-full font-bold text-blue-600">Become a Maker</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
                       <Link href="/about-us" className="w-full">About</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
@@ -122,22 +126,57 @@ export default function Header() {
             <div className="hidden md:flex items-center gap-3">
               <SearchInput className="lg:w-64 md:w-48" />
 
-              <ClerkLoading > 
-                <Loader className="h-6 w-6  text-gray-500  animate-spin duration-500" />
+              <ClerkLoading> 
+                <Loader className="h-6 w-6 text-gray-500 animate-spin duration-500" />
               </ClerkLoading>
 
               <ClerkLoaded>
                {!isSignedIn && (
                 <SignInButton mode="modal">
-                  <Button variant="blue" >Sign In</Button>
+                  <Button variant="blue">Sign In</Button>
                 </SignInButton>
               )}
               {isSignedIn && (
-                <div className="flex items-center gap-2 cursor-pointer">
-                  <Link href="/student">
-                  <UserAvatar />
-                  </Link>
-                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="flex items-center gap-2 cursor-pointer rounded-full hover:bg-gray-50 p-1 transition-colors">
+                      <UserAvatar />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem asChild>
+                      <Link href="/student" className="w-full cursor-pointer flex items-center gap-2">
+                        <LayoutDashboard className="h-4 w-4 text-gray-500" />
+                        <span>My Dashboard</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/payments" className="w-full cursor-pointer flex items-center gap-2">
+                        <ShoppingBag className="h-4 w-4 text-gray-500" />
+                        <span>My Purchases</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/my-purchased-projects" className="w-full cursor-pointer flex items-center gap-2">
+                        <FolderKanban className="h-4 w-4 text-gray-500" />
+                        <span>My Projects Library</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/dashboard" className="w-full cursor-pointer flex items-center gap-2">
+                        <BookOpen className="h-4 w-4 text-gray-500" />
+                        <span>Editor Dashboard</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <div className="h-px bg-gray-100 my-1" />
+                    <SignOutButton>
+                      <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50">
+                        <LogOut className="h-4 w-4" />
+                        <span>Sign Out</span>
+                      </DropdownMenuItem>
+                    </SignOutButton>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
                 </ClerkLoaded>
               
@@ -152,20 +191,20 @@ export default function Header() {
               >
                 <Search className="h-6 w-6" />
               </Button>
-               <ClerkLoading > 
-                <Loader className="h-6 w-6  text-gray-500  animate-spin duration-500" />
+               <ClerkLoading> 
+                <Loader className="h-6 w-6 text-gray-500 animate-spin duration-500" />
               </ClerkLoading>
 
               <ClerkLoaded>
                {!isSignedIn && (
                 <SignInButton mode="modal">
-                  <Button variant="blue" >Sign In</Button>
+                  <Button variant="blue">Sign In</Button>
                 </SignInButton>
               )}
               {isSignedIn && (
                 <div className="flex items-center gap-2 cursor-pointer">
                   <Link href="/student">
-                  <UserAvatar  />
+                  <UserAvatar />
                   </Link>
                 </div>
               )}
@@ -182,42 +221,42 @@ export default function Header() {
                 </SheetTrigger>
                 <SheetContent side="right" className="w-[300px] p-0 border-l-0">
                   <div className="flex flex-col h-full bg-white">
-                    {/* Accessibility Description */}
                     <SheetDescription className="sr-only">
                       Mobile navigation menu for AtriBOT
                     </SheetDescription>
 
-                    {/* Sidebar Header */}
                     <div className="flex items-center justify-between p-4 border-b border-gray-100">
                       <SheetTitle className="text-sm font-black text-gray-900 uppercase tracking-widest">
                         Menu
                       </SheetTitle>
-                     
                     </div>
 
                     <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8">
-                      {/* Main Links */}
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
                           { label: "Simulations", href: "/simulations" },
                           { label: "Courses", href: "/courses" },
                           { label: "Store", href: "/store" },
+                          { label: "Become a Maker", href: "/become-a-maker", highlight: true },
                           { label: "About", href: "/about-us" },
                           { label: "Contact", href: "/contact-us" },
                         ].map((link) => (
                           <Link
                             key={link.label}
                             href={link.href}
-                            className="block px-4 py-3 text-lg font-bold text-gray-900 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
+                            className={`block px-4 py-3 text-lg font-bold hover:bg-gray-50 rounded-xl transition-all ${
+                              (link as any).highlight
+                                ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
+                                : "text-gray-900 hover:text-blue-600"
+                            }`}
                             onClick={() => setMobileMenuOpen(false)}
-                            >
+                          >
                             {link.label}
                           </Link>
                         ))}
                       </div>
 
-                      {/* Wiki Section */}
                       <div className="space-y-1">
                         <div className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400">
                           Wiki
@@ -232,14 +271,13 @@ export default function Header() {
                             href={link.href}
                             className="block px-8 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
                             onClick={() => setMobileMenuOpen(false)}
-                            >
+                          >
                             {link.label}
                           </Link>
                         ))}
                       </div>
                     </div>
 
-                    {/* Footer Section (Sign In / User) */}
                     <div className="p-4 border-t border-gray-100">
                       {!isSignedIn ? (
                         <SignInButton mode="modal">
@@ -248,23 +286,55 @@ export default function Header() {
                           </Button>
                         </SignInButton>
                       ) : (
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl">
-                            <Link href="/student">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between p-2 bg-gray-50 rounded-xl mb-2">
                             <span className="text-sm font-medium text-gray-600 px-2">Account</span>
-                           
-                            </Link>
                              <UserAvatar />
                           </div>
+                          <Link
+                            href="/student"
+                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <LayoutDashboard className="h-5 w-5 text-gray-500" />
+                            My Dashboard
+                          </Link>
+                          <Link
+                            href="/payments"
+                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <ShoppingBag className="h-5 w-5 text-gray-500" />
+                            My Purchases
+                          </Link>
+                          <Link
+                            href="/my-purchased-projects"
+                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <FolderKanban className="h-5 w-5 text-gray-500" />
+                            My Projects Library
+                          </Link>
+                          <Link
+                            href="/dashboard"
+                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <BookOpen className="h-5 w-5 text-gray-500" />
+                            Editor Dashboard
+                          </Link>
+                          <SignOutButton>
+                            <button className="w-full flex items-center gap-2 px-4 py-3 text-base font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                              <LogOut className="h-5 w-5" />
+                              Sign Out
+                            </button>
+                          </SignOutButton>
                         </div>
                       )}
                     </div>
                   </div>
                 </SheetContent>
               </Sheet>
-
-              
-              
             </div>
           </div>
 

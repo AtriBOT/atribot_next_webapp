@@ -25,6 +25,7 @@ export const studentProfilesTable = pgTable("student_profiles", {
   parentName: varchar("parent_name", { length: 255 }),
   parentRelationship: varchar("parent_relationship", { length: 50 }),
   parentMobileNumber: varchar("parent_mobile_number", { length: 20 }),
+  purchasedProjects: text("purchased_projects"),
   studentImageUrl: varchar("student_image_url", { length: 500 }),
   currentLevel: integer("current_level").notNull().default(1),
   onboardingComplete: boolean("onboarding_complete").default(false).notNull(),
@@ -123,9 +124,32 @@ export const projects = pgTable("projects", {
   stepByStep: text("step_by_step"),
   circuitDiagram: text("circuit_diagram"), 
   codeExplanation: text("code_explanation"), 
+  youtubeVideo: varchar("youtube_video", { length: 500 }),
+  isPaid: boolean("is_paid").default(false).notNull(),
+  price: integer("price").default(0).notNull(),
+  lockCircuitDiagram: boolean("lock_circuit_diagram").default(true).notNull(),
+  lockSourceCode: boolean("lock_source_code").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(), 
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const projectPurchases = pgTable("project_purchases", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  buyerId: integer("buyer_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  razorpayOrderId: varchar("razorpay_order_id", { length: 255 }),
+  razorpayPaymentId: varchar("razorpay_payment_id", { length: 255 }),
+  razorpaySignature: varchar("razorpay_signature", { length: 255 }),
+  amount: integer("amount").notNull(),
+  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, paid, failed, refunded
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  projectPurchasesProjectIdx: index("project_purchases_project_idx").on(table.projectId),
+  projectPurchasesBuyerIdx: index("project_purchases_buyer_idx").on(table.buyerId),
+  projectPurchasesStatusIdx: index("project_purchases_status_idx").on(table.status),
+  projectPurchasesCombinedIdx: index("project_purchases_combined_idx").on(table.projectId, table.buyerId, table.status),
+}));
 
 export const components = pgTable("components", { 
   id: serial("id").primaryKey(), 

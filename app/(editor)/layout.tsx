@@ -18,6 +18,7 @@ import {
   Menu,
   Users,
   User,
+  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -67,6 +68,11 @@ const menuItems = [
       { icon: Layers, label: "Categories", href: "/dashboard/projects/categories" }, 
     ] 
   }, 
+  { 
+    icon: Wallet, 
+    label: "Payments", 
+    href: "/dashboard/payments", 
+  },
   { 
     icon: User, 
     label: "Profile", 

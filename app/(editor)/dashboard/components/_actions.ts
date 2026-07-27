@@ -149,7 +149,7 @@ export async function getComponentBySlug(slug: string) {
       .leftJoin(tutorials, eq(components.tutorialId, tutorials.id))
       .leftJoin(projects, eq(components.projectId, projects.id))
       .leftJoin(authorProfiles, eq(components.authorId, authorProfiles.userId))
-      .where(eq(components.slug, slug));
+      .where(and(eq(components.slug, slug), eq(components.published, true)));
 
     if (data.length === 0) return { success: false, error: "Component not found" };
     

@@ -9,6 +9,8 @@ import JsonLd from "@/components/seo/JsonLd";
 import ScreenshotsGallery from "./ScreenshotsGallery";
 import TableOfContents from "@/components/user/TableOfContents";
 
+export const dynamic = "force-dynamic";
+
 interface SimulationPageProps {
   params: Promise<{
     category: string;

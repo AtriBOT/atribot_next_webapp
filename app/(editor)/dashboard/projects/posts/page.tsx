@@ -105,6 +105,7 @@ export default function ProjectPostsPage() {
                 <TableRow>
                   <TableHead>Title</TableHead>
                   <TableHead>Category</TableHead>
+                  <TableHead>Monetization</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Created At</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -113,7 +114,7 @@ export default function ProjectPostsPage() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                       <div className="flex items-center justify-center">
                         <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
                         <span className="ml-2">Loading...</span>
@@ -122,7 +123,7 @@ export default function ProjectPostsPage() {
                   </TableRow>
                 ) : filteredItems.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center text-gray-500">
+                    <TableCell colSpan={6} className="h-24 text-center text-gray-500">
                       No projects found.
                     </TableCell>
                   </TableRow>
@@ -142,6 +143,20 @@ export default function ProjectPostsPage() {
                         <Badge variant="outline" className="font-normal">
                           {item.categoryName || "Uncategorized"}
                         </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {item.isPaid ? (
+                          <div className="flex items-center gap-2">
+                            <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-100 border-purple-200">
+                              Premium
+                            </Badge>
+                            <span className="text-sm font-bold text-purple-700">₹{Number(item.price || 0).toLocaleString()}</span>
+                          </div>
+                        ) : (
+                          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-green-200">
+                            Free
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell>
                         {item.published ? (

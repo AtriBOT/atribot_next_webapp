@@ -1,10 +1,37 @@
 "use server";
 
 import { db } from "@/db";
-import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable } from "@/db/schema";
+import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable, projectPurchases } from "@/db/schema";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
+
+// --- Helpers ---
+export async function isValidYouTubeUrl(url: string | null | undefined): Promise<boolean> {
+  if (!url) return true;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  const patterns = [
+    /^(https?:\/\/)?(www\.)?youtube\.com\/watch\?v=[\w-]{11}(&.*)?$/i,
+    /^(https?:\/\/)?(www\.)?youtube\.com\/embed\/[\w-]{11}(\?.*)?$/i,
+    /^(https?:\/\/)?(www\.)?youtu\.be\/[\w-]{11}(\?.*)?$/i,
+    /^(https?:\/\/)?(www\.)?youtube\.com\/shorts\/[\w-]{11}(\?.*)?$/i,
+  ];
+  return patterns.some(p => p.test(trimmed));
+}
+
+export async function extractYouTubeId(url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  const trimmed = url.trim();
+  const patterns: RegExp[] = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([\w-]{11})/i,
+  ];
+  for (const p of patterns) {
+    const m = trimmed.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
 
 // --- Categories ---
 export async function getProjectCategories() {
@@ -55,6 +82,42 @@ export async function deleteProjectCategory(id: number) {
   } catch (error) {
     console.error("Error deleting project category:", error);
     return { success: false, error: "Failed to delete project category" };
+  }
+}
+
+// --- Purchase Helpers ---
+export async function getDbUserId() {
+  const { userId: clerkId } = await auth();
+  if (!clerkId) return null;
+  
+  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
+  return user[0]?.id || null;
+}
+
+export async function hasPurchasedProject(projectId: number, userId?: number | null): Promise<boolean> {
+  try {
+    let resolvedUserId = userId;
+    if (!resolvedUserId) {
+      resolvedUserId = await getDbUserId();
+    }
+    if (!resolvedUserId) return false;
+
+    const existing = await db
+      .select()
+      .from(projectPurchases)
+      .where(
+        and(
+          eq(projectPurchases.projectId, projectId),
+          eq(projectPurchases.buyerId, resolvedUserId),
+          eq(projectPurchases.status, 'paid')
+        )
+      )
+      .limit(1);
+
+    return existing.length > 0;
+  } catch (error) {
+    console.error("Error checking project purchase:", error);
+    return false;
   }
 }
 
@@ -133,22 +196,36 @@ export async function getProjectById(id: number) {
   }
 }
 
-async function getDbUserId() {
-  const { userId: clerkId } = await auth();
-  if (!clerkId) return null;
-  
-  const user = await db.select().from(usersTable).where(eq(usersTable.clerkId, clerkId)).limit(1);
-  return user[0]?.id || null;
-}
-
 export async function createProject(data: any) {
   try {
     const dbUserId = await getDbUserId();
     if (!dbUserId) return { success: false, error: "User not found" };
 
+    // Validate YouTube URL
+    if (data.youtubeVideo && !(await isValidYouTubeUrl(data.youtubeVideo))) {
+      return { success: false, error: "Invalid YouTube URL" };
+    }
+
+    // Validate monetization fields
+    const isPaid = Boolean(data.isPaid);
+    let price = parseInt(data.price) || 0;
+    const lockCircuitDiagram = data.lockCircuitDiagram === undefined ? true : Boolean(data.lockCircuitDiagram);
+    const lockSourceCode = data.lockSourceCode === undefined ? true : Boolean(data.lockSourceCode);
+
+    if (isPaid && price <= 0) {
+      return { success: false, error: "Premium projects require a price greater than 0" };
+    }
+    if (!isPaid) {
+      price = 0;
+    }
+
     const [project] = await db.insert(projects).values({
       ...data,
-      authorId: dbUserId
+      authorId: dbUserId,
+      isPaid,
+      price,
+      lockCircuitDiagram,
+      lockSourceCode,
     }).returning();
     revalidatePath("/dashboard/projects/posts");
     return { success: true, data: project };
@@ -160,9 +237,57 @@ export async function createProject(data: any) {
 
 export async function updateProject(id: number, data: any) {
   try {
+    // Validate YouTube URL
+    if (data.youtubeVideo !== undefined && !(await isValidYouTubeUrl(data.youtubeVideo))) {
+      return { success: false, error: "Invalid YouTube URL" };
+    }
+
+    // Validate monetization fields
+    let isPaid: boolean | undefined;
+    let price: number | undefined;
+    let lockCircuitDiagram: boolean | undefined;
+    let lockSourceCode: boolean | undefined;
+
+    if (data.isPaid !== undefined) {
+      isPaid = Boolean(data.isPaid);
+    }
+    if (data.price !== undefined) {
+      price = parseInt(data.price) || 0;
+    }
+    if (data.lockCircuitDiagram !== undefined) {
+      lockCircuitDiagram = Boolean(data.lockCircuitDiagram);
+    }
+    if (data.lockSourceCode !== undefined) {
+      lockSourceCode = Boolean(data.lockSourceCode);
+    }
+
+    // If isPaid is being set or price provided, validate together
+    if (isPaid !== undefined || price !== undefined) {
+      const current = await db.select().from(projects).where(eq(projects.id, id)).limit(1);
+      if (current.length === 0) return { success: false, error: "Project not found" };
+      const existing = current[0];
+      const finalIsPaid = isPaid !== undefined ? isPaid : existing.isPaid;
+      const finalPrice = price !== undefined ? price : existing.price;
+      if (finalIsPaid && finalPrice <= 0) {
+        return { success: false, error: "Premium projects require a price greater than 0" };
+      }
+      if (!finalIsPaid) {
+        price = 0;
+      }
+    }
+
+    const updateData: any = {
+      ...data,
+      updatedAt: new Date(),
+    };
+    if (isPaid !== undefined) updateData.isPaid = isPaid;
+    if (price !== undefined) updateData.price = price;
+    if (lockCircuitDiagram !== undefined) updateData.lockCircuitDiagram = lockCircuitDiagram;
+    if (lockSourceCode !== undefined) updateData.lockSourceCode = lockSourceCode;
+
     const [project] = await db
       .update(projects)
-      .set({ ...data, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(projects.id, id))
       .returning();
 
@@ -204,12 +329,16 @@ export async function getProjectBySlug(slug: string) {
       .from(projects)
       .leftJoin(categories, eq(projects.categoryId, categories.id))
       .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
-      .where(eq(projects.slug, slug));
+      .where(and(eq(projects.slug, slug), eq(projects.published, true)));
 
     if (data.length === 0) return { success: false, error: "Project not found" };
     
     const project = data[0].project;
     const author = data[0].author;
+    
+    // Check purchase for current user
+    const currentUserId = await getDbUserId();
+    const purchased = currentUserId ? await hasPurchasedProject(project.id, currentUserId) : false;
     
     // Resolve requirements
     const parseReqs = async (jsonStr: string | null, table: any) => {
@@ -282,6 +411,9 @@ export async function getProjectBySlug(slug: string) {
       }
     }
 
+    // Extract YouTube ID for embed
+    const youtubeId = await extractYouTubeId(project.youtubeVideo);
+
     const result = {
       ...project,
       category: data[0].category,
@@ -292,6 +424,8 @@ export async function getProjectBySlug(slug: string) {
       resolvedKnowledge: resolvedKnowledge,
       resolvedCircuits: resolvedCircuits,
       resolvedCode: resolvedCode,
+      youtubeId,
+      purchased,
     };
 
     return { success: true, data: result };

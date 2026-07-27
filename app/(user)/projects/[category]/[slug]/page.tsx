@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, Calendar, Wrench, Code, ExternalLink, ShoppingCart, ListOrdered, MessageSquare, GraduationCap,ArrowRight,FolderOpen, User } from "lucide-react";
+import { Cpu, Zap, CheckCircle2, Package, BookOpen, Layers, Home, ChevronRight, Calendar, Wrench, Code, ExternalLink, ShoppingCart, ListOrdered, MessageSquare, GraduationCap,ArrowRight,FolderOpen, User, Crown, Lock, Play, Video } from "lucide-react";
 import TableOfContents from "@/components/user/TableOfContents";
 import JsonLd from "@/components/seo/JsonLd";
 import CodeBlock from "@/components/user/CodeBlock";
 import ImageBlock from "@/components/user/ImageBlock";
 import AuthorCard from "@/components/user/AuthorCard";
+import PremiumBuyButton from "@/components/user/PremiumBuyButton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -17,6 +20,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+export const dynamic = "force-dynamic";
 
 interface ProjectPageProps {
   params: Promise<{
@@ -189,6 +194,24 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
   const sections = [
     { id: 'introduction', title: 'Introduction', content: project.introduction, icon: Cpu },
+    {
+      id: 'watch-video',
+      title: 'Watch Video',
+      content: project.youtubeId ? (
+        <div className="mt-6 not-prose">
+          <div className="rounded-2xl md:rounded-3xl overflow-hidden border border-gray-100 shadow-lg bg-gray-50 aspect-video ring-1 ring-black/5">
+            <iframe
+              className="w-full h-full"
+              src={`https://www.youtube.com/embed/${project.youtubeId}?rel=0`}
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      ) : null,
+      icon: Video,
+    },
     { 
       id: 'knowledge-required', 
       title: 'Knowledge Required', 
@@ -386,6 +409,28 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 </div>
               )}
 
+              <div className="mb-8 flex flex-wrap items-center gap-3">
+                {project.isPaid ? (
+                  <>
+                    <Badge className="bg-purple-600 hover:bg-purple-600 text-white px-4 py-1.5 text-xs font-black uppercase tracking-widest">
+                      <Crown className="mr-1.5 h-3.5 w-3.5" /> Premium
+                    </Badge>
+                    <span className="inline-flex items-center px-4 py-1.5 bg-purple-50 text-purple-700 rounded-full text-sm font-extrabold border border-purple-200">
+                      ₹{Number(project.price || 0).toLocaleString()}
+                    </span>
+                  </>
+                ) : (
+                  <Badge className="bg-green-600 hover:bg-green-600 text-white px-4 py-1.5 text-xs font-black uppercase tracking-widest">
+                    <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Free
+                  </Badge>
+                )}
+                {project.purchased && project.isPaid && (
+                  <Badge className="bg-blue-600 hover:bg-blue-600 text-white px-4 py-1.5 text-xs font-black uppercase tracking-widest">
+                    Unlocked
+                  </Badge>
+                )}
+              </div>
+
               <div className="flex items-center gap-8 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
                 {project.author && (
                   <Link 
@@ -434,36 +479,93 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </header>
 
             <div className="space-y-12">
-              {sections.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-28">
-                  <div className="flex items-center gap-4 mb-2">
-                    <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
-                      {section.title}
-                    </h2>
-                  </div>
-                  <div className="prose prose-green prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed">
-                    {typeof section.content === 'string' ? (
-                      <div dangerouslySetInnerHTML={{ 
-                        __html: section.content.replace(/<table/g, `
-                          <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                            <span>Swipe right to view full table</span>
-                            <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              {sections.map((section) => {
+                const isLocked = (
+                  project.isPaid && 
+                  !project.purchased && 
+                  ((section.id === 'circuit-diagram' && project.lockCircuitDiagram) ||
+                   (section.id === 'code-explanation' && project.lockSourceCode))
+                );
+
+                return (
+                  <section key={section.id} id={section.id} className="scroll-mt-28">
+                    <div className="flex items-center gap-4 mb-2">
+                      <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
+                        {section.title}
+                      </h2>
+                      {isLocked && (
+                        <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-100 border-purple-200">
+                          <Lock className="mr-1 h-3 w-3" /> Premium
+                        </Badge>
+                      )}
+                    </div>
+                    <div className={`prose prose-green prose-table:my-0 max-w-none text-[16px] md:text-[17px] lg:text-[18px] text-gray-600 leading-relaxed ${
+                      isLocked ? "relative rounded-2xl overflow-hidden border border-purple-100" : ""
+                    }`}>
+                      <div className={isLocked ? (section.id === 'circuit-diagram' ? "blur-[10px] pointer-events-none select-none" : "select-none [&_pre]:blur-md [&_pre]:pointer-events-none [&_code]:user-select-none [&_button]:pointer-events-none") : ""}>
+                        {typeof section.content === 'string' ? (
+                          <div dangerouslySetInnerHTML={{ 
+                            __html: section.content.replace(/<table/g, `
+                              <div class="md:hidden flex items-center justify-between px-4 py-2 bg-gray-50 border border-b-0 border-gray-100 rounded-t-xl text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <span>Swipe right to view full table</span>
+                                <svg class="h-3 w-3 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                              </div>
+                              <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
+                                <table class="w-full caption-bottom text-sm p-0 m-0"
+                            `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
+                              .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
+                              .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
+                              .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
+                              .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
+                              .replace(/<\/table>/g, '</table></div>') 
+                          }} />
+                        ) : (
+                          section.content
+                        )}
+                      </div>
+                      {isLocked && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-md z-10">
+                          <div className="relative w-full max-w-sm mx-4 rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-2xl shadow-purple-200/50 p-8 text-center space-y-6">
+                            <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-indigo-600 flex items-center justify-center shadow-xl">
+                              <Crown className="h-10 w-10 text-white" />
+                            </div>
+                            <div className="space-y-3">
+                              <h3 className="text-2xl font-extrabold text-gray-900 leading-tight">Premium Project</h3>
+                              <p className="text-sm text-gray-500 leading-relaxed">Purchase this project to unlock:</p>
+                              <ul className="space-y-2">
+                                {project.lockCircuitDiagram && section.id === 'circuit-diagram' && (
+                                  <li className="flex items-center justify-center gap-2 text-gray-700 text-sm font-semibold">
+                                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                    Circuit Diagram
+                                  </li>
+                                )}
+                                {project.lockSourceCode && section.id === 'code-explanation' && (
+                                  <li className="flex items-center justify-center gap-2 text-gray-700 text-sm font-semibold">
+                                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                    Source Code
+                                  </li>
+                                )}
+                              </ul>
+                            </div>
+                            <div className="rounded-2xl bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 border border-purple-100 p-4">
+                              <p className="text-xs uppercase tracking-widest font-black text-gray-400 mb-1">Full Access</p>
+                              <p className="text-4xl font-extrabold bg-gradient-to-r from-purple-700 to-blue-700 bg-clip-text text-transparent">
+                                ₹{Number(project.price || 0).toLocaleString()}
+                              </p>
+                            </div>
+                            <PremiumBuyButton
+                              projectId={project.id}
+                              price={Number(project.price || 0)}
+                              projectSlug={project.slug}
+                              categorySlug={categorySlug}
+                            />
                           </div>
-                          <div class="relative w-full overflow-auto border border-gray-100 rounded-xl md:rounded-3xl my-0 [&_p]:my-0 shadow-sm">
-                            <table class="w-full caption-bottom text-sm p-0 m-0"
-                        `).replace(/<thead>/g, '<thead class="[&_tr]:border-b bg-gray-100">')
-                          .replace(/<tbody>/g, '<tbody class="[&_tr:last-child]:border-0">')
-                          .replace(/<tr>/g, '<tr class="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">')
-                          .replace(/<th/g, '<th class="h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px] uppercase text-[11px] font-black tracking-widest"')
-                          .replace(/<td/g, '<td class="p-2 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]"')
-                          .replace(/<\/table>/g, '</table></div>') 
-                      }} />
-                    ) : (
-                      section.content
-                    )}
-                  </div>
-                </section>
-              ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
           </article>
 
@@ -493,6 +595,17 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                           <FolderOpen className="w-8 h-8 text-green-200" />
                         </div>
                       )}
+                      <div className="absolute top-1.5 right-1.5">
+                        {post.isPaid ? (
+                          <span className="inline-flex items-center bg-purple-600 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded shadow">
+                            ₹{Number(post.price || 0).toLocaleString()}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center bg-green-600 text-white text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded shadow">
+                            Free
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="flex flex-col justify-center min-w-0">
                       <h5 className="text-[14px] font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 leading-snug">

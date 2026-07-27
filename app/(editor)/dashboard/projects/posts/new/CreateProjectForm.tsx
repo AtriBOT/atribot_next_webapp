@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Loader2, Image as ImageIcon, BookOpen, Upload } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Image as ImageIcon, BookOpen, Upload, DollarSign, Video } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -22,6 +24,10 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group";
 import { createProject, updateProject, getProjectCategories, getAllTutorials } from "../../_actions";
 import { getTableComponents, getTableTools, getTableSoftware } from "../../../posts-tables/_actions";
 import { toast } from "sonner";
@@ -578,7 +584,22 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
     stepByStep: initialData?.stepByStep || "",
     circuitDiagram: parseJsonData(initialData?.circuitDiagram),
     codeSnippets: parseJsonData(initialData?.codeExplanation),
+    youtubeVideo: initialData?.youtubeVideo || "",
+    isPaid: initialData?.isPaid ?? false,
+    price: initialData?.price ?? 0,
+    lockCircuitDiagram: initialData?.lockCircuitDiagram ?? true,
+    lockSourceCode: initialData?.lockSourceCode ?? true,
   });
+
+  const creatorRevenue = useMemo(() => {
+    const price = Number(formData.price) || 0;
+    return Math.round(price * 0.8);
+  }, [formData.price]);
+
+  const platformFee = useMemo(() => {
+    const price = Number(formData.price) || 0;
+    return Math.round(price * 0.2);
+  }, [formData.price]);
 
   useEffect(() => {
     async function fetchData() {
@@ -671,6 +692,8 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
   const tabs = [
     { id: "basic", title: "Basic Info" },
     { id: "intro", title: "Introduction" },
+    { id: "media", title: "Media" },
+    { id: "monetization", title: "Monetization" },
     { id: "knowledge", title: "Knowledge" },
     { id: "components", title: "Components" },
     { id: "tools", title: "Tools" },
@@ -848,6 +871,191 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
                     placeholder="Brief description of the project..."
                     rows={3}
                   />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="media">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Video className="h-5 w-5 text-red-600" />
+                  Media Assets
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-8">
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="youtubeVideo" className="text-sm font-semibold">
+                      YouTube Demo Video
+                    </Label>
+                    <p className="text-xs text-gray-500 mb-2">
+                      Paste a YouTube URL (youtube.com/watch?v=..., youtu.be/..., or youtube.com/shorts/...)
+                    </p>
+                    <Input
+                      id="youtubeVideo"
+                      type="url"
+                      placeholder="https://youtube.com/watch?v=..."
+                      value={formData.youtubeVideo}
+                      onChange={(e) => setFormData({ ...formData, youtubeVideo: e.target.value })}
+                    />
+                  </div>
+                  
+                  {formData.youtubeVideo && (
+                    <div className="rounded-xl overflow-hidden border bg-gray-50 aspect-video shadow-inner">
+                      <iframe
+                        className="w-full h-full"
+                        src={`https://www.youtube.com/embed/${
+                          formData.youtubeVideo.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1] || ''
+                        }`}
+                        title="YouTube preview"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="monetization">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <DollarSign className="h-5 w-5 text-green-600" />
+                  Monetization
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-8">
+                <div className="space-y-4">
+                  <Label className="text-sm font-semibold">Project Type</Label>
+                  <RadioGroup
+                    value={formData.isPaid ? "premium" : "free"}
+                    onValueChange={(value) => {
+                      const isPaid = value === "premium";
+                      setFormData({
+                        ...formData,
+                        isPaid,
+                        price: isPaid ? (formData.price || 0) : 0,
+                      });
+                    }}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                  >
+                    <div>
+                      <RadioGroupItem value="free" id="free" className="peer sr-only" />
+                      <Label
+                        htmlFor="free"
+                        className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-white p-4 hover:bg-gray-50 peer-data-[state=checked]:border-green-500 peer-data-[state=checked]:bg-green-50/50 cursor-pointer h-full transition-all"
+                      >
+                        <Badge className="mb-3 bg-green-600 hover:bg-green-600 text-white">Free</Badge>
+                        <div className="text-center space-y-1">
+                          <p className="text-2xl font-bold text-gray-900">₹0</p>
+                          <p className="text-xs text-gray-500">Free access to everyone</p>
+                        </div>
+                      </Label>
+                    </div>
+                    <div>
+                      <RadioGroupItem value="premium" id="premium" className="peer sr-only" />
+                      <Label
+                        htmlFor="premium"
+                        className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-white p-4 hover:bg-gray-50 peer-data-[state=checked]:border-purple-500 peer-data-[state=checked]:bg-purple-50/50 cursor-pointer h-full transition-all"
+                      >
+                        <Badge className="mb-3 bg-purple-600 hover:bg-purple-600 text-white">Premium</Badge>
+                        <div className="text-center space-y-1">
+                          <p className="text-2xl font-bold text-gray-900">Paid</p>
+                          <p className="text-xs text-gray-500">Users purchase to unlock full content</p>
+                        </div>
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {formData.isPaid && (
+                  <div className="space-y-4 p-6 rounded-xl border bg-gradient-to-br from-purple-50 to-blue-50">
+                    <div className="space-y-2">
+                      <Label htmlFor="price" className="text-sm font-semibold">
+                        Project Price (₹)
+                      </Label>
+                      <Input
+                        id="price"
+                        type="number"
+                        min="1"
+                        placeholder="e.g. 499"
+                        value={formData.price || ""}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value);
+                          setFormData({
+                            ...formData,
+                            price: isNaN(val) ? 0 : Math.max(0, val),
+                          });
+                        }}
+                        className="h-12 text-lg font-semibold"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <Label className="text-sm font-semibold">Premium Content</Label>
+                  <div className="space-y-3 rounded-xl border bg-gray-50/50 p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-medium">Lock Circuit Diagram</p>
+                        <p className="text-xs text-gray-500">Hide behind paywall if premium</p>
+                      </div>
+                      <Switch
+                        checked={formData.lockCircuitDiagram}
+                        onCheckedChange={(checked) =>
+                          setFormData({ ...formData, lockCircuitDiagram: checked })
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-medium">Lock Source Code</p>
+                        <p className="text-xs text-gray-500">Hide behind paywall if premium</p>
+                      </div>
+                      <Switch
+                        checked={formData.lockSourceCode}
+                        onCheckedChange={(checked) =>
+                          setFormData({ ...formData, lockSourceCode: checked })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <Label className="text-sm font-semibold">Creator Revenue Split</Label>
+                  <div className="rounded-2xl border bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 space-y-6 shadow-xl">
+                    <div className="grid grid-cols-2 gap-4 text-center">
+                      <div className="rounded-xl bg-white/10 backdrop-blur p-4 space-y-1">
+                        <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">Creator</p>
+                        <p className="text-2xl font-extrabold text-green-400">80%</p>
+                      </div>
+                      <div className="rounded-xl bg-white/10 backdrop-blur p-4 space-y-1">
+                        <p className="text-xs uppercase tracking-wider text-white/60 font-semibold">AtriBOT Fee</p>
+                        <p className="text-2xl font-extrabold text-orange-400">20%</p>
+                      </div>
+                    </div>
+                    {formData.isPaid && (
+                      <div className="border-t border-white/10 pt-6 space-y-3">
+                        <p className="text-center text-sm text-white/70 font-medium">Estimated earnings</p>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="rounded-xl bg-white/5 p-4 space-y-1">
+                            <p className="text-xs text-white/60 font-semibold">You receive</p>
+                            <p className="text-2xl font-bold text-green-400">₹{creatorRevenue.toLocaleString()}</p>
+                          </div>
+                          <div className="rounded-xl bg-white/5 p-4 space-y-1">
+                            <p className="text-xs text-white/60 font-semibold">AtriBOT</p>
+                            <p className="text-2xl font-bold text-orange-400">₹{platformFee.toLocaleString()}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </CardContent>
             </Card>
