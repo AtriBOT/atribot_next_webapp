@@ -10,5 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: 'https://atribot.in/sitemap.xml',
+    host: 'https://atribot.in',
   }
 }

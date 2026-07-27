@@ -11,13 +11,12 @@ import CTA from "./components/CTA";
 import JsonLd from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Learn Robotics & Electronics for Kids & Teens | AtriBOT",
-  description: "Discover AtriBOT - the ultimate platform for learning robotics, electronics, and coding. Get DIY STEM kits, interactive projects, and step-by-step tutorials for curious young minds.",
+  title: "Hands-On Robotics Education for Kids | AtriBOT",
+  description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
   keywords: ["robotics for kids", "electronics for beginners", "STEM education", "coding for kids", "DIY robotics kits", "AtriBOT"],
   openGraph: {
-    title: "Learn Robotics & Electronics for Kids & Teens | AtriBOT",
-    description: "Discover AtriBOT - the ultimate platform for learning robotics, electronics, and coding. Get DIY STEM kits, interactive projects, and step-by-step tutorials for curious young minds.",
-    type: "website",
+    title: "Hands-On Robotics Education for Kids | AtriBOT",
+    description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
     url: "https://atribot.in",
     images: [
       {
@@ -43,7 +42,7 @@ export default function Home() {
     "name": "AtriBOT",
     "url": "https://atribot.in",
     "logo": "https://atribot.in/logos/atribot-black.svg",
-    "description": "AtriBOT brings robotics and electronics learning to life with DIY STEM kits, coding challenges, and interactive projects.",
+    "description": "AtriBOT brings robotics and electronics to life with DIY STEM kits, coding challenges, and hands-on projects.",
     "sameAs": [
       "https://facebook.com/atribot",
       "https://instagram.com/atribot",

@@ -22,11 +22,13 @@ export default async function FeaturedKits() {
               Hands-on learning starts here. Choose from our curated selection of beginner-friendly robotics and electronics kits.
             </p>
           </div>
-          <Link href="/store">
-            <Button variant="blueOutline" className="hidden md:flex items-center gap-2">
-              View All Kits <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
+          <div>
+            <Link href="/store" aria-label="View all robotics kits in our store" className="hidden md:inline-flex">
+              <Button variant="blueOutline" className="flex items-center gap-2">
+                View All Kits <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -86,9 +88,9 @@ export default async function FeaturedKits() {
         </div>
 
         <div className="mt-12 text-center md:hidden">
-          <Link href="/store">
+          <Link href="/store" aria-label="View all robotics kits in our store">
             <Button variant="blueOutline" className="w-full flex items-center justify-center gap-2">
-              View All Kits <ArrowRight className="w-4 h-4" />
+              View All Kits <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Button>
           </Link>
         </div>

@@ -173,9 +173,11 @@ export default function Header() {
                 variant="ghost" 
                 size="icon" 
                 onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
+                aria-label="Open search"
                 className="h-10 w-10 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
               >
-                <Search className="h-6 w-6" />
+                <span className="sr-only">Open search</span>
+                <Search className="h-6 w-6" aria-hidden="true" />
               </Button>
                <ClerkLoading> 
                 <Loader className="h-6 w-6 text-gray-500 animate-spin duration-500" />
@@ -200,9 +202,11 @@ export default function Header() {
                   <Button 
                     variant="ghost" 
                     size="icon"
+                    aria-label="Open navigation menu"
                     className="h-10 w-10 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                   >
-                    <Menu className="h-7 w-7" />
+                    <span className="sr-only">Open navigation menu</span>
+                    <Menu className="h-7 w-7" aria-hidden="true" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-[300px] p-0 border-l-0">

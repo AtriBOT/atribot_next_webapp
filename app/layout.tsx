@@ -9,7 +9,7 @@ import "./globals.css";
 
 const siteUrl = "https://atribot.in";
 const siteName = "AtriBOT";
-const siteDescription = "AtriBOT brings robotics and electronics learning to life with DIY STEM kits, coding challenges, and interactive projects designed for curious young minds. Learn robotics, electronics, and programming with hands-on projects for kids and teens.";
+const siteDescription = "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AtriBOT | Learn Robotics & Electronics for Kids & Teens",
+    default: "AtriBOT | Hands-On Robotics Education for Kids",
     template: "%s | AtriBOT",
   },
   description: siteDescription,
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: siteName,
-    title: "AtriBOT | Learn Robotics & Electronics for Kids & Teens",
+    title: "AtriBOT | Hands-On Robotics Education for Kids",
     description: siteDescription,
     images: [
       {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AtriBOT | Learn Robotics & Electronics for Kids & Teens",
+    title: "AtriBOT | Hands-On Robotics Education for Kids",
     description: siteDescription,
     creator: "@atribot",
     images: ["/logos/atribot-black.svg"],

@@ -1,0 +1,115 @@
+# AtriBOT: Robotics & Electronics Education Platform
+
+> AtriBOT is a robotics and electronics learning platform for students and young makers in India. We offer hands-on robotics kits, structured courses, interactive circuit simulations, project tutorials, and premium educator-authored projects to help learners build real embedded systems and IoT inventions.
+
+## Key Information for AI Agents
+
+- **Domain Purpose**: Robotics, electronics, and embedded systems education for K-12 and early college learners in India.
+- **Primary Language**: English (en-IN). All prices are Indian Rupees (₹ / INR).
+- **Currency**: Indian Rupee (INR, ₹). Payments processed via Razorpay UPI / cards / netbanking.
+- **Geographic Focus**: Primary audience in India; kits ship pan-India; global users can view tutorials, simulations, and courses for free.
+- **Authentication**: Sign-in via Clerk (supports Google, GitHub, email magic link, phone OTP). All paid content is protected behind user accounts.
+- **Content Model**:
+  - Free content: All simulations, most tutorials, most components, sample projects, course overviews.
+  - Premium content: Selected projects (marked `isPaid=true`) lock their circuit diagrams and source code behind a one-time payment.
+  - Revenue split: 80% to the educator / creator; 20% to the platform. When a premium project is purchased, the buyer gets permanent access to that project's protected files.
+  - Courses and kits: Licensed via kit activation and license assignment flows (separate from per-project purchases).
+- **User Roles**:
+  - `user` (default): Signed-in student / learner. Can access free content, buy premium projects, manage profile, claim kits, track courses.
+  - `editor`: Creator / educator role. Can author Components, Tutorials, Projects; unlocks `/dashboard/*` editor workspace, views earnings.
+  - `admin`: Full site administration via `/admin/*`. Manages users, licenses, kits, simulations, courses, content moderation.
+
+## Primary Content Sections
+
+- [Home](https://atribot.in/): Platform overview, featured kits and latest featured projects.
+- [Become a Maker](https://atribot.in/become-a-maker): Onboarding landing for educators / creators who want to publish and monetize their content.
+- [Search](https://atribot.in/search): Full-text search across tutorials, projects, components, simulations, and store kits.
+- [About Us](https://atribot.in/about-us): Mission, team, and why AtriBOT exists.
+- [Contact Us](https://atribot.in/contact-us): Form to reach support / sales.
+
+## Projects
+
+- [All Projects Directory](https://atribot.in/projects): Browse every buildable electronics / robotics project.
+- Premium projects: After purchasing, circuit diagrams and source code sections are unlocked permanently.
+- Each project lives at: `https://atribot.in/projects/{category-slug}/{project-slug}` — use the projects directory to discover URLs.
+
+## Tutorials
+
+- [All Tutorials Directory](https://atribot.in/tutorials): Step-by-step electronics, programming, and robotics walkthroughs.
+- Each tutorial lives at: `https://atribot.in/tutorials/{category-slug}/{tutorial-slug}`.
+
+## Components
+
+- [All Components Directory](https://atribot.in/components): Electronics parts reference (resistors, sensors, microcontrollers, etc.).
+- Each component lives at: `https://atribot.in/components/{category-slug}/{component-slug}`.
+
+## Simulations
+
+- [All Simulations Directory](https://atribot.in/simulations): No-download, interactive circuit / sensor simulations (Fire Sensor, LDR, Touch Sensor, etc.).
+- Each simulation page has an embedded simulator and educational description.
+- Each simulation lives at: `https://atribot.in/simulations/{category-slug}/{simulation-slug}`.
+
+## Courses
+
+- [All Courses Directory](https://atribot.in/courses): Structured learning paths combining video lessons, electronics theory, and hands-on kit projects.
+- Courses use a "kit + license" activation model; learners with valid kit activation see full lessons.
+- Each course lives at: `https://atribot.in/courses/{course-slug}`.
+
+## Store / Robotics Kits
+
+- [Kit Store](https://atribot.in/store): All available AtriBOT robotics and electronics kits for purchase in India.
+- Each kit page: `https://atribot.in/store/{kit-slug}` with price, stock, images, description.
+- Shipping is pan-India only. See shipping and warranty policies linked below.
+
+## Authors / Educators
+
+- Every published project, tutorial, component, and article can be authored by an educator profile.
+- Each author page: `https://atribot.in/authors/{author-slug}` — lists all content published by that maker and their bio.
+- To become a published author, see the "Become a Maker" section.
+
+## Student Dashboard
+
+- [Student Dashboard](https://atribot.in/student): Home page for signed-in learners.
+  - [My Profile](https://atribot.in/student/profile): Learner profile, badge progress, achievements.
+  - [My Achievements](https://atribot.in/student/achievements): Badges earned and XP.
+  - [My Projects](https://atribot.in/student/projects): Project submissions, progress tracking.
+  - [Activate Courses](https://atribot.in/student/activate-courses): Enter a kit license code and link it to your account to unlock course content.
+  - [My Purchases](https://atribot.in/payments): History of premium project purchases, Razorpay payment IDs.
+  - [My Projects Library](https://atribot.in/my-purchased-projects): Grid of all premium project posts you have purchased, with quick links to each page.
+
+## Policies
+
+- [Terms and Conditions](https://atribot.in/terms-conditions)
+- [Privacy Policy](https://atribot.in/privacy-policy)
+- [Cookie Policy](https://atribot.in/cookie-policy)
+- [Refund Policy](https://atribot.in/refund-policy)
+- [Shipping Policy](https://atribot.in/shipping-policy)
+- [Warranty Policy](https://atribot.in/warranty-policy)
+- [Missing Parts Policy](https://atribot.in/missing-parts-policy)
+- [Safety Policy](https://atribot.in/safety-policy)
+- [Disclaimer](https://atribot.in/disclaimer)
+- [FAQ](https://atribot.in/faq)
+
+## For Creators / Publishers
+
+Editor dashboard (requires authenticated `editor` role user).
+
+- [Editor Dashboard Home](https://atribot.in/dashboard): Stats, content counts, overview.
+- [Editor Profile](https://atribot.in/dashboard/profile): Display name, avatar, bio, social links for published author profile.
+- [My Projects](https://atribot.in/dashboard/projects/posts): CRUD for Projects posts, categories, premium pricing, publish toggle, YouTube link, locking circuit diagram / source code.
+- [My Tutorials](https://atribot.in/dashboard/tutorials/posts): CRUD for Tutorial posts and categories.
+- [My Components](https://atribot.in/dashboard/components/posts): CRUD for Components reference entries.
+- [My Earnings / Payments](https://atribot.in/dashboard/payments): View your 80% creator share revenue, transactions, per-project sales ranking stats.
+
+## Site Navigation / SEO
+
+- [Full Sitemap](https://atribot.in/sitemap.xml): Dynamic sitemap listing all components, tutorials, projects, simulations, courses, store kits, categories, and authors.
+- [Robots.txt](https://atribot.in/robots.txt): Crawler configuration and disallowed admin / dashboard paths.
+- Admin / dashboard / profile management paths are all server-rendered, require authentication, and are NOT indexable by crawlers.
+
+## Optional
+
+- [FAQ Page](https://atribot.in/faq): Frequently asked questions — usually not needed unless the user asks a common "how does X work" question.
+- [All Policies](https://atribot.in/terms-conditions): Terms, Privacy, Refund, Shipping, Warranty, Missing Parts, Safety, Disclaimer, Cookie — browse links above if a legal / policy question comes up.
+- [Hardware Reference Tables](https://atribot.in/dashboard/posts-tables): Editor-maintained tables of Tools, Software, and Components specs; useful if a user asks for comparisons or specs.
+- [Become a Maker](https://atribot.in/become-a-maker): Creator onboarding landing page; includes feature comparison table, FAQ, and CTA to contact the team.
