@@ -121,6 +121,33 @@ export async function hasPurchasedProject(projectId: number, userId?: number | n
   }
 }
 
+async function revalidatePublicProjectPaths(project?: {
+  slug?: string | null;
+  categoryId?: number | null;
+}) {
+  revalidatePath("/");
+  revalidatePath("/projects");
+  revalidatePath("/sitemap.xml");
+
+  if (!project?.slug) return;
+
+  let categorySlug = "uncategorized";
+
+  if (project.categoryId) {
+    const [category] = await db
+      .select({ slug: categories.slug })
+      .from(categories)
+      .where(eq(categories.id, project.categoryId))
+      .limit(1);
+
+    if (category?.slug) {
+      categorySlug = category.slug;
+    }
+  }
+
+  revalidatePath(`/projects/${categorySlug}/${project.slug}`);
+}
+
 // --- Projects ---
 export async function getProjects() {
   try {
@@ -228,6 +255,7 @@ export async function createProject(data: any) {
       lockSourceCode,
     }).returning();
     revalidatePath("/dashboard/projects/posts");
+    await revalidatePublicProjectPaths(project);
     return { success: true, data: project };
   } catch (error) {
     console.error("Error creating project:", error);
@@ -294,6 +322,7 @@ export async function updateProject(id: number, data: any) {
     if (!project) return { success: false, error: "Project not found" };
 
     revalidatePath("/dashboard/projects/posts");
+    await revalidatePublicProjectPaths(project);
     return { success: true, data: project };
   } catch (error) {
     console.error("Error updating project:", error);
@@ -311,6 +340,7 @@ export async function deleteProject(id: number) {
     if (!deletedProject) return { success: false, error: "Project not found" };
 
     revalidatePath("/dashboard/projects/posts");
+    await revalidatePublicProjectPaths(deletedProject);
     return { success: true };
   } catch (error) {
     console.error("Error deleting project:", error);
