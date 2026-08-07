@@ -47,6 +47,7 @@ export const authorProfiles = pgTable("author_profiles", {
   github: varchar("github", { length: 255 }),
   youtube: varchar("youtube", { length: 255 }),
   featuredImage: varchar("featured_image", { length: 512 }),
+  isPublic: boolean("is_public").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

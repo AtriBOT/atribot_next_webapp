@@ -2,7 +2,21 @@
 
 import { db } from "@/db";
 import { authorProfiles, tutorials, projects, components, categories } from "@/db/schema";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, or } from "drizzle-orm";
+
+function normalizeSlug(value: string | null | undefined): string {
+  if (!value) return "";
+  try {
+    value = decodeURIComponent(value);
+  } catch {
+    // keep as-is if decoding fails
+  }
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
 
 export async function getPublicAuthors(limit?: number) {
   try {
@@ -17,6 +31,7 @@ export async function getPublicAuthors(limit?: number) {
       .leftJoin(tutorials, and(eq(tutorials.authorId, authorProfiles.userId), eq(tutorials.published, true)))
       .leftJoin(projects, and(eq(projects.authorId, authorProfiles.userId), eq(projects.published, true)))
       .leftJoin(components, and(eq(components.authorId, authorProfiles.userId), eq(components.published, true)))
+      .where(eq(authorProfiles.isPublic, true))
       .groupBy(authorProfiles.id)
       .orderBy(desc(authorProfiles.createdAt));
 
@@ -46,14 +61,41 @@ export async function getPublicAuthors(limit?: number) {
 
 export async function getPublicAuthorBySlug(slug: string) {
   try {
-    const data = await db
+    const normalized = normalizeSlug(slug);
+
+    const allProfiles = await db
       .select()
       .from(authorProfiles)
-      .where(eq(authorProfiles.slug, slug))
-      .limit(1);
+      .where(eq(authorProfiles.isPublic, true));
 
-    if (data.length === 0) return { success: false, error: "Author not found" };
-    return { success: true, data: data[0] };
+    const findMatch = () => {
+      const exact = allProfiles.find((p) => p.slug === slug);
+      if (exact) return exact;
+
+      const normalizedExact = allProfiles.find((p) => normalizeSlug(p.slug) === normalized);
+      if (normalizedExact) return normalizedExact;
+
+      const looseDisplayName = allProfiles.find((p) => normalizeSlug(p.displayName) === normalized);
+      if (looseDisplayName) return looseDisplayName;
+
+      if (normalized) {
+        const partialSlug = allProfiles.find(
+          (p) => normalizeSlug(p.slug).includes(normalized) || normalized.includes(normalizeSlug(p.slug))
+        );
+        if (partialSlug) return partialSlug;
+
+        const partialName = allProfiles.find(
+          (p) => normalizeSlug(p.displayName).includes(normalized) || normalized.includes(normalizeSlug(p.displayName))
+        );
+        if (partialName) return partialName;
+      }
+
+      return null;
+    };
+
+    const match = findMatch();
+    if (!match) return { success: false, error: "Author not found" };
+    return { success: true, data: match };
   } catch (error) {
     console.error("Error fetching author:", error);
     return { success: false, error: "Failed to fetch author" };

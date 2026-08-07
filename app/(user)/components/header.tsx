@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, MoreHorizontal, ChevronDown, Loader, BookOpen, CreditCard, LayoutDashboard, ShoppingBag, FolderKanban, UserCircle, LogOut } from "lucide-react";
+import { Search, Menu, MoreHorizontal, LayoutDashboard, ShoppingBag, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
-import { SignInButton, UserAvatar, useAuth, useUser, ClerkLoading, ClerkLoaded, SignOutButton } from '@clerk/nextjs'
+import { SignInButton, UserAvatar, useAuth, useUser, SignOutButton } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,9 +16,14 @@ export default function Header() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (isSignedIn && user) {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (isSignedIn && user && mounted) {
       fetch("/api/sync-user", {
         method: "POST",
         headers: {
@@ -28,7 +33,7 @@ export default function Header() {
         console.error("Error syncing user:", error);
       });
     }
-  }, [isSignedIn, user]);
+  }, [isSignedIn, user, mounted]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,12 +68,6 @@ export default function Header() {
               <Link href="Arduino" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Arduino</Link>
               <Link href="/simulations" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Simulations</Link>
               
-              <div className="hidden lg:flex items-center space-x-1">
-                <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
-                <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Store</Link>
-                <Link href="/about-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">About</Link>
-                <Link href="/contact-us" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Contact</Link>
-              </div>
 
               <div className="lg:hidden">
                 <DropdownMenu>
@@ -102,17 +101,13 @@ export default function Header() {
             <div className="hidden md:flex items-center gap-3">
               <SearchInput className="lg:w-64 md:w-48" />
 
-              <ClerkLoading> 
-                <Loader className="h-6 w-6 text-gray-500 animate-spin duration-500" />
-              </ClerkLoading>
-
-              <ClerkLoaded>
-               {!isSignedIn && (
+              {!mounted ? (
+                <div className="h-11 w-[97px]" />
+              ) : !isSignedIn ? (
                 <SignInButton mode="modal">
                   <Button variant="blue">Sign In</Button>
                 </SignInButton>
-              )}
-              {isSignedIn && (
+              ) : (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className="flex items-center gap-2 cursor-pointer rounded-full hover:bg-gray-50 p-1 transition-colors">
@@ -143,7 +138,6 @@ export default function Header() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-                </ClerkLoaded>
               
             </div>
 
@@ -158,24 +152,20 @@ export default function Header() {
                 <span className="sr-only">Open search</span>
                 <Search className="h-6 w-6" aria-hidden="true" />
               </Button>
-               <ClerkLoading> 
-                <Loader className="h-6 w-6 text-gray-500 animate-spin duration-500" />
-              </ClerkLoading>
 
-              <ClerkLoaded>
-               {!isSignedIn && (
+              {!mounted ? (
+                <div className="h-11 w-[97px]" />
+              ) : !isSignedIn ? (
                 <SignInButton mode="modal">
                   <Button variant="blue">Sign In</Button>
                 </SignInButton>
-              )}
-              {isSignedIn && (
+              ) : (
                 <div className="flex items-center gap-2 cursor-pointer">
                   <Link href="/student">
                   <UserAvatar />
                   </Link>
                 </div>
               )}
-                </ClerkLoaded>
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
                   <Button 

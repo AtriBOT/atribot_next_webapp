@@ -13,8 +13,6 @@ export default async function FeaturedProject() {
 
   return (
     <section className="relative pt-8 pb-10 md:pt-12 md:pb-16 bg-white">
-      <div className="border-t-4 border-[#7c3aed] mb-6" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-8">

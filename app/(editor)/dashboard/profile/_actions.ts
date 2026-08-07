@@ -14,6 +14,15 @@ async function getDbUser() {
   return user[0] || null;
 }
 
+function normalizeAuthorSlug(value: string | null | undefined): string {
+  if (!value) return "author";
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "") || "author";
+}
+
 export async function getMyProfile() {
   try {
     const user = await getDbUser();
@@ -29,7 +38,7 @@ export async function getMyProfile() {
           userId: user.id,
           displayName: `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email.split('@')[0],
           avatar: user.imageUrl || "",
-          slug: user.firstName?.toLowerCase() || "author",
+          slug: normalizeAuthorSlug(user.firstName),
           bio: "",
           shortBio: "",
           website: "",
@@ -54,28 +63,37 @@ export async function updateMyProfile(data: any) {
     const user = await getDbUser();
     if (!user) return { success: false, error: "User not found" };
 
+    const normalizedSlug = normalizeAuthorSlug(data.slug || data.displayName);
+    const saveData = {
+      ...data,
+      slug: normalizedSlug,
+    };
+
     const existingProfile = await db.select().from(authorProfiles).where(eq(authorProfiles.userId, user.id)).limit(1);
 
     if (existingProfile.length === 0) {
       // Create new profile
       const [newProfile] = await db.insert(authorProfiles).values({
-        ...data,
+        ...saveData,
         userId: user.id,
         updatedAt: new Date()
       }).returning();
       revalidatePath("/dashboard/profile");
+      revalidatePath(`/authors/${newProfile.slug}`);
       return { success: true, data: newProfile };
     } else {
       // Update existing profile
       const [updatedProfile] = await db
         .update(authorProfiles)
         .set({
-          ...data,
+          ...saveData,
           updatedAt: new Date()
         })
         .where(eq(authorProfiles.userId, user.id))
         .returning();
       revalidatePath("/dashboard/profile");
+      revalidatePath(`/authors/${updatedProfile.slug}`);
+      revalidatePath(`/authors/${existingProfile[0].slug}`);
       return { success: true, data: updatedProfile };
     }
   } catch (error) {
