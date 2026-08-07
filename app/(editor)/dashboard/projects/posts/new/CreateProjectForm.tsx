@@ -589,6 +589,8 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
     price: initialData?.price ?? 0,
     lockCircuitDiagram: initialData?.lockCircuitDiagram ?? true,
     lockSourceCode: initialData?.lockSourceCode ?? true,
+    isFeatured: initialData?.isFeatured ?? false,
+    isBest: initialData?.isBest ?? false,
   });
 
   const creatorRevenue = useMemo(() => {
@@ -803,6 +805,34 @@ export default function CreateProjectForm({ initialData, isEditing = false }: Cr
                           <SelectItem value="true">Published</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl border bg-gray-50/50 p-4">
+                      <Label className="text-sm font-semibold">Homepage Placement</Label>
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <p className="text-sm font-medium">Featured Project</p>
+                          <p className="text-xs text-gray-500">Show as the top hero project on homepage</p>
+                        </div>
+                        <Switch
+                          checked={formData.isFeatured}
+                          onCheckedChange={(checked) =>
+                            setFormData({ ...formData, isFeatured: checked })
+                          }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <p className="text-sm font-medium">Best Project</p>
+                          <p className="text-xs text-gray-500">Include in Best Projects section on homepage</p>
+                        </div>
+                        <Switch
+                          checked={formData.isBest}
+                          onCheckedChange={(checked) =>
+                            setFormData({ ...formData, isBest: checked })
+                          }
+                        />
+                      </div>
                     </div>
                   </div>
 

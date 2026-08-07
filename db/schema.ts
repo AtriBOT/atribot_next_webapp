@@ -129,6 +129,8 @@ export const projects = pgTable("projects", {
   price: integer("price").default(0).notNull(),
   lockCircuitDiagram: boolean("lock_circuit_diagram").default(true).notNull(),
   lockSourceCode: boolean("lock_source_code").default(true).notNull(),
+  isFeatured: boolean("is_featured").default(false).notNull(),
+  isBest: boolean("is_best").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(), 
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

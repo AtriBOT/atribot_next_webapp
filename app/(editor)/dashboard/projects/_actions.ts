@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable, projectPurchases } from "@/db/schema";
-import { eq, and, inArray, desc } from "drizzle-orm";
+import { eq, and, inArray, desc, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
@@ -238,6 +238,8 @@ export async function createProject(data: any) {
     let price = parseInt(data.price) || 0;
     const lockCircuitDiagram = data.lockCircuitDiagram === undefined ? true : Boolean(data.lockCircuitDiagram);
     const lockSourceCode = data.lockSourceCode === undefined ? true : Boolean(data.lockSourceCode);
+    const isFeatured = Boolean(data.isFeatured);
+    const isBest = Boolean(data.isBest);
 
     if (isPaid && price <= 0) {
       return { success: false, error: "Premium projects require a price greater than 0" };
@@ -253,6 +255,8 @@ export async function createProject(data: any) {
       price,
       lockCircuitDiagram,
       lockSourceCode,
+      isFeatured,
+      isBest,
     }).returning();
     revalidatePath("/dashboard/projects/posts");
     await revalidatePublicProjectPaths(project);
@@ -275,6 +279,8 @@ export async function updateProject(id: number, data: any) {
     let price: number | undefined;
     let lockCircuitDiagram: boolean | undefined;
     let lockSourceCode: boolean | undefined;
+    let isFeatured: boolean | undefined;
+    let isBest: boolean | undefined;
 
     if (data.isPaid !== undefined) {
       isPaid = Boolean(data.isPaid);
@@ -287,6 +293,12 @@ export async function updateProject(id: number, data: any) {
     }
     if (data.lockSourceCode !== undefined) {
       lockSourceCode = Boolean(data.lockSourceCode);
+    }
+    if (data.isFeatured !== undefined) {
+      isFeatured = Boolean(data.isFeatured);
+    }
+    if (data.isBest !== undefined) {
+      isBest = Boolean(data.isBest);
     }
 
     // If isPaid is being set or price provided, validate together
@@ -312,6 +324,8 @@ export async function updateProject(id: number, data: any) {
     if (price !== undefined) updateData.price = price;
     if (lockCircuitDiagram !== undefined) updateData.lockCircuitDiagram = lockCircuitDiagram;
     if (lockSourceCode !== undefined) updateData.lockSourceCode = lockSourceCode;
+    if (isFeatured !== undefined) updateData.isFeatured = isFeatured;
+    if (isBest !== undefined) updateData.isBest = isBest;
 
     const [project] = await db
       .update(projects)
@@ -523,5 +537,118 @@ export async function getRelatedProjectsByCategory(categoryId: number, currentPr
   } catch (error) {
     console.error("Error fetching related projects:", error);
     return { success: false, error: "Failed to fetch related projects" };
+  }
+}
+
+export async function getFeaturedProject() {
+  try {
+    const data = await db
+      .select({
+        project: projects,
+        category: categories,
+        author: authorProfiles,
+      })
+      .from(projects)
+      .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
+      .where(
+        and(
+          eq(projects.published, true),
+          eq(projects.isFeatured, true)
+        )
+      )
+      .orderBy(desc(projects.createdAt))
+      .limit(1);
+
+    if (data.length === 0) return { success: true, data: null };
+
+    const result = {
+      ...data[0].project,
+      categorySlug: data[0].category?.slug,
+      categoryName: data[0].category?.name,
+      author: data[0].author,
+    };
+
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error fetching featured project:", error);
+    return { success: false, error: "Failed to fetch featured project" };
+  }
+}
+
+export async function getBestProjects(limit: number = 6) {
+  try {
+    const data = await db
+      .select({
+        project: projects,
+        category: categories,
+        author: authorProfiles,
+      })
+      .from(projects)
+      .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
+      .where(
+        and(
+          eq(projects.published, true),
+          eq(projects.isBest, true)
+        )
+      )
+      .orderBy(desc(projects.createdAt))
+      .limit(limit);
+
+    const result = data.map((d) => ({
+      ...d.project,
+      categorySlug: d.category?.slug,
+      categoryName: d.category?.name,
+      author: d.author,
+    }));
+
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error fetching best projects:", error);
+    return { success: false, error: "Failed to fetch best projects" };
+  }
+}
+
+export async function getPublishedProjectsByCategory() {
+  try {
+    const categoriesResult = await getProjectCategories();
+    const projectCategories = (categoriesResult.success && categoriesResult.data) ? categoriesResult.data : [];
+
+    const projectsResult = await getPublishedProjects();
+    const allProjects = (projectsResult.success && projectsResult.data) ? projectsResult.data : [];
+
+    const grouped: Record<string, {
+      category: { id: number; name: string; slug: string; description: string | null } | null;
+      projects: typeof allProjects;
+    }> = {};
+
+    for (const cat of projectCategories) {
+      grouped[cat.slug] = {
+        category: { id: cat.id, name: cat.name, slug: cat.slug, description: cat.description },
+        projects: allProjects.filter(p => p.categorySlug === cat.slug),
+      };
+    }
+
+    const uncategorizedProjects = allProjects.filter(p => !p.categorySlug);
+    if (uncategorizedProjects.length > 0) {
+      grouped["uncategorized"] = {
+        category: { id: 0, name: "Uncategorized", slug: "uncategorized", description: null },
+        projects: uncategorizedProjects,
+      };
+    }
+
+    const result = Object.entries(grouped)
+      .filter(([_, g]) => g.projects.length > 0)
+      .map(([slug, g]) => ({
+        slug,
+        category: g.category,
+        projects: g.projects,
+      }));
+
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error fetching projects by category:", error);
+    return { success: false, error: "Failed to fetch projects by category" };
   }
 }
