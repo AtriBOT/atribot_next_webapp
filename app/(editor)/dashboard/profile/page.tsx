@@ -9,13 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { getMyProfile, updateMyProfile } from "./_actions";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -36,7 +29,6 @@ export default function ProfilePage() {
     linkedin: "",
     github: "",
     youtube: "",
-    isPublic: true,
   });
 
   useEffect(() => {
@@ -55,7 +47,6 @@ export default function ProfilePage() {
           linkedin: d.linkedin || "",
           github: d.github || "",
           youtube: d.youtube || "",
-          isPublic: d.isPublic ?? true,
         });
       }
       setLoading(false);
@@ -156,25 +147,6 @@ export default function ProfilePage() {
                   placeholder="A brief introduction..."
                   rows={2}
                 />
-              </div>
-
-              <div className="flex items-center justify-between p-4 border rounded-lg bg-gray-50/50">
-                <div className="space-y-0.5">
-                  <Label>Public Visibility</Label>
-                  <p className="text-xs text-gray-500">Show your profile on the public website</p>
-                </div>
-                <Select
-                  value={formData.isPublic ? "true" : "false"}
-                  onValueChange={(value) => setFormData({ ...formData, isPublic: value === "true" })}
-                >
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="true">Public</SelectItem>
-                    <SelectItem value="false">Private</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
             </CardContent>
           </Card>

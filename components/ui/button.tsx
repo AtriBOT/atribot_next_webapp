@@ -71,7 +71,11 @@ const buttonVariants = cva(
  
           super: 
             "bg-[#6366f1] text-white hover:bg-[#6366f1]/90 border-[#4f46e5] border-b-4 active:border-b-0 cursor-pointer", 
-          superOutline: "bg-white text-[#6366f1] hover:bg-slate-100 cursor-pointer",   
+          superOutline: "bg-white text-[#6366f1] hover:bg-slate-100 cursor-pointer",  
+
+          indigo:
+            "bg-[#6366f1] text-white hover:bg-[#6366f1]/90 border-[#4f46e5] border-b-4 active:border-b-0 cursor-pointer",
+          indigoOutline: "bg-white border border-[#6366f1] text-[#6366f1] hover:bg-[#6366f1]/10 cursor-pointer",
  
           sidebar: 
             "bg-transparent text-slate-500 border-2 border-transparent hover:bg-slate-100 transition-none cursor-pointer", 

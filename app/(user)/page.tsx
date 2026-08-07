@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import FeaturedProject from "./components/FeaturedProject";
 import BestProjects from "./components/BestProjects";
+import FeaturedMakers from "./components/FeaturedMakers";
 import CategoryProjects from "./components/CategoryProjects";
 
 export const metadata: Metadata = {
@@ -69,6 +70,7 @@ export default function Home() {
       */}
       <FeaturedProject />
       <BestProjects />
+      <FeaturedMakers />
       <CategoryProjects />
     </div>
   );

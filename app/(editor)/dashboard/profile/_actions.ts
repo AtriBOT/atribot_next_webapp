@@ -37,7 +37,6 @@ export async function getMyProfile() {
           linkedin: "",
           github: "",
           youtube: "",
-          isPublic: true,
           isNew: true
         } 
       };

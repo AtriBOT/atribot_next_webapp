@@ -2,7 +2,7 @@
 
 import { db } from "@/db";
 import { projects, tutorials, categories, tableComponents, tableTools, tableSoftware, authorProfiles, usersTable, projectPurchases } from "@/db/schema";
-import { eq, and, inArray, desc, isNull } from "drizzle-orm";
+import { eq, and, inArray, desc, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 
@@ -573,6 +573,37 @@ export async function getFeaturedProject() {
   } catch (error) {
     console.error("Error fetching featured project:", error);
     return { success: false, error: "Failed to fetch featured project" };
+  }
+}
+
+export async function getRandomProject() {
+  try {
+    const data = await db
+      .select({
+        project: projects,
+        category: categories,
+        author: authorProfiles,
+      })
+      .from(projects)
+      .leftJoin(categories, eq(projects.categoryId, categories.id))
+      .leftJoin(authorProfiles, eq(projects.authorId, authorProfiles.userId))
+      .where(eq(projects.published, true))
+      .orderBy(sql`RANDOM()`)
+      .limit(1);
+
+    if (data.length === 0) return { success: true, data: null };
+
+    const result = {
+      ...data[0].project,
+      categorySlug: data[0].category?.slug,
+      categoryName: data[0].category?.name,
+      author: data[0].author,
+    };
+
+    return { success: true, data: result };
+  } catch (error) {
+    console.error("Error fetching random project:", error);
+    return { success: false, error: "Failed to fetch random project" };
   }
 }
 
