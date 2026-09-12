@@ -12,12 +12,12 @@ import JsonLd from "@/components/seo/JsonLd";
 // import FeaturedProject from "./components/FeaturedProject";
 // import BestProjects from "./components/BestProjects";
 // import FeaturedMakers from "./components/FeaturedMakers";
-// import CategoryProjects from "./components/CategoryProjects";
+//import CategoryProjects from "./components/CategoryProjects";
 
 export const metadata: Metadata = {
-  title: "Robotics & Electronics Projects | AtriBOT",
-  description: "Explore hands-on robotics, electronics, and coding projects. Featured projects, best tutorials, and step-by-step guides for kids and teens by AtriBOT.",
-  keywords: ["robotics projects", "electronics projects", "Arduino projects", "DIY robotics", "coding projects for kids", "STEM projects", "AtriBOT projects"],
+   title: "Hands-On Robotics Education for Kids | AtriBOT",
+  description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
+  keywords: ["robotics for kids", "electronics for beginners", "STEM education", "coding for kids", "DIY robotics kits", "AtriBOT"],
   openGraph: {
     type: "website",
     title: "Robotics & Electronics Projects | AtriBOT",
