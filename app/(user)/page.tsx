@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
   keywords: ["robotics for kids", "electronics for beginners", "STEM education", "coding for kids", "DIY robotics kits", "AtriBOT"],
   openGraph: {
-    type: "website",
-    title: "Robotics & Electronics Projects | AtriBOT",
-    description: "Explore hands-on robotics, electronics, and coding projects. Featured projects, best tutorials, and step-by-step guides for curious young minds.",
+      type: "website",
+      title: "Hands-On Robotics Education for Kids | AtriBOT",
+    description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
     url: "https://atribot.in",
     siteName: "AtriBOT",
     images: [
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Robotics & Electronics Projects | AtriBOT",
-    description: "Discover AtriBOT projects - featured, best-in-class, and category-wise electronics & robotics projects with complete documentation.",
+    title: "Hands-On Robotics Education for Kids | AtriBOT",
+    description: "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.",
     images: ["https://atribot.in/logos/atribot-black.svg"],
   },
 };
@@ -59,7 +59,6 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <JsonLd data={jsonLd} />
-      
       <Hero />
       <FeaturedKits />
       <PopularCourses />
@@ -67,9 +66,7 @@ export default function Home() {
       <LatestProjects />
       <LatestTutorials />
       <CTA />
-
       {/*
-     
       <FeaturedProject />
       <BestProjects />
       <FeaturedMakers />
