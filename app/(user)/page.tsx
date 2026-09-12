@@ -1,18 +1,18 @@
 
 
 import type { Metadata } from "next";
-// import Hero from "./components/hero";
-// import FeaturedKits from "./components/FeaturedKits";
-// import PopularCourses from "./components/PopularCourses";
-// import LatestProjects from "./components/LatestProjects";
-// import LatestTutorials from "./components/LatestTutorials";
-// import WhyChoose from "./components/WhyChoose";
-// import CTA from "./components/CTA";
+import Hero from "./components/hero";
+import FeaturedKits from "./components/FeaturedKits";
+import PopularCourses from "./components/PopularCourses";
+import LatestProjects from "./components/LatestProjects";
+import LatestTutorials from "./components/LatestTutorials";
+import WhyChoose from "./components/WhyChoose";
+import CTA from "./components/CTA";
 import JsonLd from "@/components/seo/JsonLd";
-import FeaturedProject from "./components/FeaturedProject";
-import BestProjects from "./components/BestProjects";
-import FeaturedMakers from "./components/FeaturedMakers";
-import CategoryProjects from "./components/CategoryProjects";
+// import FeaturedProject from "./components/FeaturedProject";
+// import BestProjects from "./components/BestProjects";
+// import FeaturedMakers from "./components/FeaturedMakers";
+// import CategoryProjects from "./components/CategoryProjects";
 
 export const metadata: Metadata = {
   title: "Robotics & Electronics Projects | AtriBOT",
@@ -59,7 +59,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       <JsonLd data={jsonLd} />
-      {/*
+      
       <Hero />
       <FeaturedKits />
       <PopularCourses />
@@ -67,11 +67,14 @@ export default function Home() {
       <LatestProjects />
       <LatestTutorials />
       <CTA />
-      */}
+
+      {/*
+     
       <FeaturedProject />
       <BestProjects />
       <FeaturedMakers />
       <CategoryProjects />
+      */}
     </div>
   );
 }
