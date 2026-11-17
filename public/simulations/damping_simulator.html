@@ -1,1 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second-Order Damping Simulator (ζ)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --undamped: #f43f5e;
+      --underdamped: #38bdf8;
+      --critical: #10b981;
+      --overdamped: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid currentColor;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .control-group {
+      background: #0f172a;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .control-header span:last-child {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .description {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>2nd-Order Step Response</h1>
+      <div id="regimeBadge" class="badge">Underdamped</div>
+    </header>
+
+    <div class="canvas-wrapper">
+      <canvas id="plotCanvas"></canvas>
+    </div>
+
+    <div class="presets">
+      <button onclick="setZeta(0)">Undamped<br>(ζ = 0)</button>
+      <button onclick="setZeta(0.35)">Underdamped<br>(ζ = 0.35)</button>
+      <button onclick="setZeta(1.0)">Critical<br>(ζ = 1.0)</button>
+      <button onclick="setZeta(2.0)">Overdamped<br>(ζ = 2.0)</button>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <div class="control-header">
+          <span>Damping Ratio (ζ)</span>
+          <span id="zetaDisplay">0.35</span>
+        </div>
+        <input type="range" id="zetaSlider" min="0" max="2.5" step="0.01" value="0.35" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Natural Frequency (ω<sub>n</sub> rad/s)</span>
+          <span id="wnDisplay">2.0</span>
+        </div>
+        <input type="range" id="wnSlider" min="0.5" max="5.0" step="0.1" value="2.0" />
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric-box">
+        <div class="metric-label">Max Overshoot</div>
+        <div class="metric-val" id="overshootVal">30.9%</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Peak Time (t<sub>p</sub>)</div>
+        <div class="metric-val" id="peakTimeVal">1.68 s</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">2% Settling (t<sub>s</sub>)</div>
+        <div class="metric-val" id="settlingVal">5.71 s</div>
+      </div>
+    </div>
+
+    <div class="description" id="regimeDesc">
+      <strong>Underdamped (0 &lt; ζ &lt; 1):</strong> The system responds quickly, overshoots the target setpoint, and oscillates with decaying amplitude before stabilizing.
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("plotCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const zetaSlider = document.getElementById("zetaSlider");
+    const wnSlider = document.getElementById("wnSlider");
+    const zetaDisplay = document.getElementById("zetaDisplay");
+    const wnDisplay = document.getElementById("wnDisplay");
+    const regimeBadge = document.getElementById("regimeBadge");
+    const regimeDesc = document.getElementById("regimeDesc");
+    const overshootVal = document.getElementById("overshootVal");
+    const peakTimeVal = document.getElementById("peakTimeVal");
+    const settlingVal = document.getElementById("settlingVal");
+
+    function stepResponse(t, zeta, wn) {
+      if (t <= 0) return 0;
+      if (zeta === 0) {
+        return 1 - Math.cos(wn * t);
+      } else if (zeta < 1) {
+        const wd = wn * Math.sqrt(1 - zeta * zeta);
+        const phi = Math.acos(zeta);
+        return (
+          1 -
+          (Math.exp(-zeta * wn * t) / Math.sqrt(1 - zeta * zeta)) *
+            Math.sin(wd * t + phi)
+        );
+      } else if (Math.abs(zeta - 1) < 1e-4) {
+        return 1 - Math.exp(-wn * t) * (1 + wn * t);
+      } else {
+        const s = Math.sqrt(zeta * zeta - 1);
+        const r1 = wn * (zeta - s);
+        const r2 = wn * (zeta + s);
+        return (
+          1 -
+          (r2 * Math.exp(-r1 * t) - r1 * Math.exp(-r2 * t)) / (r2 - r1)
+        );
+      }
+    }
+
+    function updateMetrics(zeta, wn) {
+      let color = "#38bdf8";
+      if (zeta === 0) {
+        color = "#f43f5e";
+        regimeBadge.textContent = "Undamped";
+        regimeDesc.innerHTML =
+          "<strong>Undamped (ζ = 0):</strong> Zero energy loss causes continuous oscillation between 0 and 2 around the setpoint without ever settling.";
+        overshootVal.textContent = "100.0%";
+        peakTimeVal.textContent = (Math.PI / wn).toFixed(2) + " s";
+        settlingVal.textContent = "∞";
+      } else if (zeta < 1) {
+        color = "#38bdf8";
+        regimeBadge.textContent = "Underdamped";
+        regimeDesc.innerHTML =
+          "<strong>Underdamped (0 &lt; ζ &lt; 1):</strong> The system rises rapidly, overshoots the target, and oscillates with decaying amplitude until settling.";
+        const os = Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta)) * 100;
+        const tp = Math.PI / (wn * Math.sqrt(1 - zeta * zeta));
+        const ts = 4 / (zeta * wn);
+        overshootVal.textContent = os.toFixed(1) + "%";
+        peakTimeVal.textContent = tp.toFixed(2) + " s";
+        settlingVal.textContent = ts.toFixed(2) + " s";
+      } else if (Math.abs(zeta - 1) < 1e-4) {
+        color = "#10b981";
+        regimeBadge.textContent = "Critically Damped";
+        regimeDesc.innerHTML =
+          "<strong>Critically Damped (ζ = 1):</strong> Optimal balance—reaches the target setpoint in the shortest possible time with zero overshoot.";
+        overshootVal.textContent = "0.0%";
+        peakTimeVal.textContent = "None";
+        settlingVal.textContent = (5.83 / wn).toFixed(2) + " s";
+      } else {
+        color = "#f59e0b";
+        regimeBadge.textContent = "Overdamped";
+        regimeDesc.innerHTML =
+          "<strong>Overdamped (ζ &gt; 1):</strong> Heavy damping eliminates all oscillation, but makes the response sluggish and slow to reach the target.";
+        overshootVal.textContent = "0.0%";
+        peakTimeVal.textContent = "None";
+        const slowPole = wn * (zeta - Math.sqrt(zeta * zeta - 1));
+        settlingVal.textContent = (4 / slowPole).toFixed(2) + " s";
+      }
+
+      regimeBadge.style.color = color;
+      regimeBadge.style.backgroundColor = color + "22";
+      regimeDesc.style.borderLeftColor = color;
+      return color;
+    }
+
+    function draw() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const pad = { top: 24, right: 20, bottom: 32, left: 42 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const zeta = parseFloat(zetaSlider.value);
+const wn = parseFloat(wnSlider.value);
+zetaDisplay.textContent = zeta.toFixed(2);
+wnDisplay.textContent = wn.toFixed(1);
+const lineColor = updateMetrics(zeta, wn);
+ctx.clearRect(0, 0, width, height);
+const tMax = 10;
+const yMax = 2.1;
+const toX = (t) => pad.left + (t / tMax) * plotW;
+const toY = (y) => pad.top + plotH - (y / yMax) * plotH;
+// Grid lines
+ctx.strokeStyle = "#1e293b";
+ctx.lineWidth = 1;
+ctx.font = "11px sans-serif";
+ctx.fillStyle = "#64748b";
+ctx.textAlign = "right";
+ctx.textBaseline = "middle";
+for (let y = 0; y <= 2.0; y += 0.5) {
+const py = toY(y);
+ctx.beginPath();
+ctx.moveTo(pad.left, py);
+ctx.lineTo(width - pad.right, py);
+ctx.stroke();
+ctx.fillText(y.toFixed(1), pad.left - 8, py);
+}
+ctx.textAlign = "center";
+ctx.textBaseline = "top";
+for (let t = 0; t <= tMax; t += 2) {
+const px = toX(t);
+ctx.beginPath();
+ctx.moveTo(px, pad.top);
+ctx.lineTo(px, pad.top + plotH);
+ctx.stroke();
+ctx.fillText(t + "s", px, pad.top + plotH + 8);
+}
+// Target Step Input Line (y = 1.0)
+ctx.save();
+ctx.strokeStyle = "#94a3b8";
+ctx.setLineDash([5, 5]);
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(pad.left, toY(1.0));
+ctx.lineTo(width - pad.right, toY(1.0));
+ctx.stroke();
+ctx.restore();
+ctx.fillStyle = "#94a3b8";
+ctx.textAlign = "right";
+ctx.fillText("Target (1.0)", width - pad.right - 4, toY(1.0) - 14);
+// Response Curve
+ctx.strokeStyle = lineColor;
+ctx.lineWidth = 3;
+ctx.beginPath();
+const steps = 400;
+for (let i = 0; i <= steps; i++) {
+const t = (i / steps) * tMax;
+const y = stepResponse(t, zeta, wn);
+const px = toX(t);
+const py = toY(y);
+if (i === 0) ctx.moveTo(px, py);
+else ctx.lineTo(px, py);
+}
+ctx.stroke();
+}
+function setZeta(val) {
+zetaSlider.value = val;
+draw();
+}
+zetaSlider.addEventListener("input", draw);
+wnSlider.addEventListener("input", draw);
+window.addEventListener("resize", draw);
+draw();
+
 
