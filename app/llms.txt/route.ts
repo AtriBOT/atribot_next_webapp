@@ -21,7 +21,7 @@ export async function GET() {
     });
   } catch (err) {
     // If the static file is for some reason missing, return a minimal valid llms.txt
-    const fallback = `# AtriBOT: Robotics & Electronics Education Platform\n\n> AtriBOT is a robotics and electronics learning platform for students and young makers in India.\n\nSee https://atribot.in/ for the full website and sitemap at https://atribot.in/sitemap.xml\n`;
+    const fallback = `# AtriBOT: Interactive STEM & Engineering Simulations\n\n> AtriBOT is an interactive STEM and engineering simulation platform for learners. Explore electronics, sensors, and robotics through browser-based simulations.\n\nSee https://atribot.in/ for the full website and sitemap at https://atribot.in/sitemap.xml\n`;
 
     return new NextResponse(fallback, {
       status: 200,

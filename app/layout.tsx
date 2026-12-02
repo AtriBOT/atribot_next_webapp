@@ -9,7 +9,7 @@ import "./globals.css";
 
 const siteUrl = "https://atribot.in";
 const siteName = "AtriBOT";
-const siteDescription = "Hands-on robotics, coding, and electronics learning with DIY STEM kits for kids and teens by AtriBOT.";
+const siteDescription = "Interactive STEM and engineering simulations for electronics, sensors, and robotics. Learn by experimenting in your browser with AtriBOT.";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -21,11 +21,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AtriBOT | Hands-On Robotics Education for Kids",
+    default: "AtriBOT | Interactive STEM & Engineering Simulations",
     template: "%s | AtriBOT",
   },
   description: siteDescription,
-  keywords: ["robotics", "electronics", "STEM", "coding", "programming", "education", "kids", "teens", "DIY", "kits", "projects", "circuits", "sensors", "AtriBOT"],
+  keywords: ["interactive simulations", "STEM simulations", "electronics simulator", "circuit simulation", "sensor simulation", "robotics simulation", "virtual lab", "engineering simulations", "education", "AtriBOT"],
   authors: [{ name: "AtriBOT Team", url: siteUrl }],
   creator: "AtriBOT",
   publisher: "AtriBOT",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: siteName,
-    title: "AtriBOT | Hands-On Robotics Education for Kids",
+    title: "AtriBOT | Interactive STEM & Engineering Simulations",
     description: siteDescription,
     images: [
       {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AtriBOT | Hands-On Robotics Education for Kids",
+    title: "AtriBOT | Interactive STEM & Engineering Simulations",
     description: siteDescription,
     creator: "@atribot",
     images: [`${siteUrl}/logos/atribot-black.svg`],

@@ -1,28 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { 
-  LayoutDashboard, 
-  FileText, 
-  GraduationCap, 
-  Package, 
-  Users, 
-  MessageSquare, 
-  Settings,
-  Menu,
-  Key,
-  X,
-  LogOut,
-  BookOpen,
-  Rocket,
-  Cpu,
-  TableProperties,
-  User,
-  Gamepad2,
-  Tag,
-  Award,
-  FolderOpen
-} from "lucide-react";
+import { LayoutDashboard, Gamepad2, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { UserButton, useUser } from "@clerk/nextjs";
@@ -88,20 +67,7 @@ export default function AdminLayout({
 
   const allNavigation = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ['admin', 'editor'] },
-    { name: "Tutorials", href: "/admin/tutorials", icon: BookOpen, roles: ['admin'] },
-    { name: "Projects", href: "/admin/projects", icon: Rocket, roles: ['admin'] },
-    { name: "Components", href: "/admin/components", icon: Cpu, roles: ['admin'] },
     { name: "Simulations", href: "/admin/simulations", icon: Gamepad2, roles: ['admin'] },
-    { name: "Posts Tables", href: "/admin/posts-tables", icon: TableProperties, roles: ['admin'] },
-    { name: "Courses", href: "/admin/courses", icon: GraduationCap, roles: ['admin', 'editor'] },
-    { name: "Store", href: "/admin/store", icon: Package, roles: ['admin', 'editor'] },
-    { name: "License Keys", href: "/admin/licenses", icon: Key, roles: ['admin'] },
-    { name: "Student Projects", href: "/admin/student-projects", icon: FolderOpen, roles: ['admin'] },
-    { name: "Badges", href: "/admin/badges", icon: Award, roles: ['admin'] },
-    { name: "Users", href: "/admin/users", icon: Users, roles: ['admin'] },
-    { name: "Contact Us", href: "/admin/contact", icon: MessageSquare, roles: ['admin', 'editor'] },
-    { name: "Profile", href: "/admin/profile", icon: User, roles: ['admin'] },
-    { name: "Settings", href: "/admin/settings", icon: Settings, roles: ['admin'] },
   ];
 
   const navigation = allNavigation.filter(item => 

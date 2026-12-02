@@ -1,96 +1,42 @@
 "use server";
 
 import { db } from "@/db";
-import { tutorials, projects, components, categories } from "@/db/schema";
+import { simulations, categories } from "@/db/schema";
 import { ilike, or, eq, and } from "drizzle-orm";
 
 export async function searchAll(query: string) {
-  if (!query) return { success: true, data: { tutorials: [], projects: [], components: [] } };
+  if (!query) return { success: true, data: { simulations: [] } };
 
   const searchPattern = `%${query}%`;
 
   try {
-    // Search Tutorials
-    const tutorialsResults = await db
+    const simulationsResults = await db
       .select({
-        id: tutorials.id,
-        title: tutorials.title,
-        slug: tutorials.slug,
-        excerpt: tutorials.excerpt,
-        featuredImage: tutorials.featuredImage,
+        id: simulations.id,
+        name: simulations.name,
+        slug: simulations.slug,
+        description: simulations.description,
+        thumbnail: simulations.thumbnail,
         categoryName: categories.name,
         categorySlug: categories.slug,
       })
-      .from(tutorials)
-      .leftJoin(categories, eq(tutorials.categoryId, categories.id))
+      .from(simulations)
+      .leftJoin(categories, eq(simulations.categoryId, categories.id))
       .where(
         and(
-          eq(tutorials.published, true),
+          eq(simulations.published, true),
           or(
-            ilike(tutorials.title, searchPattern),
-            ilike(tutorials.excerpt, searchPattern),
-            ilike(tutorials.introduction, searchPattern)
+            ilike(simulations.name, searchPattern),
+            ilike(simulations.description, searchPattern)
           )
         )
       )
-      .limit(20);
-
-    // Search Projects
-    const projectsResults = await db
-      .select({
-        id: projects.id,
-        title: projects.title,
-        slug: projects.slug,
-        excerpt: projects.excerpt,
-        featuredImage: projects.featuredImage,
-        categoryName: categories.name,
-        categorySlug: categories.slug,
-      })
-      .from(projects)
-      .leftJoin(categories, eq(projects.categoryId, categories.id))
-      .where(
-        and(
-          eq(projects.published, true),
-          or(
-            ilike(projects.title, searchPattern),
-            ilike(projects.excerpt, searchPattern),
-            ilike(projects.introduction, searchPattern)
-          )
-        )
-      )
-      .limit(20);
-
-    // Search Components
-    const componentsResults = await db
-      .select({
-        id: components.id,
-        title: components.title,
-        slug: components.slug,
-        excerpt: components.excerpt,
-        featuredImage: components.featuredImage,
-        categoryName: categories.name,
-        categorySlug: categories.slug,
-      })
-      .from(components)
-      .leftJoin(categories, eq(components.categoryId, categories.id))
-      .where(
-        and(
-          eq(components.published, true),
-          or(
-            ilike(components.title, searchPattern),
-            ilike(components.excerpt, searchPattern),
-            ilike(components.introduction, searchPattern)
-          )
-        )
-      )
-      .limit(20);
+      .limit(30);
 
     return {
       success: true,
       data: {
-        tutorials: tutorialsResults,
-        projects: projectsResults,
-        components: componentsResults,
+        simulations: simulationsResults,
       },
     };
   } catch (error) {
@@ -105,44 +51,26 @@ export async function getSuggestions(query: string) {
   const searchPattern = `%${query}%`;
 
   try {
-    const tutorialsResults = await db
+    const simulationsResults = await db
       .select({
-        title: tutorials.title,
-        slug: tutorials.slug,
+        title: simulations.name,
+        slug: simulations.slug,
         categorySlug: categories.slug,
       })
-      .from(tutorials)
-      .leftJoin(categories, eq(tutorials.categoryId, categories.id))
-      .where(and(eq(tutorials.published, true), ilike(tutorials.title, searchPattern)))
-      .limit(3);
+      .from(simulations)
+      .leftJoin(categories, eq(simulations.categoryId, categories.id))
+      .where(
+        and(
+          eq(simulations.published, true),
+          ilike(simulations.name, searchPattern)
+        )
+      )
+      .limit(6);
 
-    const projectsResults = await db
-      .select({
-        title: projects.title,
-        slug: projects.slug,
-        categorySlug: categories.slug,
-      })
-      .from(projects)
-      .leftJoin(categories, eq(projects.categoryId, categories.id))
-      .where(and(eq(projects.published, true), ilike(projects.title, searchPattern)))
-      .limit(3);
-
-    const componentsResults = await db
-      .select({
-        title: components.title,
-        slug: components.slug,
-        categorySlug: categories.slug,
-      })
-      .from(components)
-      .leftJoin(categories, eq(components.categoryId, categories.id))
-      .where(and(eq(components.published, true), ilike(components.title, searchPattern)))
-      .limit(3);
-
-    const results = [
-      ...tutorialsResults.map(r => ({ ...r, type: 'tutorial' })),
-      ...projectsResults.map(r => ({ ...r, type: 'project' })),
-      ...componentsResults.map(r => ({ ...r, type: 'component' })),
-    ];
+    const results = simulationsResults.map((r) => ({
+      ...r,
+      type: "simulation" as const,
+    }));
 
     return { success: true, data: results };
   } catch (error) {
@@ -150,4 +78,3 @@ export async function getSuggestions(query: string) {
     return { success: false, error: "Failed to fetch suggestions" };
   }
 }
-

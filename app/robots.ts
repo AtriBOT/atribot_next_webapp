@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/dashboard', '/student'],
+        disallow: ['/admin', '/dashboard', '/student', '/payments'],
       },
     ],
     sitemap: 'https://atribot.in/sitemap.xml',

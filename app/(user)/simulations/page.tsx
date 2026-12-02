@@ -1,11 +1,12 @@
 
 import Link from "next/link";
-import { ArrowRight, Gamepad2, Clock, Tag, LayoutGrid, User } from "lucide-react";
+import { Gamepad2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories, getPublishedSimulations } from "../../(admin)/admin/simulations/_actions";
+import { getPlainText } from "@/lib/rich-text";
 
 export default async function SimulationsRootPage({
   searchParams,
@@ -107,7 +108,7 @@ async function SimulationsGrid({ activeCategory }: { activeCategory?: string }) 
                 {simulation.name}
               </h3>
               <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
-                {simulation.description || "Explore this interactive simulation to learn and experiment."}
+                {getPlainText(simulation.description) || "Explore this interactive simulation to learn and experiment."}
               </p>
             </div>
           </Link>

@@ -2,8 +2,8 @@ import { getCategoryBySlug, getSimulationsByCategory } from "../../../(admin)/ad
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Gamepad2, Clock } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { getPlainText } from "@/lib/rich-text";
 
 export default async function SimulationCategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const resolvedParams = await params;
@@ -76,7 +76,7 @@ export default async function SimulationCategoryPage({ params }: { params: Promi
                   </h3>
                   
                   <p className="text-gray-500 text-sm leading-relaxed line-clamp-3 flex-grow">
-                    {simulation.description || "Explore this interactive simulation to learn and experiment."}
+                    {getPlainText(simulation.description) || "Explore this interactive simulation to learn and experiment."}
                   </p>
                 </div>
               </Link>

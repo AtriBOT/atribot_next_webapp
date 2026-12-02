@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Plus } from "lucide-react";
 import Link from "next/link";
@@ -17,17 +17,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { createSimulation, getCategories, getLessons, createCategory } from "../_actions";
+import { createSimulation, getCategories, createCategory } from "../_actions";
 import { toast } from "sonner";
-import { ImageGalleryManager } from "@/components/admin/ImageGalleryManager";
+import TiptapEditor from "@/components/editor/TiptapEditor";
 
 export default function NewSimulationPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
-  const [lessons, setLessons] = useState<any[]>([]);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
-  const [images, setImages] = useState<string[]>([]);
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
   const [submittingCategory, setSubmittingCategory] = useState(false);
   const [categoryFormData, setCategoryFormData] = useState({
@@ -41,31 +39,22 @@ export default function NewSimulationPage() {
     thumbnail: "",
     description: "",
     url: "",
-    lessonId: "",
     categoryId: "",
-    topics: "",
-    learningGoals: "",
-    inclusiveFeatures: "",
-    systemRequirements: "",
     published: false,
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
-      const [catsResult, lessonsData] = await Promise.all([
-        getCategories("simulation"),
-        getLessons(),
-      ]);
+      const catsResult = await getCategories("simulation");
       setCategories((catsResult.success && catsResult.data) ? catsResult.data : []);
-      setLessons(lessonsData);
     } catch (error) {
       console.error("Error loading data:", error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const generateCategorySlug = (name: string) => {
     return name
@@ -144,23 +133,13 @@ export default function NewSimulationPage() {
     setLoading(true);
 
     try {
-      const topicsArray = formData.topics ? formData.topics.split('\n').filter(t => t.trim()) : [];
-      const learningGoalsArray = formData.learningGoals ? formData.learningGoals.split('\n').filter(g => g.trim()) : [];
-      const inclusiveFeaturesArray = formData.inclusiveFeatures ? formData.inclusiveFeatures.split('\n').filter(f => f.trim()) : [];
-
       const data = {
         name: formData.name,
         slug: formData.slug,
         thumbnail: formData.thumbnail || null,
         description: formData.description || null,
-        images: images.length > 0 ? images : null,
         url: formData.url || null,
-        lessonId: formData.lessonId ? parseInt(formData.lessonId) : null,
         categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
-        topics: topicsArray.length > 0 ? topicsArray : null,
-        learningGoals: learningGoalsArray.length > 0 ? learningGoalsArray : null,
-        inclusiveFeatures: inclusiveFeaturesArray.length > 0 ? inclusiveFeaturesArray : null,
-        systemRequirements: formData.systemRequirements || null,
         published: formData.published,
       };
 
@@ -230,14 +209,15 @@ export default function NewSimulationPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Description</Label>
-                  <Textarea
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleInputChange}
-                    placeholder="Simulation description"
-                    rows={3}
+                  <Label htmlFor="simulation-description">Description</Label>
+                  <TiptapEditor
+                    id="simulation-description"
+                    content={formData.description}
+                    onChange={(description) =>
+                      setFormData((prev) => ({ ...prev, description }))
+                    }
+                    placeholder="Describe the simulation, how to use it, and what learners can discover..."
+                    ariaLabel="Simulation description"
                   />
                 </div>
 
@@ -263,61 +243,6 @@ export default function NewSimulationPage() {
                   />
                 </div>
 
-                <ImageGalleryManager images={images} onChange={setImages} />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Learning & Features</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="topics">Topics (one per line)</Label>
-                  <Textarea
-                    id="topics"
-                    name="topics"
-                    value={formData.topics}
-                    onChange={handleInputChange}
-                    placeholder="Cell Membrane&#10;Diffusion&#10;Active Transport"
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="learningGoals">Learning Goals (one per line)</Label>
-                  <Textarea
-                    id="learningGoals"
-                    name="learningGoals"
-                    value={formData.learningGoals}
-                    onChange={handleInputChange}
-                    placeholder="Predict how molecules and ions with specific size and charge properties will move through the membrane..."
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="inclusiveFeatures">Inclusive Features (one per line)</Label>
-                  <Textarea
-                    id="inclusiveFeatures"
-                    name="inclusiveFeatures"
-                    value={formData.inclusiveFeatures}
-                    onChange={handleInputChange}
-                    placeholder="Alternative Input&#10;Sound and Sonification"
-                    rows={3}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label>System Requirements</Label>
-                  <Textarea
-                    id="systemRequirements"
-                    name="systemRequirements"
-                    value={formData.systemRequirements}
-                    onChange={handleInputChange}
-                    placeholder="HTML5 simulations can run on iPads, Chromebooks, PCs, and Linux..."
-                  />
-                </div>
               </CardContent>
             </Card>
           </div>
@@ -355,25 +280,6 @@ export default function NewSimulationPage() {
                 </Button>
               </div>
             </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="lessonId">Lesson</Label>
-                  <Select
-                    value={formData.lessonId}
-                    onValueChange={(value) => handleSelectChange("lessonId", value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select lesson" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {lessons.map((lesson) => (
-                        <SelectItem key={lesson.id} value={lesson.id.toString()}>
-                          {lesson.title}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
 
                 <div className="flex items-center justify-between">
                   <Label htmlFor="published">Published</Label>

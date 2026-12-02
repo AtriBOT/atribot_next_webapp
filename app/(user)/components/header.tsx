@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, Menu, MoreHorizontal, LayoutDashboard, ShoppingBag, LogOut } from "lucide-react";
+import { Search, Menu, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { SignInButton, UserAvatar, useAuth, useUser, SignOutButton } from '@clerk/nextjs'
 import { Button } from "@/components/ui/button";
@@ -65,36 +65,7 @@ export default function Header() {
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link href="/" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Home</Link>
-              <Link href="/courses" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Courses</Link>
-              <Link href="/store" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 lg:block hidden ">Store</Link>
-              <Link href="/projects" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 lg:block hidden">Projects</Link>
-              <Link href="/simulations" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 lg:block hidden">Simulations</Link>
-              
-              <div className="lg:hidden">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200">
-                      More <MoreHorizontal className="ml-1 h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
-          
-                    <DropdownMenuItem asChild>
-                      <Link href="/store" className="w-full">Store</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/simulations" className="w-full">Simulations</Link>
-                    </DropdownMenuItem>
-    
-                    <DropdownMenuItem asChild>
-                      <Link href="/about-us" className="w-full">About</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/contact-us" className="w-full">Contact</Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              <Link href="/simulations" className="text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200">Simulations</Link>
             </nav>
 
             <div className="hidden md:flex items-center gap-3">
@@ -114,20 +85,6 @@ export default function Header() {
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem asChild>
-                      <Link href="/student" className="w-full cursor-pointer flex items-center gap-2">
-                        <LayoutDashboard className="h-4 w-4 text-gray-500" />
-                        <span>My Dashboard</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/payments" className="w-full cursor-pointer flex items-center gap-2">
-                        <ShoppingBag className="h-4 w-4 text-gray-500" />
-                        <span>My Purchases</span>
-                      </Link>
-                    </DropdownMenuItem>
-                   
-                    <div className="h-px bg-gray-100 my-1" />
                     <SignOutButton>
                       <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50">
                         <LogOut className="h-4 w-4" />
@@ -159,10 +116,8 @@ export default function Header() {
                   <Button variant="blue">Sign In</Button>
                 </SignInButton>
               ) : (
-                <div className="flex items-center gap-2 cursor-pointer">
-                  <Link href="/student">
+                <div className="flex items-center gap-2">
                   <UserAvatar />
-                  </Link>
                 </div>
               )}
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -193,8 +148,6 @@ export default function Header() {
                       <div className="space-y-1">
                         {[
                           { label: "Home", href: "/" },
-                          { label: "Courses", href: "/courses" },
-                          { label: "Store", href: "/store" },
                           { label: "Simulations", href: "/simulations" },
                           { label: "About", href: "/about-us" },
                           { label: "Contact", href: "/contact-us" },
@@ -202,31 +155,7 @@ export default function Header() {
                           <Link
                             key={link.label}
                             href={link.href}
-                            className={`block px-4 py-3 text-lg font-bold hover:bg-gray-50 rounded-xl transition-all ${
-                              (link as any).highlight
-                                ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
-                                : "text-gray-900 hover:text-blue-600"
-                            }`}
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-400">
-                          Wiki
-                        </div>
-                        {[
-                          { label: "Docs", href: "/components" },
-                          { label: "Tutorials", href: "/tutorials" },
-                          { label: "Projects", href: "/projects" },
-                        ].map((link) => (
-                          <Link
-                            key={link.label}
-                            href={link.href}
-                            className="block px-8 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
+                            className="block px-4 py-3 text-lg font-bold text-gray-900 hover:text-blue-600 hover:bg-gray-50 rounded-xl transition-all"
                             onClick={() => setMobileMenuOpen(false)}
                           >
                             {link.label}
@@ -248,23 +177,6 @@ export default function Header() {
                             <span className="text-sm font-medium text-gray-600 px-2">Account</span>
                              <UserAvatar />
                           </div>
-                          <Link
-                            href="/student"
-                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <LayoutDashboard className="h-5 w-5 text-gray-500" />
-                            My Dashboard
-                          </Link>
-                          <Link
-                            href="/payments"
-                            className="flex items-center gap-2 px-4 py-3 text-base font-bold text-gray-900 hover:bg-gray-50 rounded-xl transition-all"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <ShoppingBag className="h-5 w-5 text-gray-500" />
-                            My Purchases
-                          </Link>
-                
                           <SignOutButton>
                             <button className="w-full flex items-center gap-2 px-4 py-3 text-base font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all">
                               <LogOut className="h-5 w-5" />

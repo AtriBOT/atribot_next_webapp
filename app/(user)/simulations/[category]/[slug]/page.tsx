@@ -2,12 +2,10 @@ import { getSimulationBySlug, getPublishedSimulations } from "../../../../(admin
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { FaHtml5 } from "react-icons/fa";
 import Link from "next/link";
-import { Gamepad2, Home, ChevronRight, Play } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Gamepad2, Home, Play } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
-import ScreenshotsGallery from "./ScreenshotsGallery";
-import TableOfContents from "@/components/user/TableOfContents";
+import { getPlainText } from "@/lib/rich-text";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +16,19 @@ interface SimulationPageProps {
   }>;
 }
 
+function getSimulationHref(value: string | null | undefined): string | null {
+  const href = value?.trim();
+  if (!href) return null;
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+
+  try {
+    const url = new URL(href);
+    return url.protocol === "http:" || url.protocol === "https:" ? href : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }: SimulationPageProps): Promise<Metadata> {
   const { slug, category } = await params;
   
@@ -26,17 +37,18 @@ export async function generateMetadata({ params }: SimulationPageProps): Promise
   if (!result.success || !result.data) return { title: "Simulation Not Found" };
   
   const simulation = result.data;
+  const description = getPlainText(simulation.description);
   const url = `https://atribot.in/simulations/${category}/${slug}`;
 
   return {
     title: simulation.name,
-    description: simulation.description || "",
+    description,
     alternates: {
       canonical: url,
     },
     openGraph: {
       title: simulation.name,
-      description: simulation.description || "",
+      description,
       url: url,
       type: 'website',
       images: simulation.thumbnail ? [{ url: simulation.thumbnail }] : [],
@@ -44,7 +56,7 @@ export async function generateMetadata({ params }: SimulationPageProps): Promise
     twitter: {
       card: 'summary_large_image',
       title: simulation.name,
-      description: simulation.description || "",
+      description,
       images: simulation.thumbnail ? [simulation.thumbnail] : [],
     },
   };
@@ -60,24 +72,27 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
   }
 
   const simulation = result.data;
-
-  const sections = [
-    { id: 'topics', title: 'Topics', content: simulation.topics?.join('\n'), isArray: true },
-    { id: 'learning-goals', title: 'Learning Goals', content: simulation.learningGoals?.join('\n'), isArray: true },
-    { id: 'inclusive-features', title: 'Inclusive Features', content: simulation.inclusiveFeatures?.join('\n'), isArray: true },
-    { id: 'system-requirements', title: 'System Requirements', content: simulation.systemRequirements },
-  ].filter(s => s.content && s.content !== "<p></p>" && s.content !== "");
+  const simulationHref = getSimulationHref(simulation.url);
+  const isExternalSimulation = !!simulationHref && !simulationHref.startsWith("/");
+  const isLocalSimulationFile =
+    !!simulationHref &&
+    simulationHref.startsWith("/simulations/") &&
+    /\.html(?:[?#]|$)/i.test(simulationHref);
 
   // Fetch related simulations from same category
-  let relatedSimulations: any[] = [];
-  if (simulation.categoryId) {
-    const allSimulationsResult = await getPublishedSimulations();
-    if (allSimulationsResult.success && allSimulationsResult.data) {
-      relatedSimulations = allSimulationsResult.data
-        .filter(s => s.categoryId === simulation.categoryId && s.id !== simulation.id)
-        .slice(0, 3);
-    }
-  }
+  const allSimulationsResult = simulation.categoryId
+    ? await getPublishedSimulations()
+    : null;
+  const relatedSimulations =
+    allSimulationsResult?.success && allSimulationsResult.data
+      ? allSimulationsResult.data
+          .filter(
+            (item) =>
+              item.categoryId === simulation.categoryId &&
+              item.id !== simulation.id
+          )
+          .slice(0, 3)
+      : [];
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -110,7 +125,11 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
     ]
   };
 
-  const renderContent = (section: any) => {
+  const renderContent = (section: {
+    id?: string;
+    isArray?: boolean;
+    content?: string | null;
+  }) => {
     if (section.isArray && section.content) {
       const items = section.content.split('\n').filter((item: string) => item.trim());
       if (items.length === 0) return null;
@@ -166,31 +185,10 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
   return (
     <div className="bg-white min-h-screen">
-      <style>{`
-        /* Pulsating animation */
-        @keyframes pulse {
-          0% {
-            transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.7);
-          }
-          70% {
-            transform: scale(1.1);
-            box-shadow: 0 0 0 20px rgba(147, 51, 234, 0);
-          }
-          100% {
-            transform: scale(1);
-            box-shadow: 0 0 0 0 rgba(147, 51, 234, 0);
-          }
-        }
-        
-        .pulsate {
-          animation: pulse 2s infinite;
-        }
-      `}</style>
       <JsonLd data={breadcrumbSchema} />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-[14px] md:text-[15px] lg:text-[16px] text-gray-500 mb-6">
+        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-gray-500">
           <Link href="/" className="hover:text-purple-600 transition-colors">
             <Home className="h-4 w-4" />
           </Link>
@@ -206,90 +204,85 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
           <span className="font-medium text-gray-900 line-clamp-1">{simulation.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr_280px] gap-10">
-          {/* Left Sidebar: Table of Contents */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-24">
-              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4">
-                ON THIS PAGE
-              </h4>
-              <TableOfContents sections={sections.map(({ id, title }) => ({ id, title }))} />
-            </div>
-          </aside>
-
-          {/* Main Content */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article className="min-w-0">
             <header className="mb-8">
-              <div className="flex items-center gap-2 justify-between">
-                <h1 className="text-[32px] md:text-[40px] lg:text-[48px] font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-purple-50 px-4 py-1.5 text-sm font-semibold text-purple-700">
+                <Gamepad2 className="h-4 w-4" />
+                {simulation.category?.name || "Simulation"}
+              </div>
+              <h1 className="mb-8 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
                 {simulation.name}
               </h1>
-              <FaHtml5 className="h-12 w-12 text-red-600" />
-              </div>
               
-              {/* Thumbnail */}
-              {simulation.thumbnail && (
-                <div className="mb-8 group relative">
-                  <Link href={simulation.url || '#'} className="aspect-video relative overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center group cursor-pointer rounded-xl shadow-lg">
+              <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg">
+                <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                    <Gamepad2 className="h-4 w-4 text-purple-600" />
+                    Interactive Preview
+                  </div>
+                  <span className="text-xs text-gray-500">Sandboxed</span>
+                </div>
+                <div className="relative aspect-video bg-white">
+                  {simulationHref ? (
+                    <iframe
+                      src={simulationHref}
+                      title={`${simulation.name} interactive simulation preview`}
+                      sandbox={`allow-scripts allow-forms allow-pointer-lock${isLocalSimulationFile ? " allow-same-origin" : ""}`}
+                      allow="fullscreen; pointer-lock"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
+                  ) : simulation.thumbnail ? (
                     <Image
                       src={simulation.thumbnail}
                       alt={simulation.name}
                       fill
-                      className="object-cover transition-transform duration-300"
+                      sizes="(max-width: 1024px) 100vw, 760px"
+                      className="object-cover"
                       priority
                     />
-                    
-                    {/* Play Button Overlay */}
-                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-                      <div className="bg-white rounded-full p-4 shadow-xl group-hover:scale-110 transition-transform duration-300 pulsate">
-                        <Play className="h-8 w-8 text-purple-600 ml-1" />
-                      </div>
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <Gamepad2 className="h-20 w-20 text-purple-200" />
                     </div>
-                    
-                    {/* "Try Simulation" Text */}
-                    <div className="absolute bottom-6 left-6 right-6 text-center">
-                      <p className="text-white text-lg font-bold drop-shadow-lg">
-                        Click to Try This Simulation
-                      </p>
-                    </div>
-                  </Link>
+                  )}
                 </div>
+              </section>
+              {simulation.description && (
+                renderContent({ content: simulation.description })
               )}
-              <p className="text-[16px] md:text-[18px] lg:text-[20px] text-gray-600">
-                {simulation.description}
-              </p>
-              
+              {simulationHref ? (
+                <Link
+                  href={simulationHref}
+                  target={isExternalSimulation ? "_blank" : undefined}
+                  rel={isExternalSimulation ? "noopener noreferrer" : undefined}
+                  className="mt-8 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-purple-700"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Launch Simulation
+                  {isExternalSimulation && <ArrowUpRight className="h-4 w-4" />}
+                </Link>
+              ) : (
+                <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  This simulation does not have a launch URL yet.
+                </p>
+              )}
             </header>
 
-            {/* Screenshots Gallery */}
-            {simulation.images && simulation.images.length > 0 && (
-              <ScreenshotsGallery images={simulation.images} />
-            )}
-
-            <div className="space-y-12">
-              {sections.map((section) => {
-                return (
-                  <section key={section.id} id={section.id} className="scroll-mt-20">
-                    <div className="flex items-center gap-4 mb-2">
-                      <h2 className="text-[28px] md:text-[34px] lg:text-[40px] font-bold text-gray-900 tracking-tight">
-                        {section.title}
-                      </h2>
-                    </div>
-                    {renderContent(section)}
-                  </section>
-                );
-              })}
-            </div>
           </article>
 
           {/* Right Sidebar: Related Simulations */}
           <aside className="lg:block">
             <div className="lg:sticky lg:top-24 mt-10 lg:mt-0">
-              <h4 className="text-[14px] md:text-[15px] lg:text-[16px] font-black uppercase tracking-[0.2em] text-gray-400 mb-6 px-2">
-                RELATED SIMULATIONS
-              </h4>
-              <div className="space-y-4">
-                {relatedSimulations.map((sim: any) => (
+              <h2 className="mb-5 px-2 text-sm font-bold uppercase tracking-widest text-gray-400">
+                Related Simulations
+              </h2>
+              {relatedSimulations.length > 0 ? (
+                <div className="space-y-3">
+                {relatedSimulations.map((sim) => (
                   <Link
                     key={sim.id}
                     href={`/simulations/${sim.categorySlug || 'uncategorized'}/${sim.slug}`}
@@ -313,13 +306,18 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                       <span className="text-[9px] font-black text-purple-600 uppercase tracking-widest mb-1">
                         {sim.categoryName || 'Simulation'}
                       </span>
-                      <h5 className="text-[14px] font-bold text-gray-900 group-hover:text-purple-600 transition-colors line-clamp-2 leading-tight">
+                      <h3 className="text-[14px] font-bold text-gray-900 group-hover:text-purple-600 transition-colors line-clamp-2 leading-tight">
                         {sim.name}
-                      </h5>
+                      </h3>
                     </div>
                   </Link>
                 ))}
-              </div>
+                </div>
+              ) : (
+                <p className="px-2 text-sm text-gray-500">
+                  More simulations in this category are coming soon.
+                </p>
+              )}
             </div>
           </aside>
         </div>

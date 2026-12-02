@@ -18,6 +18,7 @@ import { Table } from "@tiptap/extension-table"
 import { TableRow } from "@tiptap/extension-table-row"
 import { TableCell } from "@tiptap/extension-table-cell"
 import { TableHeader } from "@tiptap/extension-table-header"
+import { NodeBackground } from "@/components/tiptap-extension/node-background-extension"
 
 // --- UI Primitives ---
 import { Button } from "@/components/tiptap-ui-primitive/button"
@@ -185,15 +186,19 @@ const MobileToolbarContent = ({
 )
 
 interface SimpleEditorProps {
+  id?: string
   content: string
   onChange: (content: string) => void
   placeholder?: string
+  ariaLabel?: string
 }
 
 export function SimpleEditor({
+  id,
   content: initialContent,
   onChange,
   placeholder,
+  ariaLabel,
 }: SimpleEditorProps) {
   const isMobile = useIsBreakpoint()
   const { height } = useWindowSize()
@@ -210,10 +215,11 @@ export function SimpleEditor({
     },
     editorProps: {
       attributes: {
+        ...(id ? { id } : {}),
         autocomplete: "off",
         autocorrect: "off",
         autocapitalize: "off",
-        "aria-label": "Main content area, start typing to enter text.",
+        "aria-label": ariaLabel || "Main content area, start typing to enter text.",
         class: "simple-editor",
       },
     },
@@ -235,6 +241,7 @@ export function SimpleEditor({
       Superscript,
       Subscript,
       Selection,
+      NodeBackground,
       Table.configure({
         resizable: true,
       }),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, Loader2, BookOpen, Rocket, Cpu, ArrowRight } from "lucide-react";
+import { Search, Loader2, Gamepad2, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { getSuggestions } from "../search/_actions";
@@ -13,7 +13,7 @@ interface Suggestion {
   title: string;
   slug: string;
   categorySlug: string;
-  type: 'tutorial' | 'project' | 'component';
+  type: 'simulation';
 }
 
 export function SearchInput({ className, onSearch }: { className?: string, onSearch?: () => void }) {
@@ -63,9 +63,7 @@ export function SearchInput({ className, onSearch }: { className?: string, onSea
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'tutorial': return <BookOpen className="w-4 h-4 text-teal-500" />;
-      case 'project': return <Rocket className="w-4 h-4 text-orange-500" />;
-      case 'component': return <Cpu className="w-4 h-4 text-blue-500" />;
+      case 'simulation': return <Gamepad2 className="w-4 h-4 text-purple-500" />;
       default: return <Search className="w-4 h-4 text-gray-400" />;
     }
   };
@@ -82,7 +80,7 @@ export function SearchInput({ className, onSearch }: { className?: string, onSea
         </div>
         <Input
           type="text"
-          placeholder="Search tutorials, projects..."
+          placeholder="Search simulations..."
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -111,7 +109,7 @@ export function SearchInput({ className, onSearch }: { className?: string, onSea
                   {suggestions.map((item, idx) => (
                     <Link
                       key={idx}
-                      href={`/${item.type}s/${item.categorySlug || 'general'}/${item.slug}`}
+                      href={`/simulations/${item.categorySlug || 'uncategorized'}/${item.slug}`}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-gray-50 transition-colors group"
                     >
