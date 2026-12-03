@@ -4,7 +4,6 @@ import Image from "next/image";
 import {
   ArrowRight,
   Gamepad2,
-  Layers,
   Zap,
   FlaskConical,
   Search,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import JsonLd from "@/components/seo/JsonLd";
+import Hero from "./components/hero";
 import { getCategories, getPublishedSimulations } from "../(admin)/admin/simulations/_actions";
 import { getPlainText } from "@/lib/rich-text";
 
@@ -115,97 +115,8 @@ export default async function Home() {
       <JsonLd data={jsonLd} />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-white">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-purple-50 rounded-full blur-3xl opacity-70" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-50 rounded-full blur-3xl opacity-70" />
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="text-center lg:text-left space-y-8">
-              <div className="inline-flex items-center gap-2 bg-purple-50 text-purple-700 px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider">
-                <Gamepad2 className="w-4 h-4" />
-                Virtual STEM Lab
-              </div>
-
-              <div className="space-y-4">
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight tracking-tight">
-                  Explore Interactive{" "}
-                  <span className="text-purple-600">Simulations</span>
-                </h1>
-                <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                  Discover electronics, sensors, and robotics through hands-on
-                  simulations. Learn by experimenting in your browser — no
-                  hardware required.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Link href="/simulations">
-                  <Button variant="purple" size="lg" className="w-full sm:w-auto">
-                    <Gamepad2 className="mr-2 h-5 w-5" />
-                    Browse Simulations
-                  </Button>
-                </Link>
-                <Link href="#categories">
-                  <Button
-                    variant="purpleOutline"
-                    size="lg"
-                    className="w-full sm:w-auto"
-                  >
-                    <Layers className="mr-2 h-5 w-5" />
-                    Explore Categories
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="flex flex-wrap gap-8 justify-center lg:justify-start pt-2">
-                <div>
-                  <p className="text-3xl font-extrabold text-gray-900">
-                    {simulations.length}+
-                  </p>
-                  <p className="text-sm text-gray-500 font-medium">
-                    Simulations
-                  </p>
-                </div>
-                <div>
-                  <p className="text-3xl font-extrabold text-gray-900">
-                    {categories.length}
-                  </p>
-                  <p className="text-sm text-gray-500 font-medium">
-                    Categories
-                  </p>
-                </div>
-                <div>
-                  <p className="text-3xl font-extrabold text-gray-900">100%</p>
-                  <p className="text-sm text-gray-500 font-medium">
-                    Browser-based
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative hidden lg:block">
-              <div className="relative aspect-square max-w-md mx-auto rounded-3xl bg-gradient-to-br from-purple-600 to-blue-600 p-1 shadow-2xl">
-                <div className="w-full h-full rounded-[1.35rem] bg-white flex items-center justify-center overflow-hidden">
-                  {featured[0]?.thumbnail ? (
-                    <Image
-                      src={featured[0].thumbnail}
-                      alt={featured[0].name}
-                      width={600}
-                      height={600}
-                      className="w-full h-full object-cover"
-                      priority
-                    />
-                  ) : (
-                    <Gamepad2 className="w-32 h-32 text-purple-200" />
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <section className="relative overflow-hidden bg-white ">
+        <Hero />
       </section>
 
       {/* Categories */}

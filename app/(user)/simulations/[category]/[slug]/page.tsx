@@ -207,22 +207,9 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article className="min-w-0">
             <header className="mb-8">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-purple-50 px-4 py-1.5 text-sm font-semibold text-purple-700">
-                <Gamepad2 className="h-4 w-4" />
-                {simulation.category?.name || "Simulation"}
-              </div>
-              <h1 className="mb-8 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
-                {simulation.name}
-              </h1>
               
               <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg">
-                <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                    <Gamepad2 className="h-4 w-4 text-purple-600" />
-                    Interactive Preview
-                  </div>
-                  <span className="text-xs text-gray-500">Sandboxed</span>
-                </div>
+                
                 <div className="relative aspect-video bg-white">
                   {simulationHref ? (
                     <iframe
@@ -251,25 +238,16 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                   )}
                 </div>
               </section>
+
+                 <h1 className="mb-8 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
+                {simulation.name}
+              </h1>
+
+
               {simulation.description && (
                 renderContent({ content: simulation.description })
               )}
-              {simulationHref ? (
-                <Link
-                  href={simulationHref}
-                  target={isExternalSimulation ? "_blank" : undefined}
-                  rel={isExternalSimulation ? "noopener noreferrer" : undefined}
-                  className="mt-8 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-purple-700"
-                >
-                  <Play className="h-4 w-4 fill-current" />
-                  Launch Simulation
-                  {isExternalSimulation && <ArrowUpRight className="h-4 w-4" />}
-                </Link>
-              ) : (
-                <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                  This simulation does not have a launch URL yet.
-                </p>
-              )}
+             
             </header>
 
           </article>

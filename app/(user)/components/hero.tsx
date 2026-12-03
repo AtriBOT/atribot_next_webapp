@@ -12,8 +12,8 @@ export default function Hero() {
           <div className="text-center lg:text-left space-y-8">
             <div className="space-y-4">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                Build, Learn, Create with  {" "}
-                <span className="text-blue-600">Robotics</span>
+                Learn, Build, simulate  {" "} 
+                <span className="text-blue-600">AtriBOT</span>
               </h1>
               <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                 Turn curiosity into innovation through hands-on robotics, electronics, and coding projects designed for young inventors.
@@ -27,7 +27,7 @@ export default function Hero() {
                 variant="blue"
                 size="lg"
               >
-               <ShoppingCart className="mr-2 h-5 w-5" /> Buy Our Kits
+               <ShoppingCart className="mr-2 h-5 w-5" /> get premium
               </Button>
               </Link>
               <Link href="/courses">
@@ -35,7 +35,7 @@ export default function Hero() {
                 variant="blueOutline"
                 size="lg"
               >
-                <BookOpen className="mr-2 h-5 w-5" /> Explore Courses
+                <BookOpen className="mr-2 h-5 w-5" /> Explore simulations
               </Button>
               </Link>
             </div>
