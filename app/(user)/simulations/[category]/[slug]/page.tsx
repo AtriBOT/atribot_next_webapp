@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Gamepad2, Home } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
+import { SimulationViewer } from "@/components/user/SimulationViewer";
 import { getPlainText } from "@/lib/rich-text";
 
 export const dynamic = "force-dynamic";
@@ -207,40 +208,31 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
           <article className="min-w-0">
             <header className="mb-5">
               
-              <section className="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 shadow-lg">
-                <div
-                  className={
-                    simulationHref
-                      ? "relative aspect-video w-full bg-white"
-                      : "relative h-[60vh] min-h-[420px] max-h-[760px] w-full bg-white"
-                  }
-                >
-                  {simulationHref ? (
-                    <iframe
-                      src={simulationHref}
-                      title={`${simulation.name} interactive simulation preview`}
-                      sandbox={`allow-scripts allow-forms allow-pointer-lock${isLocalSimulationFile ? " allow-same-origin" : ""}`}
-                      allow="fullscreen; pointer-lock"
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      className="absolute inset-0 h-full w-full border-0"
-                    />
-                  ) : simulation.thumbnail ? (
-                    <Image
-                      src={simulation.thumbnail}
-                      alt={simulation.name}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 760px"
-                      className="object-contain"
-                      priority
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center">
-                      <Gamepad2 className="h-20 w-20 text-purple-200" />
-                    </div>
-                  )}
-                </div>
+              <section className="mb-8">
+                {simulationHref ? (
+                  <SimulationViewer
+                    href={simulationHref}
+                    name={simulation.name}
+                    isLocalSimulationFile={isLocalSimulationFile}
+                  />
+                ) : (
+                  <div className="relative h-[60vh] min-h-[420px] max-h-[760px] w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                    {simulation.thumbnail ? (
+                      <Image
+                        src={simulation.thumbnail}
+                        alt={simulation.name}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 760px"
+                        className="object-contain"
+                        priority
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Gamepad2 className="h-20 w-20 text-purple-200" />
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
 
                  <h1 className="mb-8 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
