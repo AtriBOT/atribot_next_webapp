@@ -1,549 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Water Cycle Interactive Simulation (19:6)</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      background-color: #121824;
-      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px;
-      color: #1e293b;
-    }
-    .sim-wrapper {
-      width: 100%;
-      max-width: 1520px;
-      background: #ffffff;
-      border: 4px solid #000000;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-    .canvas-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 19 / 6;
-      background: #d9f3fd;
-      overflow: hidden;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-    .info-badge {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.95);
-      border: 3px solid #000000;
-      border-radius: 12px;
-      padding: 8px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 3px 3px 0px #000000;
-      pointer-events: none;
-      max-width: 90%;
-      text-align: center;
-      transition: opacity 0.2s ease;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 24px;
-      background: #fef9c3;
-      border-top: 4px solid #000000;
-    }
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-    input[type="range"] {
-      accent-color: #f43f5e;
-      cursor: pointer;
-      width: 130px;
-    }
-    .stage-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    button {
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 6px 14px;
-      border: 3px solid #000000;
-      border-radius: 10px;
-      background: #ffffff;
-      cursor: pointer;
-      box-shadow: 2px 2px 0px #000000;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    button:hover {
-      background: #bae6fd;
-    }
-    button.active {
-      background: #fda4af;
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0px #000000;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Cycle Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0e1a24;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+.stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;font-size:max(11px,1.5cqw)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;left:2cqw;bottom:9.5cqw;width:21cqw;padding:1cqw 1.6cqw;background:rgba(255,255,255,.93);color:#17232e;border:.2cqw solid #4b6b86;border-radius:1.1cqw;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.25)}
+.panel b{display:block;margin-bottom:.4cqw;font-size:1.15em}
+.panel input{width:100%;margin:0;accent-color:#f08c00}
+.lh{display:flex;justify-content:space-between;font-size:.85em;color:#46586a}
+button{position:absolute;bottom:2cqw;font:inherit;cursor:pointer;color:#17232e}
+.round{left:50%;transform:translateX(-50%);width:5.2cqw;height:5.2cqw;border-radius:50%;background:#fff;border:.25cqw solid #335;font-size:1.7em;line-height:1;padding:0}
+#reset{right:2cqw;padding:.8cqw 1.6cqw;background:#ffb02e;border:.25cqw solid #7a5200;border-radius:.9cqw;font-weight:700;font-size:1.1em}
+button:focus-visible{outline:.3cqw solid #1c7ed6}
+.wm{position:absolute;left:2.4cqw;bottom:2.4cqw;font-family:Lexend,system-ui,sans-serif;font-weight:600;font-size:1.2em;color:#1a1a1a;opacity:.8;text-decoration:none}
+.wm:hover,.wm:focus-visible{opacity:1;text-decoration:underline}
+</style>
 </head>
 <body>
-
-<div class="sim-wrapper">
-  <div class="canvas-container">
-    <canvas id="simCanvas" width="1900" height="600"></canvas>
-    <div id="infoBadge" class="info-badge">
-      Click any stage on the diagram or buttons below to inspect how water moves!
-    </div>
-  </div>
-
-  <div class="controls">
-    <div class="control-group">
-      <label for="sunSlider">☀️ Solar Heat:</label>
-      <input type="range" id="sunSlider" min="0.2" max="2.0" step="0.1" value="1.0" />
-    </div>
-    <div class="control-group">
-      <label for="coolSlider">❄️ Cloud Cooling:</label>
-      <input type="range" id="coolSlider" min="0.2" max="2.0" step="0.1" value="1.0" />
-    </div>
-    <div class="stage-buttons">
-      <button data-stage="all" class="active">All Stages</button>
-      <button data-stage="evaporation">Evaporation</button>
-      <button data-stage="condensation">Condensation</button>
-      <button data-stage="transpiration">Transpiration</button>
-      <button data-stage="precipitation">Precipitation</button>
-      <button data-stage="collection">Collection & Runoff</button>
-    </div>
-  </div>
+<div class="stage">
+<canvas id="c"></canvas>
+<div class="panel"><b>Sun Heat</b><input id="heat" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Sun heat"><div class="lh"><span>Low</span><span>High</span></div></div>
+<button id="pause" class="round" aria-label="Pause">&#10074;&#10074;</button>
+<button id="reset">Reset All</button>
+<a class="wm" href="https://atribot.in/" target="_blank" rel="noopener noreferrer">atribot.in</a>
 </div>
-
 <script>
-  const canvas = document.getElementById('simCanvas');
-  const ctx = canvas.getContext('2d');
-  const sunSlider = document.getElementById('sunSlider');
-  const coolSlider = document.getElementById('coolSlider');
-  const infoBadge = document.getElementById('infoBadge');
-  const buttons = document.querySelectorAll('.stage-buttons button');
-
-  let activeStage = 'all';
-  let time = 0;
-
-  const stageDescriptions = {
-    all: 'Click any stage on the diagram or buttons below to inspect how water moves!',
-    evaporation: 'Evaporation: Sunlight warms ocean water, turning liquid water into rising water vapor.',
-    condensation: 'Condensation: Rising water vapor cools high in the sky and forms tiny droplets in clouds.',
-    transpiration: 'Transpiration: Trees and plants release water vapor from their leaves into the air.',
-    precipitation: 'Precipitation: Heavy cloud droplets fall back to Earth as rain over mountains and land.',
-    collection: 'Collection & Runoff: Rainwater flows down mountain rivers and collects back into the ocean.'
-  };
-
-  buttons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      buttons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeStage = btn.dataset.stage;
-      infoBadge.textContent = stageDescriptions[activeStage];
-    });
-  });
-
-  // Hitboxes scaled for 1900x600 (19:6)
-  const hitboxes = [
-    { id: 'evaporation', x: 180, y: 240, w: 340, h: 200 },
-    { id: 'condensation', x: 300, y: 40, w: 720, h: 160 },
-    { id: 'transpiration', x: 850, y: 220, w: 260, h: 240 },
-    { id: 'precipitation', x: 1200, y: 40, w: 460, h: 260 },
-    { id: 'collection', x: 1450, y: 250, w: 420, h: 330 }
-  ];
-
-  canvas.addEventListener('click', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const mx = (e.clientX - rect.left) * scaleX;
-    const my = (e.clientY - rect.top) * scaleY;
-
-    for (const box of hitboxes) {
-      if (mx >= box.x && mx <= box.x + box.w && my >= box.y && my <= box.y + box.h) {
-        buttons.forEach(b => {
-          b.classList.toggle('active', b.dataset.stage === box.id);
-        });
-        activeStage = box.id;
-        infoBadge.textContent = stageDescriptions[activeStage];
-        return;
-      }
-    }
-  });
-
-  // Particles
-  const raindrops = Array.from({ length: 75 }, () => ({
-    x: 1290 + Math.random() * 310,
-    y: 170 + Math.random() * 220,
-    speed: 5 + Math.random() * 4
-  }));
-
-  const riverDashes = Array.from({ length: 14 }, (_, i) => i / 14);
-
-  function drawPinkArrow(x, y, angle, scale = 1, pulse = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    const s = scale * (1 + Math.sin(pulse) * 0.06);
-    ctx.scale(s, s);
-
-    ctx.fillStyle = '#f87171';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(-12, 22);
-    ctx.lineTo(-12, -4);
-    ctx.lineTo(-24, -4);
-    ctx.lineTo(0, -28);
-    ctx.lineTo(24, -4);
-    ctx.lineTo(12, -4);
-    ctx.lineTo(12, 22);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawCloud(cx, cy, scaleX, scaleY, isDark) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(scaleX, scaleY);
-
-    ctx.fillStyle = isDark ? '#57534e' : '#f8fafc';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 4.5;
-    ctx.lineJoin = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(-110, 35);
-    ctx.bezierCurveTo(-145, 35, -145, -15, -100, -20);
-    ctx.bezierCurveTo(-95, -65, -25, -70, 0, -40);
-    ctx.bezierCurveTo(35, -75, 110, -55, 110, -10);
-    ctx.bezierCurveTo(145, -5, 145, 35, 105, 35);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Inner cartoon puff line
-    ctx.beginPath();
-    ctx.arc(-15, -5, 28, Math.PI * 1.1, Math.PI * 1.85);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  function drawTree(x, y, scale) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-
-    // Trunk
-    ctx.fillStyle = '#78350f';
-    ctx.beginPath();
-    ctx.moveTo(-12, 0);
-    ctx.lineTo(-8, -75);
-    ctx.lineTo(-28, -100);
-    ctx.lineTo(-18, -108);
-    ctx.lineTo(-2, -88);
-    ctx.lineTo(14, -106);
-    ctx.lineTo(22, -98);
-    ctx.lineTo(8, -75);
-    ctx.lineTo(12, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Canopy
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath();
-    ctx.arc(-28, -112, 34, 0, Math.PI * 2);
-    ctx.arc(0, -135, 42, 0, Math.PI * 2);
-    ctx.arc(30, -110, 34, 0, Math.PI * 2);
-    ctx.arc(0, -102, 36, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Outline canopy outer edge
-    ctx.beginPath();
-    ctx.arc(-28, -112, 34, Math.PI * 0.65, Math.PI * 1.45);
-    ctx.arc(0, -135, 42, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.arc(30, -110, 34, Math.PI * 1.55, Math.PI * 0.38);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  function drawWavyLine(x, baseY, phase, alpha) {
-    ctx.save();
-    ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (let dy = 0; dy <= 65; dy += 5) {
-      const wx = x + Math.sin(dy * 0.11 + phase) * 7;
-      if (dy === 0) ctx.moveTo(wx, baseY - dy);
-      else ctx.lineTo(wx, baseY - dy);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function render() {
-    const sunRate = parseFloat(sunSlider.value);
-    const coolRate = parseFloat(coolSlider.value);
-    time += 0.04 * sunRate;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Sky background
-    ctx.fillStyle = '#d9f3fd';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 1. Sun in top-left corner
-    ctx.save();
-    ctx.fillStyle = '#fde047';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 5;
-    const sunRadius = 92 + sunRate * 10;
-    ctx.beginPath();
-    ctx.arc(0, 0, sunRadius, 0, Math.PI * 0.5);
-    ctx.lineTo(0, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Sun rays
-    for (let i = 0; i < 11; i++) {
-      const angle = (i / 10) * (Math.PI * 0.48) + 0.03;
-      const r1 = sunRadius + 14;
-      const r2 = sunRadius + 48 + Math.sin(time * 2 + i) * 8;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(angle) * r1, Math.sin(angle) * r1);
-      ctx.lineTo(Math.cos(angle) * r2, Math.sin(angle) * r2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 2. Mountain (Right side)
-    ctx.save();
-    ctx.fillStyle = '#558b52';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 5;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(1120, 440);
-    ctx.quadraticCurveTo(1380, 350, 1630, 180);
-    ctx.quadraticCurveTo(1750, 230, 1900, 340);
-    ctx.lineTo(1900, 600);
-    ctx.lineTo(1120, 600);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. Sandy Coast & Ground
-    ctx.save();
-    ctx.fillStyle = '#e7c697';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(760, 465);
-    ctx.quadraticCurveTo(960, 425, 1220, 430);
-    ctx.quadraticCurveTo(1500, 435, 1900, 480);
-    ctx.lineTo(1900, 600);
-    ctx.lineTo(760, 600);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // 4. Ocean (Bottom-left & foreground)
-    ctx.save();
-    ctx.fillStyle = '#4fb3e8';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(0, 435);
-    ctx.quadraticCurveTo(420, 425, 790, 455);
-    ctx.quadraticCurveTo(730, 485, 890, 505);
-    ctx.quadraticCurveTo(1150, 535, 1520, 600);
-    ctx.lineTo(0, 600);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Ocean wave ripples
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = 'round';
-    const ripples = [
-      [90, 480], [260, 510], [450, 475], [610, 520],
-      [170, 555], [390, 560], [720, 565], [980, 565]
-    ];
-    ripples.forEach(([rx, ry], idx) => {
-      const shift = Math.sin(time + idx) * 8;
-      ctx.beginPath();
-      ctx.moveTo(rx + shift, ry);
-      ctx.lineTo(rx + 22 + shift, ry - 5);
-      ctx.lineTo(rx + 44 + shift, ry);
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    // 5. Winding Mountain River
-    ctx.save();
-    ctx.fillStyle = '#bae6fd';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.moveTo(1645, 200);
-    ctx.bezierCurveTo(1620, 270, 1780, 290, 1680, 355);
-    ctx.bezierCurveTo(1560, 420, 1460, 450, 1540, 515);
-    ctx.bezierCurveTo(1590, 555, 1470, 585, 1340, 600);
-    ctx.lineTo(1560, 600);
-    ctx.bezierCurveTo(1680, 575, 1730, 530, 1650, 485);
-    ctx.bezierCurveTo(1570, 440, 1670, 405, 1755, 350);
-    ctx.bezierCurveTo(1830, 300, 1675, 260, 1660, 200);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Animated river flow streaks
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 3.5;
-    riverDashes.forEach((offset, idx) => {
-      const t = (offset + time * 0.18) % 1;
-      const rx = 1655 - t * 180 + Math.sin(t * Math.PI * 3) * 65;
-      const ry = 215 + t * 370;
-      ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 14, ry + 18);
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    // 6. Trees & Bush on Coast
-    drawTree(910, 442, 0.85);
-    drawTree(985, 445, 1.05);
-
-    // Small bush between trunks
-    ctx.save();
-    ctx.fillStyle = '#16a34a';
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(942, 436, 18, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // 7. Evaporation Waves & Arrow
-    const evapAlpha = activeStage === 'all' || activeStage === 'evaporation' ? 1 : 0.25;
-    ctx.save();
-    ctx.globalAlpha = evapAlpha;
-    const waveX = [220, 285, 355, 425, 485];
-    waveX.forEach((wx, i) => {
-      const yOffset = ((time * 28 + i * 25) % 60);
-      drawWavyLine(wx, 430 - yOffset, time * 2 + i, 1);
-    });
-    drawPinkArrow(355, 250, 0, 1.0, time * 2);
-
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 28px "Comic Sans MS", "Chalkboard SE", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Evaporation', 355, 345);
-    ctx.restore();
-
-    // 8. Transpiration Waves & Arrow
-    const transAlpha = activeStage === 'all' || activeStage === 'transpiration' ? 1 : 0.25;
-    ctx.save();
-    ctx.globalAlpha = transAlpha;
-    drawPinkArrow(965, 225, 0, 0.85, time * 2 + 1);
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 26px "Comic Sans MS", "Chalkboard SE", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Transpiration', 965, 275);
-    ctx.restore();
-
-    // 9. Clouds & Condensation
-    const condAlpha = activeStage === 'all' || activeStage === 'condensation' ? 1 : 0.25;
-    ctx.save();
-    ctx.globalAlpha = condAlpha;
-    const cloudDrift = Math.sin(time * 0.7) * 14;
-    drawCloud(430 + cloudDrift, 110, 1.25, 0.95, false);
-
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 28px "Comic Sans MS", "Chalkboard SE", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Condensation', 725, 118);
-
-    drawPinkArrow(925, 110, Math.PI / 2, 1.0, time * 2 + 2);
-    ctx.restore();
-
-    // 10. Rain Cloud & Precipitation
-    const precipAlpha = activeStage === 'all' || activeStage === 'precipitation' ? 1 : 0.25;
-    ctx.save();
-    ctx.globalAlpha = precipAlpha;
-    drawCloud(1440 - cloudDrift * 0.7, 115, 1.45, 1.05, true);
-
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 27px "Comic Sans MS", "Chalkboard SE", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Precipitation', 1205, 195);
-
-    drawPinkArrow(1205, 240, Math.PI, 0.9, time * 2 + 3);
-
-    // Animated falling rain dashes
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    raindrops.forEach(drop => {
-      drop.y += drop.speed * coolRate;
-      drop.x += 1.4 * coolRate;
-      if (drop.y > 395 || drop.x > 1650) {
-        drop.y = 165 + Math.random() * 25;
-        drop.x = 1280 + Math.random() * 310;
-      }
-      ctx.beginPath();
-      ctx.moveTo(drop.x, drop.y);
-      ctx.lineTo(drop.x + 5, drop.y + 13);
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    requestAnimationFrame(render);
-  }
-
-  render();
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540;cv.width=1920;cv.height=1080;g.scale(2,2);
+const $=id=>document.getElementById(id);
+const MT=[[566,344],[672,256],[768,200],[869,151],[960,205]],SH=[[365,380],[566,344]];
+const RV=[[872,165],[892,225],[850,275],[905,325],[845,375],[822,425],[806,470],[815,520],[820,548]];
+const PUFF=[[-70,12,34],[-35,-6,42],[10,-14,46],[55,-2,38],[85,14,28],[0,14,44]];
+const FONT='600 19px Lexend,system-ui,sans-serif';
+if(document.fonts)document.fonts.load('600 19px Lexend');
+let vap,rain,riv,puffs,cA,cB,raining,stat,last,paused=false,t=0;
+function reset(){vap=[];rain=[];riv=[];puffs=[];cA=0;cB=0;raining=false;stat=[0,0,0,0,0];last=[-999,-999,-999,-999,-999]}
+reset();
+function surf(x){if(x<365)return 380;const P=x<566?SH:MT;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 205}
+function rpt(u){const f=Math.min(.9999,u)*(RV.length-1),i=f|0,k=f-i,a=RV[i],b=RV[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+function step(){
+  const heat=+$('heat').value,wind=0.4;t++;
+  if(Math.random()<heat*0.45&&vap.length<260){vap.push({x:30+Math.random()*300,y:380,vx:0,vy:-(0.5+heat)*(0.6+Math.random()*0.6),tx:216});stat[0]++;last[0]=t}
+  if(Math.random()<heat*0.12){vap.push({x:505+Math.random()*70,y:235,vx:0,vy:-(0.4+heat*0.6)*(0.7+Math.random()*0.5),tx:800});stat[1]++;last[1]=t}
+  for(let i=vap.length-1;i>=0;i--){const p=vap[i];
+    p.vx+=(Math.random()-.5)*0.06+(p.tx-p.x)*0.00006;p.vx=Math.max(-1.2,Math.min(1.2,p.vx));p.x+=p.vx;p.y+=p.vy;
+    if(p.y<95){vap.splice(i,1);p.tx<400?cA++:cB++;stat[2]++;last[2]=t}}
+  if(cA>3&&Math.random()<0.15+wind*0.5+cA*0.003){cA--;puffs.push({x:290,y:75+Math.random()*25})}
+  for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.x+=2+wind*2.5;if(q.x>730){puffs.splice(i,1);cB++}}
+  if(cB>60)raining=true;if(cB<15)raining=false;
+  if(raining&&Math.random()<0.6){cB--;rain.push({x:700+Math.random()*190,y:110,vy:3+Math.random()*1.5});stat[3]++;last[3]=t}
+  for(let i=rain.length-1;i>=0;i--){const d=rain[i];d.y+=d.vy;d.x+=wind*0.15;
+    if(d.y>=surf(d.x)){rain.splice(i,1);if(d.x>=365)riv.push({u:Math.random()*0.15,o:(Math.random()-.5)*6})}}
+  for(let i=riv.length-1;i>=0;i--){const r=riv[i];r.u+=0.004+Math.random()*0.002;
+    if(r.u>=1){riv.splice(i,1);stat[4]++;last[4]=t}}
+}
+function poly(P,close){g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()}
+function cloud(cx,cy,s,fill){g.strokeStyle='#111';g.lineWidth=5;
+  PUFF.forEach(([dx,dy,r])=>{g.beginPath();g.arc(cx+dx*s,cy+dy*s,r*s,0,7);g.stroke()});
+  g.fillStyle=fill;PUFF.forEach(([dx,dy,r])=>{g.beginPath();g.arc(cx+dx*s,cy+dy*s,r*s,0,7);g.fill()})}
+function arrow(x,y,ang,i){const a=Math.max(0.5,1-(t-last[i])/120);g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha=a;
+  g.fillStyle='#f58a8a';g.strokeStyle='#7a2c2c';g.lineWidth=2;poly([[0,-24],[17,-4],[8,-4],[8,20],[-8,20],[-8,-4],[-17,-4]],true);g.fill();g.stroke();g.restore()}
+function label(txt,x,y){g.font=FONT;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.85)';g.strokeText(txt,x,y);g.fillStyle='#14202b';g.fillText(txt,x,y)}
+function tree(x,top,r,base){g.lineWidth=2.5;g.strokeStyle='#111';g.fillStyle='#7a4a2a';
+  g.beginPath();g.moveTo(x-7,base);g.lineTo(x-4,top);g.lineTo(x+4,top);g.lineTo(x+7,base);g.closePath();g.fill();g.stroke();
+  const C=[[0,0,r],[-r*.75,r*.35,r*.72],[r*.75,r*.35,r*.72]];
+  g.lineWidth=5;C.forEach(([dx,dy,q])=>{g.beginPath();g.arc(x+dx,top+dy-r*.3,q,0,7);g.stroke()});
+  g.fillStyle='#1f8a4c';C.forEach(([dx,dy,q])=>{g.beginPath();g.arc(x+dx,top+dy-r*.3,q,0,7);g.fill()})}
+function draw(){
+  const heat=+$('heat').value;
+  g.fillStyle=heat>.3?'#d7f1fb':'#c9dbe6';g.fillRect(0,0,W,H);
+  // sun
+  g.fillStyle=`rgba(255,214,70,${0.2+heat*0.25})`;g.beginPath();g.arc(0,50,90+heat*20,0,7);g.fill();
+  g.strokeStyle='#111';g.lineWidth=2;
+  for(let a=-72;a<=72;a+=18){const r=a*Math.PI/180,L=36+heat*55;g.beginPath();g.moveTo(Math.cos(r)*92,50+Math.sin(r)*92);g.lineTo(Math.cos(r)*(92+L),50+Math.sin(r)*(92+L));g.stroke()}
+  g.fillStyle='#ffd43b';g.lineWidth=3;g.beginPath();g.arc(0,50,74,0,7);g.fill();g.stroke();
+  // clouds
+  const sA=0.8+Math.min(1,cA/40)*0.35,sB=0.85+Math.min(1,cB/70)*0.3,sh=Math.round(195-Math.min(1,cB/70)*135);
+  cloud(216,75,sA,'#fff');cloud(800,70,sB,`rgb(${sh},${sh+4},${sh+9})`);
+  // sea
+  let sg=g.createLinearGradient(0,380,0,H);sg.addColorStop(0,'#3fa9e8');sg.addColorStop(1,'#5ec3f2');g.fillStyle=sg;g.fillRect(0,380,W,H-380);
+  g.strokeStyle='#111';g.lineWidth=2.5;g.beginPath();g.moveTo(0,380);g.lineTo(365,380);g.stroke();
+  g.strokeStyle='#1b5f94';g.lineWidth=2;
+  for(let i=0;i<14;i++){const x=(i*71)%380+15,y=410+(i*37)%110;g.beginPath();g.moveTo(x-9,y);g.lineTo(x,y-4+Math.sin(t*.04+i)*2);g.lineTo(x+9,y);g.stroke()}
+  // sand
+  g.fillStyle='#e3c08d';g.lineWidth=2.5;poly([[365,380],[480,362],[566,344],[960,330],[960,488],[900,470],[850,440],[820,455],[760,458],[672,450],[580,440],[500,424],[430,405]],true);g.fill();
+  poly([[365,380],[430,405],[500,424],[580,440],[672,450],[760,458],[820,455],[850,440],[900,470],[960,488]],false);g.stroke();
+  // mountain
+  g.fillStyle='#3d8b4f';poly([...MT.slice(0,4),[930,172],[960,205],[960,330],[900,380],[850,400],[800,372],[700,358],[566,344]],true);g.fill();
+  g.strokeStyle='#111';poly([...MT.slice(0,4),[930,172],[960,205]],false);g.stroke();
+  // river
+  g.lineJoin='round';g.lineCap='round';
+  const rv=(w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(RV[0][0],RV[0][1]);for(let i=1;i<RV.length-1;i++){const m=[(RV[i][0]+RV[i+1][0])/2,(RV[i][1]+RV[i+1][1])/2];g.quadraticCurveTo(RV[i][0],RV[i][1],m[0],m[1])}g.lineTo(RV[RV.length-1][0],RV[RV.length-1][1]);g.stroke()};
+  rv(22,'#111');rv(17,'#6cc5f0');g.setLineDash([14,22]);g.lineDashOffset=-t*1.2;rv(3,'#fff');g.setLineDash([]);
+  g.fillStyle='#fff';riv.forEach(r=>{const[p,q]=rpt(r.u);g.beginPath();g.arc(p+r.o,q,2.6,0,7);g.fill()});
+  // trees
+  tree(470,305,30,368);tree(540,262,38,362);
+  // vapor squiggles
+  g.strokeStyle='rgba(30,50,70,.6)';g.lineWidth=1.6;
+  vap.forEach(p=>{g.beginPath();for(let k=0;k<9;k++)g.lineTo(p.x+Math.sin((p.y+k*3)*.16)*3,p.y+k*3);g.stroke()});
+  // cloud transfer puffs
+  g.fillStyle='#fff';g.strokeStyle='#8a99a6';g.lineWidth=1.5;puffs.forEach(q=>{g.beginPath();g.arc(q.x,q.y,7,0,7);g.fill();g.stroke()});
+  // rain
+  g.strokeStyle=heat<.3?'#fff':'#26507f';g.lineWidth=2;rain.forEach(d=>{g.beginPath();g.moveTo(d.x,d.y);g.lineTo(d.x-1.5,d.y+10);g.stroke()});
+  // arrows and labels
+  arrow(173,217,0,0);arrow(504,178,0,1);arrow(547,81,Math.PI/2,2);arrow(696,190,Math.PI,3);
+  label('Evaporation',173,296);label('Transpiration',510,215);label('Condensation',413,88);label('Precipitation',696,150);
+  g.globalAlpha=Math.max(.5,1-(t-last[4])/120);label('Collection',640,478);g.globalAlpha=1;
+}
+function loop(){if(!paused)step();draw();requestAnimationFrame(loop)}
+$('pause').onclick=e=>{paused=!paused;e.currentTarget.innerHTML=paused?'&#9654;':'&#10074;&#10074;';e.currentTarget.setAttribute('aria-label',paused?'Play':'Pause')};
+$('reset').onclick=()=>{reset();$('heat').value=0.6;paused=false;$('pause').innerHTML='&#10074;&#10074;'};
+loop();
 </script>
 </body>
 </html>

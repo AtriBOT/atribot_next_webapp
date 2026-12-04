@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Distillation Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0e1a24;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);font-family:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+.stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;font-size:max(11px,1.5cqw)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;right:2cqw;top:2.5cqw;width:21cqw;padding:1cqw 1.6cqw;background:rgba(255,255,255,.93);color:#17232e;border:.2cqw solid #4b6b86;border-radius:1.1cqw;box-shadow:0 .3cqw .8cqw rgba(0,0,0,.25)}
+.panel b{display:block;margin-bottom:.4cqw;font-size:1.15em}
+.panel input{width:100%;margin:0;accent-color:#f08c00}
+.lh{display:flex;justify-content:space-between;font-size:.85em;color:#46586a}
+button{position:absolute;bottom:2cqw;font:inherit;cursor:pointer;color:#17232e}
+.round{left:50%;transform:translateX(-50%);width:5.2cqw;height:5.2cqw;border-radius:50%;background:#fff;border:.25cqw solid #335;font-size:1.7em;line-height:1;padding:0}
+#reset{right:2cqw;padding:.8cqw 1.6cqw;background:#ffb02e;border:.25cqw solid #7a5200;border-radius:.9cqw;font-weight:700;font-size:1.1em}
+button:focus-visible{outline:.3cqw solid #1c7ed6}
+.wm{position:absolute;left:2.4cqw;bottom:2.4cqw;font-family:Lexend,system-ui,sans-serif;font-weight:600;font-size:1.2em;color:#1a1a1a;opacity:.8;text-decoration:none}
+.wm:hover,.wm:focus-visible{opacity:1;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="stage">
+<canvas id="c"></canvas>
+<div class="panel"><b>Burner Heat</b><input id="heat" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Burner heat"><div class="lh"><span>Low</span><span>High</span></div></div>
+<button id="pause" class="round" aria-label="Pause">&#10074;&#10074;</button>
+<button id="reset">Reset All</button>
+<a class="wm" href="https://atribot.in/" target="_blank" rel="noopener noreferrer">atribot.in</a>
+</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=960,H=540;cv.width=1920;cv.height=1080;g.scale(2,2);
+const $=id=>document.getElementById(id);
+const FF='Lexend,system-ui,sans-serif';
+if(document.fonts)document.fonts.load('600 15px Lexend');
+const CX=260,CY=330,R=92,YL0=290,ANG=Math.atan2(91,358);
+const PATH=[[260,200],[305,196],[350,205],[708,296],[745,306],[745,372]];
+const TUBE=[[280,198],[305,196],[350,205],[708,296],[745,306],[745,372]];
+const CUM=[0];for(let i=1;i<PATH.length;i++)CUM.push(CUM[i-1]+Math.hypot(PATH[i][0]-PATH[i-1][0],PATH[i][1]-PATH[i-1][1]));
+const L=CUM[CUM.length-1],T0=CUM[2];
+function pp(u,o){let i=1;while(i<PATH.length-1&&u>CUM[i])i++;const a=PATH[i-1],b=PATH[i],d=CUM[i]-CUM[i-1],k=(u-CUM[i-1])/d,dx=(b[0]-a[0])/d,dy=(b[1]-a[1])/d;return[a[0]+(b[0]-a[0])*k-dy*o,a[1]+(b[1]-a[1])*k+dx*o]}
+let T,vol,col,vap,bub,salt,cw,t=0,paused=false;
+function reset(){T=25;vol=1;col=0;vap=[];bub=[];cw=[];salt=[];
+  for(let i=0;i<36;i++){const a=Math.random()*6.28,r=Math.random()*70;salt.push({x:CX+Math.cos(a)*r,y:CY+10+Math.abs(Math.sin(a))*r*.8})}
+  for(let i=0;i<46;i++)cw.push({s:30+Math.random()*290,y:(Math.random()-.5)*30})}
+reset();
+const yl=()=>YL0+(1-vol)*55;
+function step(){
+  const heat=+$('heat').value;t++;
+  const dry=vol<=0.3,Tb=dry?125:100+8*(1-vol)/0.7;
+  T+=heat*0.2-(T-25)*0.001;if(T>Tb)T=Tb;
+  const boil=!dry&&T>=Tb-0.05;
+  const rate=dry?0:boil?0.12+heat*0.55:(T>65?(T-65)/35*0.05:0);
+  if(Math.random()<rate&&vap.length<230){vol-=0.0006;vap.push({ph:0,g:1,x:CX-50+Math.random()*100,y:yl()-4,u:0,o:(Math.random()-.5)*6,cs:40+Math.random()*150})}
+  for(let i=vap.length-1;i>=0;i--){const p=vap[i];
+    if(p.ph==0){p.y-=1.2+heat*1.3;p.x+=(CX-p.x)*0.03+(Math.random()-.5)*0.6;if(p.y<205){p.ph=1;p.u=0}}
+    else{p.u+=p.g?1.8+heat*2.2:1.5;if(p.g&&p.u>T0+p.cs)p.g=0;if(p.u>=L){vap.splice(i,1);col+=0.0006}}}
+  if(T>85&&!dry&&Math.random()<(T-85)/20*0.6)bub.push({x:CX-45+Math.random()*90,y:CY+60,r:2+Math.random()*2.5});
+  for(let i=bub.length-1;i>=0;i--){const b=bub[i];b.y-=1.4;b.x+=(Math.random()-.5);if(b.y<yl()+2)bub.splice(i,1)}
+  salt.forEach(s=>{s.x+=(Math.random()-.5)*(0.5+T/60);s.y+=(Math.random()-.5)*(0.5+T/60)+0.02+(1-vol)*0.05;
+    if(s.y<yl()+4)s.y=yl()+4;const dx=s.x-CX,dy=s.y-CY,d=Math.hypot(dx,dy);if(d>84){s.x=CX+dx/d*84;s.y=CY+dy/d*84}});
+  cw.forEach(c=>{c.s-=1.1;if(c.s<30){c.s=315;c.y=(Math.random()-.5)*30}});
+}
+function fp(){g.beginPath();g.moveTo(240,150);g.lineTo(240,CY-89.8);g.arc(CX,CY,R,-1.7889,-1.3527,true);g.lineTo(280,150);g.closePath()}
+function rp(){g.beginPath();g.moveTo(725,372);g.lineTo(725,405);g.lineTo(675,490);g.lineTo(815,490);g.lineTo(765,405);g.lineTo(765,372);g.closePath()}
+function tube(P,w,c){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
+function label(txt,x,y,al='center',fs=15,w=600){g.font=w+' '+fs+'px '+FF;g.textAlign=al;g.lineJoin='round';g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.88)';g.strokeText(txt,x,y);g.fillStyle='#14202b';g.fillText(txt,x,y)}
+function draw(){
+  const heat=+$('heat').value,y0=yl(),dry=vol<=0.3,Tb=100+8*(1-vol)/0.7,boil=!dry&&T>=Tb-0.05;
+  g.fillStyle='#f3f8fb';g.fillRect(0,0,W,H);g.fillStyle='#dde6ec';g.fillRect(0,512,W,28);g.fillStyle='#c3cfd8';g.fillRect(0,512,W,3);
+  // stand + base
+  g.lineWidth=2.5;g.strokeStyle='#59636b';g.fillStyle='#8b959d';g.beginPath();g.ellipse(95,508,72,14,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#9aa5ae';g.fillRect(89,110,12,400);g.strokeRect(89,110,12,400);
+  // burner + flame
+  g.fillStyle='#555';g.fillRect(252,482,16,28);g.fillStyle='#444';g.beginPath();g.ellipse(260,508,46,10,0,0,7);g.fill();
+  if(heat>0.02){const h=14+heat*40+Math.sin(t*.4)*2;
+    let fg=g.createLinearGradient(0,482,0,482-h);fg.addColorStop(0,'#ff922b');fg.addColorStop(1,'#ffe066');g.fillStyle=fg;
+    g.beginPath();g.moveTo(249,482);g.quadraticCurveTo(247,482-h*.5,260,482-h);g.quadraticCurveTo(273,482-h*.5,271,482);g.closePath();g.fill();
+    g.fillStyle='#4dabf7';g.beginPath();g.moveTo(255,482);g.quadraticCurveTo(255,482-h*.25,260,482-h*.45);g.quadraticCurveTo(265,482-h*.25,265,482);g.fill()}
+  // flask
+  fp();g.fillStyle='rgba(225,242,250,.4)';g.fill();
+  g.save();fp();g.clip();
+  let lg=g.createLinearGradient(0,y0,0,CY+R);lg.addColorStop(0,'#5db6ee');lg.addColorStop(1,'#2d86d0');g.fillStyle=lg;g.fillRect(180,y0,160,200);
+  g.fillStyle='rgba(255,255,255,.45)';g.fillRect(180,y0,160,2);
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;bub.forEach(b=>{g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.stroke()});
+  g.fillStyle='#fff';g.strokeStyle='#8a99a6';g.lineWidth=.8;salt.forEach(s=>{g.fillRect(s.x-2,s.y-2,4,4);g.strokeRect(s.x-2,s.y-2,4,4)});
+  g.restore();
+  fp();g.strokeStyle='#6c7d8a';g.lineWidth=3;g.stroke();
+  // clamp
+  g.lineWidth=2;g.strokeStyle='#59636b';g.fillStyle='#c5ccd2';g.fillRect(95,206,140,9);g.strokeRect(95,206,140,9);g.fillRect(232,200,56,22);g.strokeRect(232,200,56,22);
+  // stopper + thermometer
+  g.fillStyle='#2b2f33';g.fillRect(236,136,48,15);
+  g.fillStyle='#fff';g.strokeStyle='#6c7d8a';g.lineWidth=2;g.fillRect(257,48,6,196);g.strokeRect(257,48,6,196);
+  const ty=246-(Math.min(T,110)-20)/90*188;g.fillStyle='#e03131';g.fillRect(258.5,ty,3,246-ty);g.beginPath();g.arc(260,246,5,0,7);g.fill();
+  // condenser jacket
+  g.save();g.translate(350,205);g.rotate(ANG);
+  g.fillStyle='#a9d8f5';g.strokeStyle='#5f7f96';g.lineWidth=2.5;g.fillRect(34,-50,12,30);g.strokeRect(34,-50,12,30);g.fillRect(284,20,12,30);g.strokeRect(284,20,12,30);
+  g.fillRect(20,-22,320,44);g.strokeRect(20,-22,320,44);
+  g.strokeStyle='rgba(40,120,200,.55)';g.lineWidth=2;cw.forEach(c=>{g.beginPath();g.moveTo(c.s,c.y);g.lineTo(c.s-8,c.y);g.stroke()});
+  g.restore();
+  g.fillStyle='#1c7ed6';g.beginPath();g.moveTo(619,330);g.lineTo(612,344);g.lineTo(626,344);g.fill();g.beginPath();g.moveTo(401,138);g.lineTo(394,152);g.lineTo(408,152);g.fill();
+  // receiving flask
+  rp();g.fillStyle='rgba(235,247,252,.45)';g.fill();
+  const yr=488-col*(58/0.7);g.save();rp();g.clip();g.fillStyle='#4aa9e6';g.fillRect(660,yr,170,60);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(660,yr,170,2);g.restore();
+  rp();g.strokeStyle='#6c7d8a';g.lineWidth=3;g.stroke();g.fillStyle='#6c7d8a';g.fillRect(718,368,54,4);
+  // glass tube
+  tube(TUBE,16,'#74869a');tube(TUBE,12,'#f1f8fc');
+  // particles
+  vap.forEach(p=>{let x=p.x,y=p.y;if(p.ph){[x,y]=pp(p.u,p.o*0.6)}
+    if(p.g){g.strokeStyle='rgba(50,120,200,.9)';g.lineWidth=1.6;g.beginPath();g.arc(x,y,3,0,4.6);g.stroke()}
+    else{g.fillStyle='#2b8be0';g.beginPath();g.arc(x,y,3,0,7);g.fill()}});
+  // labels
+  label('Thermometer',284,62,'left');label(Math.round(T)+' \u00b0C',284,94,'left',22,700);
+  label('Distillation flask',362,300,'left');label('Salt water',CX,y0+62);label('Steam',222,262);
+  label('Bunsen burner',316,496,'left');label('Clamp stand',112,478,'left');label('Condenser',470,198,'left');
+  label('Warm water out',401,124);label('Cold water in',619,366);
+  label('Receiving flask',800,448,'left');label('Distilled water',822,482,'left');
+  const msg=heat<0.05&&T<30?'Turn up the heat':dry?'Salt is left behind!':boil?'Boiling: steam rises and cools':T<Tb-1?'Heating up...':'Almost boiling';
+  label(msg,480,466,'center',16);
+}
+function loop(){if(!paused)step();draw();requestAnimationFrame(loop)}
+$('pause').onclick=e=>{paused=!paused;e.currentTarget.innerHTML=paused?'&#9654;':'&#10074;&#10074;';e.currentTarget.setAttribute('aria-label',paused?'Play':'Pause')};
+$('reset').onclick=()=>{reset();$('heat').value=0.7;paused=false;$('pause').innerHTML='&#10074;&#10074;'};
+loop();
+</script>
+</body>
+</html>
