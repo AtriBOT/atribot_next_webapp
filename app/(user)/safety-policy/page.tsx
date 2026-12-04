@@ -2,47 +2,46 @@ export default function SafetyPolicy() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-4xl font-bold mb-8 text-gray-900">Safety Policy</h1>
-      
+
       <div className="prose prose-lg max-w-none">
         <section className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">1. Adult Supervision</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">1. Responsible Use</h2>
           <p className="text-gray-700 leading-relaxed">
-            All AtriBOT kits and projects should be completed under the supervision of an adult, especially when working with batteries, small parts, or tools. Ensure that the learning environment is safe and well-lit.
+            AtriBOT simulations are interactive, browser-based learning tools intended for educational use. Please use them responsibly and only for their intended learning purpose. Do not attempt to misuse, modify or overload the simulations in ways that could disrupt the service for others.
           </p>
         </section>
 
         <section className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">2. Battery Safety</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">2. Online Safety</h2>
           <p className="text-gray-700 leading-relaxed mb-3">
-            Proper battery handling is crucial:
+            When using AtriBOT, keep these basic online safety habits in mind:
           </p>
           <ul className="list-disc pl-6 text-gray-700 space-y-2">
-            <li>Never short-circuit batteries.</li>
-            <li>Ensure correct polarity (+/-) when inserting batteries.</li>
-            <li>Remove batteries when the project is not in use for a long time.</li>
-            <li>Do not mix old and new batteries or different types of batteries.</li>
-            <li>Dispose of batteries according to local environmental regulations.</li>
+            <li>Never share personal information such as your full name, address or school details in any interactive field.</li>
+            <li>Use a trusted device and a secure, up-to-date browser.</li>
+            <li>If an account is used, keep your sign-in details private and never share your password.</li>
+            <li>Report any content that looks unsafe or inappropriate using the Contact Us page.</li>
           </ul>
         </section>
 
         <section className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">3. Small Parts Warning</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">3. Screen Time &amp; Breaks</h2>
           <p className="text-gray-700 leading-relaxed">
-            Many AtriBOT kits contain small parts such as screws, nuts, and electronic components. These present a choking hazard and are not suitable for children under 3 years old. Keep small parts away from younger siblings and pets.
+            Interactive learning is best in healthy amounts. We encourage regular breaks, good posture and sensible screen time, especially for younger learners. Aim to balance on-screen experimentation with offline activities.
           </p>
         </section>
 
         <section className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">4. Tool Safety</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">4. Parental Guidance</h2>
           <p className="text-gray-700 leading-relaxed">
-            If your project requires tools like screwdrivers or pliers, ensure they are used correctly. If soldering is required (only for advanced kits), it must be performed by an adult or under close expert supervision in a well-ventilated area.
+            AtriBOT is designed with young learners in mind. For children, we recommend that a parent, guardian or teacher is involved — helping choose suitable simulations, guiding the learning and supervising time spent online.
           </p>
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4 text-gray-800">5. Project Integrity</h2>
+          <h2 className="text-2xl font-semibold mb-4 text-gray-800">5. Reporting Issues</h2>
           <p className="text-gray-700 leading-relaxed">
-            Before powering on any project, double-check all connections against the circuit diagram. Incorrect wiring can cause components to overheat or fail. If any component becomes unusually hot, disconnect the power immediately.
+            If you notice a simulation behaving unexpectedly, a broken feature or anything that feels unsafe, please let us know through our Contact Us page. Your feedback helps us keep the platform safe and reliable for everyone.
           </p>
         </section>
       </div>

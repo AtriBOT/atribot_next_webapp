@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
           <p className="text-gray-700 leading-relaxed mb-3">We use the information we collect for various purposes, including:</p>
           <ul className="list-disc pl-6 text-gray-700 space-y-2">
             <li>To provide, maintain, and improve our services</li>
-            <li>To process transactions and send you related information</li>
+            <li>To provide you with access to our simulations and features</li>
             <li>To send you technical notices and support messages</li>
             <li>To respond to your comments and questions</li>
             <li>To monitor and analyze trends, usage, and activities</li>
@@ -105,8 +105,8 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="list-none pl-0 mt-3 text-gray-700 space-y-1">
             <li>Email: info@atribot.in</li>
-            <li>Phone: +1 (555) 123-4567</li>
-            <li>Address: 123 Tech Street, Silicon Valley, CA 94025</li>
+            <li>Phone: +91 8931796028</li>
+            <li>Address: R&amp;R Colony, pudi, Atchutapuram, Visakhapatnam, AP - 531011</li>
           </ul>
         </section>
       </div>

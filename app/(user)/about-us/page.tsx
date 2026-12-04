@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Us | AtriBOT - Robotics & STEM Education",
-  description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
-  keywords: ["AtriBOT founders", "about AtriBOT", "STEM education mission", "robotics learning platform"],
+  title: "About Us | AtriBOT - Interactive STEM Simulations",
+  description: "Learn about AtriBOT's mission to make science and engineering learning accessible, creative, and hands-on through interactive, browser-based simulations. Meet our founders and discover our story.",
+  keywords: ["AtriBOT founders", "about AtriBOT", "interactive simulations", "STEM simulations", "virtual lab", "engineering simulations"],
   openGraph: {
-    title: "About Us | AtriBOT - Robotics & STEM Education",
-    description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
+    title: "About Us | AtriBOT - Interactive STEM Simulations",
+    description: "Learn about AtriBOT's mission to make science and engineering learning accessible, creative, and hands-on through interactive, browser-based simulations. Meet our founders and discover our story.",
     type: "website",
     url: "https://atribot.in/about-us",
     images: [
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Us | AtriBOT - Robotics & STEM Education",
-    description: "Learn about AtriBOT's mission to make robotics and STEM learning accessible, creative, and hands-on for every student. Meet our founders and discover our story.",
+    title: "About Us | AtriBOT - Interactive STEM Simulations",
+    description: "Learn about AtriBOT's mission to make science and engineering learning accessible, creative, and hands-on through interactive, browser-based simulations. Meet our founders and discover our story.",
     images: ["/logos/atribot-black.svg"],
   },
 };
@@ -42,7 +42,7 @@ export default function AboutUs() {
           Our <span className="text-blue-600">Story</span>
         </h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          Making robotics and STEM learning a fun, practical, and accessible adventure for curious young minds everywhere.
+          Making science and engineering learning a fun, practical, and accessible adventure through interactive, browser-based simulations.
         </p>
       </div>
 
@@ -54,19 +54,19 @@ export default function AboutUs() {
             The Spark of Innovation
           </div>
           <p className="text-lg text-gray-600 leading-relaxed">
-            The journey of <span className="font-orbitron font-bold text-gray-900">Atri<span className="text-blue-600">BOT</span></span> started around one year ago with a shared vision to make robotics and STEM learning more practical and accessible for kids.
+            The journey of <span className="font-orbitron font-bold text-gray-900">Atri<span className="text-blue-600">BOT</span></span> started with a shared vision to make science, technology, and engineering learning more practical and accessible for students.
           </p>
           <p className="text-lg text-gray-600 leading-relaxed">
-            The idea began with <span className="font-bold text-gray-900">Harsha</span>, who has more than 10 years of experience teaching robotics to children and helping students learn through hands-on activities.
+            The idea began with <span className="font-bold text-gray-900">Harsha</span>, who has more than 10 years of experience teaching robotics to children and helping students learn through hands-on experiments.
           </p>
           <p className="text-lg text-gray-600 leading-relaxed">
-            During that time, Harsha met <span className="font-bold text-gray-900">Jaya Krishna</span>, who was exploring 3D printing and CAD design while studying B.Tech. At the same time, Harsha was also working on developing robotics learning kits and educational boards for students.
+            During that time, Harsha met <span className="font-bold text-gray-900">Jaya Krishna</span>, who was exploring 3D printing and CAD design while studying B.Tech. At the same time, Harsha was also designing circuits and interactive educational content for students.
           </p>
           <p className="text-lg text-gray-600 leading-relaxed">
             Later, Jaya Krishna introduced <span className="font-bold text-gray-900">Uday Kiran</span>, a B.Tech 3rd-year student from GMR Institute of Technology (GMRIT), who shared the same passion for technology, education, and innovation.
           </p>
           <p className="text-lg text-gray-600 leading-relaxed font-semibold text-gray-900">
-            After several discussions and planning sessions, all three came together to build AtriBOT as a modern STEM and robotics education platform.
+            After several discussions and planning sessions, all three came together to build AtriBOT as a modern interactive STEM simulation platform.
           </p>
         </div>
         <div className="relative">
@@ -88,7 +88,7 @@ export default function AboutUs() {
           </div>
           <div className="absolute -bottom-6 -right-6 bg-white p-6 rounded-2xl shadow-xl border border-gray-100 max-w-xs">
             <p className="text-sm font-medium text-gray-600 italic">
-              "Our goal is to help students learn robotics in a simple, creative, and practical way."
+              "Our goal is to help students learn science and engineering in a simple, creative, and practical way — right in their browser."
             </p>
           </div>
         </div>
@@ -118,23 +118,23 @@ export default function AboutUs() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {[
-            { 
-              name: "Mr. Harsha", 
-              role: "Robotics Educator", 
-              desc: "10+ years of experience teaching robotics to children and helping students learn through hands-on activities.",
+            {
+              name: "Mr. Harsha",
+              role: "Robotics Educator",
+              desc: "10+ years of experience teaching robotics to children and designing hands-on learning experiences.",
               icon: Users,
               color: "blue"
             },
-            { 
-              name: "Jaya Krishna", 
-              role: "3D & CAD Specialist", 
-              desc: "CAD design and 3D printing expert, passionate about product innovation and educational hardware.",
+            {
+              name: "Jaya Krishna",
+              role: "3D & CAD Specialist",
+              desc: "CAD design and 3D printing expert, passionate about turning complex ideas into simple, visual learning experiences.",
               icon: Wrench,
               color: "purple"
             },
-            { 
-              name: "Uday Kiran", 
-              role: "STEM Enthusiast", 
+            {
+              name: "Uday Kiran",
+              role: "STEM Enthusiast",
               desc: "B.Tech 3rd-year student at GMRIT with a deep passion for technology, education, and innovation.",
               icon: Lightbulb,
               color: "orange"
@@ -160,7 +160,7 @@ export default function AboutUs() {
           </div>
           <h3 className="text-2xl font-bold mb-4">Our Mission</h3>
           <p className="text-lg leading-relaxed opacity-90">
-            To make robotics and STEM education accessible, creative, and hands-on for every student through simple learning experiences and DIY innovation.
+            To make science and engineering learning accessible, creative, and hands-on for every student through interactive, browser-based simulations.
           </p>
         </div>
         <div className="bg-teal-600 rounded-[2.5rem] p-10 text-white shadow-lg shadow-teal-200">
@@ -169,7 +169,7 @@ export default function AboutUs() {
           </div>
           <h3 className="text-2xl font-bold mb-4">Our Vision</h3>
           <p className="text-lg leading-relaxed opacity-90">
-            To inspire the next generation of innovators, engineers, and creators through practical, project-based robotics education.
+            To inspire the next generation of innovators, engineers, and creators through practical, experiment-first STEM learning.
           </p>
         </div>
       </div>
@@ -178,16 +178,16 @@ export default function AboutUs() {
       <div className="mb-24">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">What We're Working On</h2>
-          <p className="text-gray-600">Currently building the future of hands-on learning.</p>
+          <p className="text-gray-600">Currently building the future of interactive learning.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
-            { title: "Robotics Curriculum", icon: BookOpen, color: "blue" },
-            { title: "DIY Learning Kits", icon: Wrench, color: "orange" },
-            { title: "STEM Education Systems", icon: Brain, color: "teal" },
-            { title: "Hands-on Experiences", icon: Heart, color: "red" },
-            { title: "Educational Content", icon: Lightbulb, color: "yellow" },
-            { title: "Step-by-Step Tutorials", icon: Rocket, color: "purple" }
+            { title: "Electronics & Circuits", icon: Wrench, color: "orange" },
+            { title: "Sensors & Robotics", icon: Brain, color: "teal" },
+            { title: "Physics Experiments", icon: Heart, color: "red" },
+            { title: "Virtual Labs", icon: Lightbulb, color: "yellow" },
+            { title: "Interactive Simulations", icon: BookOpen, color: "blue" },
+            { title: "Step-by-Step Guides", icon: Rocket, color: "purple" }
           ].map((item, i) => (
             <div key={i} className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-gray-50 shadow-sm hover:shadow-md transition-shadow">
               <div className={`w-12 h-12 bg-${item.color}-50 rounded-xl flex items-center justify-center shrink-0`}>
@@ -203,21 +203,21 @@ export default function AboutUs() {
       <div className="bg-gray-900 rounded-[3rem] p-12 text-center text-white overflow-hidden relative">
         <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl"></div>
         <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl"></div>
-        
+
         <div className="relative z-10">
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">Ready to start your adventure?</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Ready to start experimenting?</h2>
           <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
-            Join us in exploring the exciting world of robotics and electronics through hands-on learning.
+            Jump into our library of interactive simulations and learn science and engineering by doing.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact-us">
+            <Link href="/simulations">
               <Button variant="primary" size="lg" className="rounded-xl px-10 py-6 text-lg font-bold w-full sm:w-auto">
-                Get in Touch
+                Explore Simulations
               </Button>
             </Link>
-            <Link href="/courses">
+            <Link href="/contact-us">
               <Button variant="blueOutline" size="lg" >
-                Explore Courses
+                Get in Touch
               </Button>
             </Link>
           </div>

@@ -14,7 +14,7 @@ export default function Disclaimer() {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4 text-gray-800">2. Technical Accuracy</h2>
           <p className="text-gray-700 leading-relaxed">
-            While we strive to provide accurate technical guides and tutorials, electronics and robotics involve complex systems. AtriBOT is not responsible for any damage to components, computers, or other hardware resulting from the use of our tutorials or code.
+            While we strive to make our simulations accurate and reliable, they are simplified educational models. Real-world systems involve many additional factors, and results in a simulation may differ from physical experiments. AtriBOT is not responsible for decisions or actions taken based on our simulations.
           </p>
         </section>
 

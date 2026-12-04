@@ -32,23 +32,27 @@ export default function FAQPage() {
   const faqs = [
     {
       question: "What is AtriBOT?",
-      answer: "AtriBOT is a platform dedicated to making robotics and electronics learning accessible to everyone through DIY kits, tutorials, and a supportive community."
+      answer: "AtriBOT is a platform dedicated to making science, technology, engineering and mathematics learning accessible to everyone through interactive, browser-based simulations. You can experiment with electronics, sensors and robotics right in your browser — no special software or hardware required."
     },
     {
-      question: "Are the kits suitable for beginners?",
-      answer: "Yes! Our kits are designed for various skill levels, including complete beginners. Each kit comes with detailed step-by-step instructions."
+      question: "Are the simulations suitable for beginners?",
+      answer: "Yes! Our simulations are designed for a range of skill levels, including complete beginners. Each one includes clear guidance so you can start experimenting right away."
     },
     {
-      question: "What age group are AtriBOT kits for?",
-      answer: "Our kits are primarily designed for young minds aged 8-16, but they are great for anyone interested in learning robotics."
+      question: "What age group are AtriBOT simulations for?",
+      answer: "Our simulations are primarily designed for curious young minds aged 8-16, but they are great for anyone interested in learning about science and engineering."
     },
     {
       question: "Do I need prior coding knowledge?",
-      answer: "No prior knowledge is required for our beginner kits. We provide all the necessary code and explain how it works."
+      answer: "No prior knowledge is required. You explore most simulations simply by clicking and adjusting the controls, and you can learn the ideas behind them as you go."
+    },
+    {
+      question: "Do the simulations work on mobile devices?",
+      answer: "Yes. AtriBOT simulations run in any modern browser and are designed to work on desktops, tablets and phones."
     },
     {
       question: "How can I get support if I'm stuck?",
-      answer: "You can visit our tutorials section, check the community projects, or contact our support team through the contact page."
+      answer: "You can browse our simulations section, check the step-by-step guides, or contact our support team through the Contact Us page."
     }
   ];
 

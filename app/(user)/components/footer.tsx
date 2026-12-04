@@ -25,37 +25,41 @@ export default function Footer() {
             brings electronics, sensors, and robotics to life with interactive, browser-based simulations for curious young minds.
             </p>
           </div>
-          
+
           <div>
-            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Explore</h3>
+            <h3 className="text-xs font-bold mb-6 text-white uppercase tracking-widest">Explore</h3>
             <ul className="space-y-3">
               <li><Link href="/" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Home</Link></li>
               <li><Link href="/simulations" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Simulations</Link></li>
+              <li><Link href="/simulations/science" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Science</Link></li>
+              <li><Link href="/simulations/technology" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Technology</Link></li>
+              <li><Link href="/simulations/engineering" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Engineering</Link></li>
+              <li><Link href="/simulations/mathematics" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Mathematics</Link></li>
               <li><Link href="/search" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Search</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Support</h3>
+            <h3 className="text-xs font-bold mb-6 text-white uppercase tracking-widest">Support</h3>
             <ul className="space-y-3">
               <li><Link href="/faq" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">FAQ</Link></li>
               <li><Link href="/contact-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Contact Us</Link></li>
             </ul>
           </div>
-          
+
           <div>
-            <h3 className="text-lg font-bold mb-6 text-white uppercase tracking-widest text-xs">Legal</h3>
+            <h3 className="text-xs font-bold mb-6 text-white uppercase tracking-widest">Legal</h3>
             <ul className="space-y-3">
+              <li><Link href="/about-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">About Us</Link></li>
               <li><Link href="/privacy-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Privacy Policy</Link></li>
               <li><Link href="/terms-conditions" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Terms & Conditions</Link></li>
               <li><Link href="/disclaimer" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Disclaimer</Link></li>
               <li><Link href="/cookie-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Cookie Policy</Link></li>
               <li><Link href="/safety-policy" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Safety Policy</Link></li>
-              <li><Link href="/about-us" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">About Us</Link></li>
             </ul>
           </div>
         </div>
-        
+
         <div className="mt-8 pt-8 border-t border-gray-800 text-center md:text-left">
           <p className="text-sm text-gray-400">&copy; {new Date().getFullYear()} AtriBOT. All rights reserved.</p>
         </div>
