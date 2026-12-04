@@ -12,8 +12,8 @@ export default function Hero() {
           <div className="text-center lg:text-left space-y-8">
             <div className="space-y-4">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                Learn, Build, simulate  {" "} 
-                <span className="text-blue-600">AtriBOT</span>
+                Learn by Exploring. Understand by Simulating.
+              
               </h1>
               <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                 Turn curiosity into innovation through hands-on robotics, electronics, and coding projects designed for young inventors.

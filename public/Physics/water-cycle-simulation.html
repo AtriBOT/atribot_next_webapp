@@ -3,753 +3,547 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Water Cycle Simulation</title>
+  <title>Water Cycle Interactive Simulation (19:6)</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
-
     body {
-      font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
-      background-color: #f0f7ff;
-      color: #1a202c;
+      background-color: #121824;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       min-height: 100vh;
       padding: 16px;
+      color: #1e293b;
     }
-
-    .app-container {
+    .sim-wrapper {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1520px;
       background: #ffffff;
-      border: 4px solid #111111;
-      border-radius: 18px;
-      box-shadow: 6px 6px 0px #111111;
+      border: 4px solid #000000;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
-
-    header {
-      background: #ffde3b;
-      border-bottom: 4px solid #111111;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      letter-spacing: 0.5px;
-    }
-
-    .stage-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill-btn {
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: bold;
-      padding: 6px 12px;
-      background: #ffffff;
-      border: 3px solid #111111;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.1s, background-color 0.15s;
-    }
-
-    .pill-btn:hover {
-      background: #ffe8e8;
-      transform: translateY(-2px);
-    }
-
-    .pill-btn.active {
-      background: #ff8a8a;
-      color: #111111;
-    }
-
-    .canvas-wrapper {
+    .canvas-container {
       position: relative;
       width: 100%;
-      background: #d8f1fa;
-      border-bottom: 4px solid #111111;
+      aspect-ratio: 19 / 6;
+      background: #d9f3fd;
+      overflow: hidden;
     }
-
     canvas {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       cursor: pointer;
     }
-
-    .info-banner {
-      background: #fff9db;
-      border-bottom: 4px solid #111111;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+    .info-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid #000000;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 3px 3px 0px #000000;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+      transition: opacity 0.2s ease;
     }
-
-    .info-text h2 {
-      font-size: 1.1rem;
-      color: #d9480f;
-      margin-bottom: 2px;
-    }
-
-    .info-text p {
-      font-size: 0.95rem;
-      line-height: 1.4;
-    }
-
     .controls {
-      padding: 16px 20px;
-      background: #f8fafc;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      align-items: center;
-    }
-
-    .control-group {
-      background: #ffffff;
-      border: 3px solid #111111;
-      border-radius: 12px;
-      padding: 10px 14px;
-    }
-
-    .control-group label {
       display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      font-size: 0.95rem;
-      margin-bottom: 6px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: #ff6b6b;
-      cursor: pointer;
-    }
-
-    .button-row {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: #fef9c3;
+      border-top: 4px solid #000000;
     }
-
-    .action-btn {
-      font-family: inherit;
-      font-weight: bold;
-      font-size: 0.95rem;
-      padding: 10px 16px;
-      border: 3px solid #111111;
-      border-radius: 12px;
-      background: #74c0fc;
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    input[type="range"] {
+      accent-color: #f43f5e;
       cursor: pointer;
-      box-shadow: 3px 3px 0px #111111;
-      transition: transform 0.1s;
+      width: 130px;
     }
-
-    .action-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #111111;
+    .stage-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-
-    .action-btn.secondary {
-      background: #b2f2bb;
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 14px;
+      border: 3px solid #000000;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px #000000;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    button:hover {
+      background: #bae6fd;
+    }
+    button.active {
+      background: #fda4af;
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #000000;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <header>
-      <h1>The Water Cycle Simulation</h1>
-      <div class="stage-pills">
-        <button class="pill-btn active" data-stage="all">Full Cycle</button>
-        <button class="pill-btn" data-stage="evaporation">1. Evaporation</button>
-        <button class="pill-btn" data-stage="transpiration">2. Transpiration</button>
-        <button class="pill-btn" data-stage="condensation">3. Condensation</button>
-        <button class="pill-btn" data-stage="precipitation">4. Precipitation</button>
-      </div>
-    </header>
 
-    <div class="canvas-wrapper">
-      <canvas id="cycleCanvas" width="1000" height="650"></canvas>
-    </div>
-
-    <div class="info-banner">
-      <div class="info-text">
-        <h2 id="stageTitle">Full Water Cycle Overview</h2>
-        <p id="stageDesc">Click any stage label on the illustration or use the buttons above to inspect each process, or adjust Solar Heat and Temperature below.</p>
-      </div>
-    </div>
-
-    <div class="controls">
-      <div class="control-group">
-        <label for="solarSlider">
-          <span>Solar Heat</span>
-          <span id="solarVal">70%</span>
-        </label>
-        <input type="range" id="solarSlider" min="10" max="100" value="70" />
-      </div>
-
-      <div class="control-group">
-        <label for="tempSlider">
-          <span>Cloud Cooling</span>
-          <span id="tempVal">65%</span>
-        </label>
-        <input type="range" id="tempSlider" min="10" max="100" value="65" />
-      </div>
-
-      <div class="button-row">
-        <button class="action-btn secondary" id="toggleLabelsBtn">Labels: ON</button>
-        <button class="action-btn" id="playPauseBtn">Pause</button>
-      </div>
+<div class="sim-wrapper">
+  <div class="canvas-container">
+    <canvas id="simCanvas" width="1900" height="600"></canvas>
+    <div id="infoBadge" class="info-badge">
+      Click any stage on the diagram or buttons below to inspect how water moves!
     </div>
   </div>
 
-  <script>
-    const canvas = document.getElementById("cycleCanvas");
-    const ctx = canvas.getContext("2d");
+  <div class="controls">
+    <div class="control-group">
+      <label for="sunSlider">☀️ Solar Heat:</label>
+      <input type="range" id="sunSlider" min="0.2" max="2.0" step="0.1" value="1.0" />
+    </div>
+    <div class="control-group">
+      <label for="coolSlider">❄️ Cloud Cooling:</label>
+      <input type="range" id="coolSlider" min="0.2" max="2.0" step="0.1" value="1.0" />
+    </div>
+    <div class="stage-buttons">
+      <button data-stage="all" class="active">All Stages</button>
+      <button data-stage="evaporation">Evaporation</button>
+      <button data-stage="condensation">Condensation</button>
+      <button data-stage="transpiration">Transpiration</button>
+      <button data-stage="precipitation">Precipitation</button>
+      <button data-stage="collection">Collection & Runoff</button>
+    </div>
+  </div>
+</div>
 
-    const solarSlider = document.getElementById("solarSlider");
-    const tempSlider = document.getElementById("tempSlider");
-    const solarVal = document.getElementById("solarVal");
-    const tempVal = document.getElementById("tempVal");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const toggleLabelsBtn = document.getElementById("toggleLabelsBtn");
-    const stageTitle = document.getElementById("stageTitle");
-    const stageDesc = document.getElementById("stageDesc");
-    const pillBtns = document.querySelectorAll(".pill-btn");
+<script>
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const sunSlider = document.getElementById('sunSlider');
+  const coolSlider = document.getElementById('coolSlider');
+  const infoBadge = document.getElementById('infoBadge');
+  const buttons = document.querySelectorAll('.stage-buttons button');
 
-    let isPlaying = true;
-    let showLabels = true;
-    let selectedStage = "all";
-    let time = 0;
+  let activeStage = 'all';
+  let time = 0;
 
-    const stageDetails = {
-      all: {
-        title: "Full Water Cycle Overview",
-        desc: "Water continuously circulates between the ocean, land, plants, and atmosphere powered by solar energy and gravity."
-      },
-      evaporation: {
-        title: "Evaporation",
-        desc: "Heat from the sun warms surface water in the ocean, turning liquid water into invisible water vapor that rises into the air."
-      },
-      transpiration: {
-        title: "Transpiration",
-        desc: "Trees and plants absorb groundwater through their roots and release water vapor into the atmosphere through their leaves."
-      },
-      condensation: {
-        title: "Condensation",
-        desc: "As warm water vapor rises and cools high in the sky, it condenses into tiny water droplets that gather to form clouds."
-      },
-      precipitation: {
-        title: "Precipitation & Runoff",
-        desc: "When cloud droplets grow heavy, gravity pulls them down as rain onto the mountains, feeding rivers that flow back into the ocean."
-      }
-    };
+  const stageDescriptions = {
+    all: 'Click any stage on the diagram or buttons below to inspect how water moves!',
+    evaporation: 'Evaporation: Sunlight warms ocean water, turning liquid water into rising water vapor.',
+    condensation: 'Condensation: Rising water vapor cools high in the sky and forms tiny droplets in clouds.',
+    transpiration: 'Transpiration: Trees and plants release water vapor from their leaves into the air.',
+    precipitation: 'Precipitation: Heavy cloud droplets fall back to Earth as rain over mountains and land.',
+    collection: 'Collection & Runoff: Rainwater flows down mountain rivers and collects back into the ocean.'
+  };
 
-    const hotspots = [
-      { id: "evaporation", x: 95, y: 365, w: 185, h: 46 },
-      { id: "condensation", x: 355, y: 80, w: 175, h: 46 },
-      { id: "transpiration", x: 450, y: 245, w: 185, h: 46 },
-      { id: "precipitation", x: 645, y: 175, w: 175, h: 46 }
-    ];
-
-    function setStage(stage) {
-      selectedStage = stage;
-      stageTitle.textContent = stageDetails[stage].title;
-      stageDesc.textContent = stageDetails[stage].desc;
-      pillBtns.forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.stage === stage);
-      });
-    }
-
-    pillBtns.forEach(btn => {
-      btn.addEventListener("click", () => setStage(btn.dataset.stage));
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStage = btn.dataset.stage;
+      infoBadge.textContent = stageDescriptions[activeStage];
     });
+  });
 
-    canvas.addEventListener("click", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const mx = (e.clientX - rect.left) * scaleX;
-      const my = (e.clientY - rect.top) * scaleY;
+  // Hitboxes scaled for 1900x600 (19:6)
+  const hitboxes = [
+    { id: 'evaporation', x: 180, y: 240, w: 340, h: 200 },
+    { id: 'condensation', x: 300, y: 40, w: 720, h: 160 },
+    { id: 'transpiration', x: 850, y: 220, w: 260, h: 240 },
+    { id: 'precipitation', x: 1200, y: 40, w: 460, h: 260 },
+    { id: 'collection', x: 1450, y: 250, w: 420, h: 330 }
+  ];
 
-      for (const spot of hotspots) {
-        if (mx >= spot.x && mx <= spot.x + spot.w && my >= spot.y && my <= spot.y + spot.h) {
-          setStage(spot.id);
-          return;
-        }
-      }
-      setStage("all");
-    });
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
 
-    solarSlider.addEventListener("input", () => {
-      solarVal.textContent = solarSlider.value + "%";
-    });
-
-    tempSlider.addEventListener("input", () => {
-      tempVal.textContent = tempSlider.value + "%";
-    });
-
-    playPauseBtn.addEventListener("click", () => {
-      isPlaying = !isPlaying;
-      playPauseBtn.textContent = isPlaying ? "Pause" : "Play";
-    });
-
-    toggleLabelsBtn.addEventListener("click", () => {
-      showLabels = !showLabels;
-      toggleLabelsBtn.textContent = showLabels ? "Labels: ON" : "Labels: OFF";
-    });
-
-    // Rain particles
-    const rainDrops = [];
-    for (let i = 0; i < 65; i++) {
-      rainDrops.push({
-        x: 750 + Math.random() * 165,
-        y: 165 + Math.random() * 140,
-        len: 10 + Math.random() * 8,
-        speed: 3 + Math.random() * 2.5
-      });
-    }
-
-    function drawPinkArrow(cx, cy, angleRad, scale = 1, pulse = 0) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angleRad);
-      const s = scale * (1 + pulse * 0.08);
-      ctx.scale(s, s);
-
-      ctx.beginPath();
-      ctx.moveTo(0, -22);
-      ctx.lineTo(18, -2);
-      ctx.lineTo(8, -2);
-      ctx.lineTo(8, 20);
-      ctx.lineTo(-8, 20);
-      ctx.lineTo(-8, -2);
-      ctx.lineTo(-18, -2);
-      ctx.closePath();
-
-      ctx.fillStyle = "#f48c8c";
-      ctx.fill();
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = "#111111";
-      ctx.lineJoin = "round";
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawSun(solarFactor) {
-      ctx.save();
-      const radius = 82 + solarFactor * 20;
-
-      // Sun circle in top-left corner
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffe033";
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Alternating long and short radiating rays
-      const rayCount = 15;
-      for (let i = 0; i < rayCount; i++) {
-        const angle = (i / (rayCount - 1)) * (Math.PI * 0.48) + 0.03;
-        const innerR = radius + 8;
-        const isLong = i % 2 === 0;
-        const rayLen = (isLong ? 58 : 30) * (0.7 + solarFactor * 0.45) + Math.sin(time * 3 + i) * 4;
-
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(angle) * innerR, Math.sin(angle) * innerR);
-        ctx.lineTo(Math.cos(angle) * (innerR + rayLen), Math.sin(angle) * (innerR + rayLen));
-        ctx.lineWidth = 2.8;
-        ctx.strokeStyle = "#111111";
-        ctx.lineCap = "round";
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawWhiteCloud(offsetX, offsetY) {
-      ctx.save();
-      ctx.translate(offsetX, offsetY);
-      ctx.beginPath();
-      ctx.moveTo(155, 130);
-      ctx.bezierCurveTo(132, 130, 128, 92, 165, 90);
-      ctx.bezierCurveTo(175, 52, 240, 48, 258, 78);
-      ctx.bezierCurveTo(288, 66, 335, 88, 326, 118);
-      ctx.bezierCurveTo(332, 130, 315, 132, 295, 131);
-      ctx.closePath();
-
-      ctx.fillStyle = "#f4f6f8";
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Inner puff line
-      ctx.beginPath();
-      ctx.arc(225, 102, 22, Math.PI * 1.1, Math.PI * 1.92);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawDarkRainCloud(offsetX, offsetY, coolFactor) {
-      ctx.save();
-      ctx.translate(offsetX, offsetY);
-
-      ctx.beginPath();
-      ctx.moveTo(675, 148);
-      ctx.bezierCurveTo(645, 145, 645, 105, 682, 102);
-      ctx.bezierCurveTo(695, 64, 755, 58, 778, 86);
-      ctx.bezierCurveTo(805, 50, 875, 58, 885, 98);
-      ctx.bezierCurveTo(925, 98, 938, 138, 902, 150);
-      ctx.bezierCurveTo(845, 162, 730, 158, 675, 148);
-      ctx.closePath();
-
-      const shade = Math.round(135 - coolFactor * 45);
-      ctx.fillStyle = `rgb(${shade}, ${shade}, ${shade + 4})`;
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Inner cloud contour line
-      ctx.beginPath();
-      ctx.arc(765, 110, 22, Math.PI * 1.05, Math.PI * 1.85);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawLandscape() {
-      // Ocean base
-      ctx.fillStyle = "#3ba4dc";
-      ctx.fillRect(0, 465, 1000, 185);
-
-      // Ocean shoreline horizon line
-      ctx.beginPath();
-      ctx.moveTo(0, 468);
-      ctx.lineTo(420, 465);
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Mountain (green slope on right)
-      ctx.beginPath();
-      ctx.moveTo(545, 455);
-      ctx.bezierCurveTo(610, 360, 740, 265, 895, 178);
-      ctx.lineTo(1000, 235);
-      ctx.lineTo(1000, 520);
-      ctx.lineTo(545, 480);
-      ctx.closePath();
-      ctx.fillStyle = "#4d8b55";
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Sandy coastal peninsula
-      ctx.beginPath();
-      ctx.moveTo(565, 442);
-      ctx.bezierCurveTo(465, 442, 370, 455, 365, 478);
-      ctx.bezierCurveTo(360, 495, 445, 502, 520, 498);
-      ctx.bezierCurveTo(485, 515, 420, 525, 415, 536);
-      ctx.bezierCurveTo(410, 548, 520, 558, 695, 556);
-      ctx.lineTo(765, 465);
-      ctx.closePath();
-      ctx.fillStyle = "#d9b589";
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Winding river from mountain peak into ocean
-      ctx.beginPath();
-      ctx.moveTo(895, 182);
-      ctx.bezierCurveTo(915, 225, 965, 255, 945, 285);
-      ctx.bezierCurveTo(920, 320, 825, 315, 835, 355);
-      ctx.bezierCurveTo(845, 395, 975, 405, 955, 465);
-      ctx.bezierCurveTo(935, 520, 770, 535, 675, 565);
-      ctx.lineTo(835, 650);
-      ctx.lineTo(1000, 650);
-      ctx.lineTo(1000, 460);
-      ctx.bezierCurveTo(1005, 400, 895, 385, 888, 352);
-      ctx.bezierCurveTo(882, 322, 968, 315, 982, 278);
-      ctx.bezierCurveTo(992, 250, 932, 215, 895, 182);
-      ctx.closePath();
-
-      const riverGrad = ctx.createLinearGradient(880, 190, 750, 620);
-      riverGrad.addColorStop(0, "#d0ebff");
-      riverGrad.addColorStop(0.5, "#74c0fc");
-      riverGrad.addColorStop(1, "#3ba4dc");
-      ctx.fillStyle = riverGrad;
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      // Animated river flow streaks
-      ctx.save();
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 2.2;
-      const flowShift = (time * 28) % 40;
-      const streaks = [
-        [910, 220, 935, 245],
-        [875, 315, 855, 340],
-        [895, 385, 935, 415],
-        [910, 465, 865, 505],
-        [840, 525, 765, 565],
-        [895, 565, 825, 610]
-      ];
-      streaks.forEach(([x1, y1, x2, y2], idx) => {
-        const t = ((time * 0.7 + idx * 0.25) % 1);
-        const cx = x1 + (x2 - x1) * t;
-        const cy = y1 + (y2 - y1) * t;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + (x2 - x1) * 0.45, cy + (y2 - y1) * 0.45);
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      // Ocean wave ripples
-      const waves = [
-        [45, 515], [160, 502], [295, 518],
-        [105, 558], [240, 562], [355, 578],
-        [65, 608], [195, 615], [320, 625],
-        [485, 595], [610, 612]
-      ];
-      waves.forEach(([wx, wy], i) => {
-        const bob = Math.sin(time * 2.5 + i) * 4;
-        ctx.beginPath();
-        ctx.moveTo(wx + bob - 14, wy);
-        ctx.lineTo(wx + bob, wy - 5);
-        ctx.lineTo(wx + bob + 14, wy);
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = "#111111";
-        ctx.stroke();
-      });
-    }
-
-    function drawTrees() {
-      // Left smaller tree
-      ctx.fillStyle = "#6e472b";
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 3.2;
-
-      ctx.beginPath();
-      ctx.rect(476, 392, 12, 65);
-      ctx.fill();
-      ctx.stroke();
-
-      // Right taller tree trunk
-      ctx.beginPath();
-      ctx.rect(544, 360, 14, 96);
-      ctx.fill();
-      ctx.stroke();
-
-      // Left canopy
-      drawLeafCloud(482, 372, 42);
-      // Right canopy
-      drawLeafCloud(551, 336, 52);
-
-      // Small bush between trunks
-      ctx.beginPath();
-      ctx.arc(522, 446, 17, Math.PI, 0);
-      ctx.closePath();
-      ctx.fillStyle = "#1e8e3e";
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    function drawLeafCloud(cx, cy, r) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx - r * 0.55, cy + r * 0.1, r * 0.55, 0, Math.PI * 2);
-      ctx.arc(cx + r * 0.55, cy + r * 0.1, r * 0.55, 0, Math.PI * 2);
-      ctx.arc(cx, cy - r * 0.35, r * 0.65, 0, Math.PI * 2);
-      ctx.arc(cx - r * 0.25, cy + r * 0.35, r * 0.5, 0, Math.PI * 2);
-      ctx.arc(cx + r * 0.25, cy + r * 0.35, r * 0.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#1e8e3e";
-      ctx.fill();
-
-      // Outer cartoon outline
-      ctx.beginPath();
-      ctx.arc(cx - r * 0.55, cy + r * 0.1, r * 0.55, Math.PI * 0.55, Math.PI * 1.65);
-      ctx.arc(cx, cy - r * 0.35, r * 0.65, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.arc(cx + r * 0.55, cy + r * 0.1, r * 0.55, Math.PI * 1.35, Math.PI * 0.45);
-      ctx.arc(cx + r * 0.25, cy + r * 0.35, r * 0.5, Math.PI * 0.1, Math.PI * 0.85);
-      ctx.arc(cx - r * 0.25, cy + r * 0.35, r * 0.5, Math.PI * 0.15, Math.PI * 0.9);
-      ctx.closePath();
-      ctx.fillStyle = "#1e8e3e";
-      ctx.fill();
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawEvaporationLines(solarFactor) {
-      const cols = [92, 136, 182, 224, 266];
-      const count = Math.max(2, Math.round(solarFactor * 5));
-
-      ctx.save();
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = "round";
-
-      for (let i = 0; i < count; i++) {
-        const baseX = cols[i % cols.length];
-        // Upper and lower wavy lines
-        [285, 415].forEach((baseY, rowIdx) => {
-          const rise = ((time * (28 + solarFactor * 35) + i * 19 + rowIdx * 25) % 45);
-          const yStart = baseY - rise + 25;
-          const yEnd = yStart - 52;
-
-          ctx.beginPath();
-          for (let y = yStart; y >= yEnd; y -= 4) {
-            const wave = Math.sin((y + time * 80) * 0.09 + i) * 5;
-            if (y === yStart) ctx.moveTo(baseX + wave, y);
-            else ctx.lineTo(baseX + wave, y);
-          }
-          ctx.stroke();
+    for (const box of hitboxes) {
+      if (mx >= box.x && mx <= box.x + box.w && my >= box.y && my <= box.y + box.h) {
+        buttons.forEach(b => {
+          b.classList.toggle('active', b.dataset.stage === box.id);
         });
+        activeStage = box.id;
+        infoBadge.textContent = stageDescriptions[activeStage];
+        return;
       }
-      ctx.restore();
     }
+  });
 
-    function drawRain(coolFactor) {
-      const activeCount = Math.round(coolFactor * rainDrops.length);
-      ctx.save();
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 2.3;
-      ctx.lineCap = "round";
+  // Particles
+  const raindrops = Array.from({ length: 75 }, () => ({
+    x: 1290 + Math.random() * 310,
+    y: 170 + Math.random() * 220,
+    speed: 5 + Math.random() * 4
+  }));
 
-      for (let i = 0; i < activeCount; i++) {
-        const drop = rainDrops[i];
-        if (isPlaying) {
-          drop.x += 0.9 + coolFactor * 0.8;
-          drop.y += drop.speed * (0.6 + coolFactor * 0.8);
-          if (drop.y > 315 || drop.x > 945) {
-            drop.x = 745 + Math.random() * 165;
-            drop.y = 152 + Math.random() * 20;
-          }
-        }
-        ctx.beginPath();
-        ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x + 5, drop.y + drop.len);
-        ctx.stroke();
+  const riverDashes = Array.from({ length: 14 }, (_, i) => i / 14);
+
+  function drawPinkArrow(x, y, angle, scale = 1, pulse = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    const s = scale * (1 + Math.sin(pulse) * 0.06);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = '#f87171';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(-12, 22);
+    ctx.lineTo(-12, -4);
+    ctx.lineTo(-24, -4);
+    ctx.lineTo(0, -28);
+    ctx.lineTo(24, -4);
+    ctx.lineTo(12, -4);
+    ctx.lineTo(12, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCloud(cx, cy, scaleX, scaleY, isDark) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scaleX, scaleY);
+
+    ctx.fillStyle = isDark ? '#57534e' : '#f8fafc';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4.5;
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(-110, 35);
+    ctx.bezierCurveTo(-145, 35, -145, -15, -100, -20);
+    ctx.bezierCurveTo(-95, -65, -25, -70, 0, -40);
+    ctx.bezierCurveTo(35, -75, 110, -55, 110, -10);
+    ctx.bezierCurveTo(145, -5, 145, 35, 105, 35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner cartoon puff line
+    ctx.beginPath();
+    ctx.arc(-15, -5, 28, Math.PI * 1.1, Math.PI * 1.85);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTree(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+
+    // Trunk
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.lineTo(-8, -75);
+    ctx.lineTo(-28, -100);
+    ctx.lineTo(-18, -108);
+    ctx.lineTo(-2, -88);
+    ctx.lineTo(14, -106);
+    ctx.lineTo(22, -98);
+    ctx.lineTo(8, -75);
+    ctx.lineTo(12, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Canopy
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath();
+    ctx.arc(-28, -112, 34, 0, Math.PI * 2);
+    ctx.arc(0, -135, 42, 0, Math.PI * 2);
+    ctx.arc(30, -110, 34, 0, Math.PI * 2);
+    ctx.arc(0, -102, 36, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outline canopy outer edge
+    ctx.beginPath();
+    ctx.arc(-28, -112, 34, Math.PI * 0.65, Math.PI * 1.45);
+    ctx.arc(0, -135, 42, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.arc(30, -110, 34, Math.PI * 1.55, Math.PI * 0.38);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWavyLine(x, baseY, phase, alpha) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(0, 0, 0, ${alpha})`;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let dy = 0; dy <= 65; dy += 5) {
+      const wx = x + Math.sin(dy * 0.11 + phase) * 7;
+      if (dy === 0) ctx.moveTo(wx, baseY - dy);
+      else ctx.lineTo(wx, baseY - dy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    const sunRate = parseFloat(sunSlider.value);
+    const coolRate = parseFloat(coolSlider.value);
+    time += 0.04 * sunRate;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Sky background
+    ctx.fillStyle = '#d9f3fd';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 1. Sun in top-left corner
+    ctx.save();
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 5;
+    const sunRadius = 92 + sunRate * 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, sunRadius, 0, Math.PI * 0.5);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sun rays
+    for (let i = 0; i < 11; i++) {
+      const angle = (i / 10) * (Math.PI * 0.48) + 0.03;
+      const r1 = sunRadius + 14;
+      const r2 = sunRadius + 48 + Math.sin(time * 2 + i) * 8;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * r1, Math.sin(angle) * r1);
+      ctx.lineTo(Math.cos(angle) * r2, Math.sin(angle) * r2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Mountain (Right side)
+    ctx.save();
+    ctx.fillStyle = '#558b52';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1120, 440);
+    ctx.quadraticCurveTo(1380, 350, 1630, 180);
+    ctx.quadraticCurveTo(1750, 230, 1900, 340);
+    ctx.lineTo(1900, 600);
+    ctx.lineTo(1120, 600);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Sandy Coast & Ground
+    ctx.save();
+    ctx.fillStyle = '#e7c697';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(760, 465);
+    ctx.quadraticCurveTo(960, 425, 1220, 430);
+    ctx.quadraticCurveTo(1500, 435, 1900, 480);
+    ctx.lineTo(1900, 600);
+    ctx.lineTo(760, 600);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Ocean (Bottom-left & foreground)
+    ctx.save();
+    ctx.fillStyle = '#4fb3e8';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 435);
+    ctx.quadraticCurveTo(420, 425, 790, 455);
+    ctx.quadraticCurveTo(730, 485, 890, 505);
+    ctx.quadraticCurveTo(1150, 535, 1520, 600);
+    ctx.lineTo(0, 600);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ocean wave ripples
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    const ripples = [
+      [90, 480], [260, 510], [450, 475], [610, 520],
+      [170, 555], [390, 560], [720, 565], [980, 565]
+    ];
+    ripples.forEach(([rx, ry], idx) => {
+      const shift = Math.sin(time + idx) * 8;
+      ctx.beginPath();
+      ctx.moveTo(rx + shift, ry);
+      ctx.lineTo(rx + 22 + shift, ry - 5);
+      ctx.lineTo(rx + 44 + shift, ry);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 5. Winding Mountain River
+    ctx.save();
+    ctx.fillStyle = '#bae6fd';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(1645, 200);
+    ctx.bezierCurveTo(1620, 270, 1780, 290, 1680, 355);
+    ctx.bezierCurveTo(1560, 420, 1460, 450, 1540, 515);
+    ctx.bezierCurveTo(1590, 555, 1470, 585, 1340, 600);
+    ctx.lineTo(1560, 600);
+    ctx.bezierCurveTo(1680, 575, 1730, 530, 1650, 485);
+    ctx.bezierCurveTo(1570, 440, 1670, 405, 1755, 350);
+    ctx.bezierCurveTo(1830, 300, 1675, 260, 1660, 200);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Animated river flow streaks
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 3.5;
+    riverDashes.forEach((offset, idx) => {
+      const t = (offset + time * 0.18) % 1;
+      const rx = 1655 - t * 180 + Math.sin(t * Math.PI * 3) * 65;
+      const ry = 215 + t * 370;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 14, ry + 18);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 6. Trees & Bush on Coast
+    drawTree(910, 442, 0.85);
+    drawTree(985, 445, 1.05);
+
+    // Small bush between trunks
+    ctx.save();
+    ctx.fillStyle = '#16a34a';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(942, 436, 18, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Evaporation Waves & Arrow
+    const evapAlpha = activeStage === 'all' || activeStage === 'evaporation' ? 1 : 0.25;
+    ctx.save();
+    ctx.globalAlpha = evapAlpha;
+    const waveX = [220, 285, 355, 425, 485];
+    waveX.forEach((wx, i) => {
+      const yOffset = ((time * 28 + i * 25) % 60);
+      drawWavyLine(wx, 430 - yOffset, time * 2 + i, 1);
+    });
+    drawPinkArrow(355, 250, 0, 1.0, time * 2);
+
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 28px "Comic Sans MS", "Chalkboard SE", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Evaporation', 355, 345);
+    ctx.restore();
+
+    // 8. Transpiration Waves & Arrow
+    const transAlpha = activeStage === 'all' || activeStage === 'transpiration' ? 1 : 0.25;
+    ctx.save();
+    ctx.globalAlpha = transAlpha;
+    drawPinkArrow(965, 225, 0, 0.85, time * 2 + 1);
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 26px "Comic Sans MS", "Chalkboard SE", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Transpiration', 965, 275);
+    ctx.restore();
+
+    // 9. Clouds & Condensation
+    const condAlpha = activeStage === 'all' || activeStage === 'condensation' ? 1 : 0.25;
+    ctx.save();
+    ctx.globalAlpha = condAlpha;
+    const cloudDrift = Math.sin(time * 0.7) * 14;
+    drawCloud(430 + cloudDrift, 110, 1.25, 0.95, false);
+
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 28px "Comic Sans MS", "Chalkboard SE", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Condensation', 725, 118);
+
+    drawPinkArrow(925, 110, Math.PI / 2, 1.0, time * 2 + 2);
+    ctx.restore();
+
+    // 10. Rain Cloud & Precipitation
+    const precipAlpha = activeStage === 'all' || activeStage === 'precipitation' ? 1 : 0.25;
+    ctx.save();
+    ctx.globalAlpha = precipAlpha;
+    drawCloud(1440 - cloudDrift * 0.7, 115, 1.45, 1.05, true);
+
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 27px "Comic Sans MS", "Chalkboard SE", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Precipitation', 1205, 195);
+
+    drawPinkArrow(1205, 240, Math.PI, 0.9, time * 2 + 3);
+
+    // Animated falling rain dashes
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    raindrops.forEach(drop => {
+      drop.y += drop.speed * coolRate;
+      drop.x += 1.4 * coolRate;
+      if (drop.y > 395 || drop.x > 1650) {
+        drop.y = 165 + Math.random() * 25;
+        drop.x = 1280 + Math.random() * 310;
       }
-      ctx.restore();
-    }
+      ctx.beginPath();
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x + 5, drop.y + 13);
+      ctx.stroke();
+    });
+    ctx.restore();
 
-    function drawLabels() {
-      if (!showLabels) return;
+    requestAnimationFrame(render);
+  }
 
-      const labels = [
-        { id: "evaporation", text: "Evaporation", x: 185, y: 396 },
-        { id: "condensation", text: "Condensation", x: 442, y: 110 },
-        { id: "transpiration", text: "Transpiration", x: 540, y: 274 },
-        { id: "precipitation", text: "Precipitation", x: 730, y: 204 }
-      ];
-
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      labels.forEach(item => {
-        const isSelected = selectedStage === item.id;
-        ctx.font = isSelected ? "bold 25px 'Comic Sans MS', cursive, sans-serif" : "bold 22px 'Comic Sans MS', cursive, sans-serif";
-
-        if (isSelected) {
-          const metrics = ctx.measureText(item.text);
-          const pad = 10;
-          ctx.fillStyle = "#ffde3b";
-          ctx.strokeStyle = "#111111";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.roundRect(
-            item.x - metrics.width / 2 - pad,
-            item.y - 18,
-            metrics.width + pad * 2,
-            36,
-            10
-          );
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = "#111111";
-        ctx.fillText(item.text, item.x, item.y);
-      });
-      ctx.restore();
-    }
-
-    function render() {
-      const solarFactor = solarSlider.value / 100;
-      const coolFactor = tempSlider.value / 100;
-
-      if (isPlaying) {
-        time += 0.025;
-      }
-
-      // Sky background
-      ctx.fillStyle = "#d8f1fa";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Sun & rays
-      drawSun(solarFactor);
-
-      // Evaporation lines
-      drawEvaporationLines(solarFactor);
-
-      // Clouds with gentle drift
-      const drift = Math.sin(time * 0.9) * 6;
-      drawWhiteCloud(drift, 0);
-      drawDarkRainCloud(-drift, 0, coolFactor);
-
-      // Rain
-      drawRain(coolFactor);
-
-      // Landscape & trees
-      drawLandscape();
-      drawTrees();
-
-      // Pink directional arrows with subtle pulse
-      const pulse = Math.sin(time * 4);
-      // Evaporation UP arrow
-      drawPinkArrow(184, 240, 0, 1.0, selectedStage === "evaporation" ? pulse : 0);
-      // Condensation RIGHT arrow
-      drawPinkArrow(575, 106, Math.PI / 2, 1.05, selectedStage === "condensation" ? pulse : 0);
-      // Transpiration UP arrow
-      drawPinkArrow(538, 224, 0, 0.78, selectedStage === "transpiration" ? pulse : 0);
-      // Precipitation DOWN arrow
-      drawPinkArrow(728, 242, Math.PI, 0.85, selectedStage === "precipitation" ? pulse : 0);
-
-      // Stage text labels
-      drawLabels();
-
-      requestAnimationFrame(render);
-    }
-
-    render();
-  </script>
+  render();
+</script>
 </body>
 </html>

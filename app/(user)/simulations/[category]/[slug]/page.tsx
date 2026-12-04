@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, Gamepad2, Home, Play } from "lucide-react";
+import { ChevronRight, Gamepad2, Home } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { getPlainText } from "@/lib/rich-text";
 
@@ -73,7 +73,6 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
   const simulation = result.data;
   const simulationHref = getSimulationHref(simulation.url);
-  const isExternalSimulation = !!simulationHref && !simulationHref.startsWith("/");
   const isLocalSimulationFile =
     !!simulationHref &&
     simulationHref.startsWith("/simulations/") &&
@@ -209,8 +208,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
             <header className="mb-8">
               
               <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg">
-                
-                <div className="relative aspect-video bg-white">
+                <div className="relative h-[60vh] min-h-[420px] max-h-[760px] w-full bg-white">
                   {simulationHref ? (
                     <iframe
                       src={simulationHref}
@@ -228,7 +226,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
                       alt={simulation.name}
                       fill
                       sizes="(max-width: 1024px) 100vw, 760px"
-                      className="object-cover"
+                      className="object-contain"
                       priority
                     />
                   ) : (
