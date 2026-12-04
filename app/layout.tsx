@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     apple: "/favicon.ico",
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
+    google: "xqJzBaZpskWQWZg8LK9ErldbV3rPQ1ur0_4Ec4uDeG8",
   },
 };
 

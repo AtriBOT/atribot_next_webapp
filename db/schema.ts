@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, serial, text, timestamp, varchar, uuid, index } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text, timestamp, varchar, uuid, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const usersTable = pgTable("users", {
@@ -250,6 +250,17 @@ export const simulations = pgTable("simulations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const simulationFilesTable = pgTable("simulation_files", {
+  id: serial("id").primaryKey(),
+  folder: varchar("folder", { length: 255 }).notNull().default(""),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  simulationFilesPathUnique: uniqueIndex("simulation_files_path_unique").on(table.folder, table.filename),
+}));
 
 export const projectSubmissions = pgTable("project_submissions", {
   id: serial("id").primaryKey(),

@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  experimental: {
+    // Simulation HTML files are uploaded through a Server Action and can be ~1-2MB.
+    serverActions: {
+      bodySizeLimit: "5mb",
+    },
+  },
   async redirects() {
     // Non-simulation modules are hidden from the active application.
     // Source files stay in place; these redirects keep the public surface

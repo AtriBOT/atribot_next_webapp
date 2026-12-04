@@ -21,6 +21,7 @@ import { getSimulationById, updateSimulation, getCategories, createCategory } fr
 import { toast } from "sonner";
 import TiptapEditor from "@/components/editor/TiptapEditor";
 import { ThumbnailUploadField } from "@/components/admin/ThumbnailUploadField";
+import { SimulationSourceField } from "@/components/admin/SimulationSourceField";
 
 export default function EditSimulationPage() {
   const router = useRouter();
@@ -258,16 +259,10 @@ export default function EditSimulationPage() {
                   }
                 />
 
-                <div className="space-y-2">
-                  <Label htmlFor="url">Simulation URL</Label>
-                  <Input
-                    id="url"
-                    name="url"
-                    value={formData.url}
-                    onChange={handleInputChange}
-                    placeholder="/simulations/led-lighting.html"
-                  />
-                </div>
+                <SimulationSourceField
+                  value={formData.url}
+                  onChange={(url) => setFormData((prev) => ({ ...prev, url }))}
+                />
 
               </CardContent>
             </Card>
