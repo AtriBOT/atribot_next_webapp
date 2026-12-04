@@ -60,7 +60,10 @@ export default function Header() {
                 className="h-8 w-auto"
                 priority
               />
-              <span className="text-2xl font-bold font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
+              <div className="flex flex-col leading-none">
+                <span className="text-2xl font-bold font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
+                <span className="mt--1 text-[10px] font-medium  tracking-[0.05em] text-gray-500">Interactive simulations</span>
+              </div>
             </Link>
 
             <nav className="hidden md:flex items-center space-x-1">

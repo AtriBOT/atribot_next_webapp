@@ -115,7 +115,7 @@ export default async function Home() {
       <JsonLd data={jsonLd} />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-white ">
+      <section className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden bg-white">
         <Hero />
       </section>
 
