@@ -44,7 +44,7 @@ export default function Hero() {
           {/* Right Side - Hero Image */}
           <div className="relative">
             <Image
-              src="/hero-image.svg"
+              src="/hero_img.png"
               alt="Kids learning robotics and electronics"
               width={600}
               height={500}
