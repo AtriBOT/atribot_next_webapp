@@ -187,7 +187,7 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
       <JsonLd data={breadcrumbSchema} />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-gray-500">
+        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-gray-500">
           <Link href="/" className="hover:text-purple-600 transition-colors">
             <Home className="h-4 w-4" />
           </Link>
@@ -205,10 +205,16 @@ export default async function SimulationDetailPage({ params }: SimulationPagePro
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article className="min-w-0">
-            <header className="mb-8">
+            <header className="mb-5">
               
-              <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg">
-                <div className="relative h-[60vh] min-h-[420px] max-h-[760px] w-full bg-white">
+              <section className="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 shadow-lg">
+                <div
+                  className={
+                    simulationHref
+                      ? "relative aspect-video w-full bg-white"
+                      : "relative h-[60vh] min-h-[420px] max-h-[760px] w-full bg-white"
+                  }
+                >
                   {simulationHref ? (
                     <iframe
                       src={simulationHref}
