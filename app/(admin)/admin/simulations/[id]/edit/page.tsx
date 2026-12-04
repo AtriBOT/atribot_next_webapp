@@ -20,6 +20,7 @@ import {
 import { getSimulationById, updateSimulation, getCategories, createCategory } from "../../_actions";
 import { toast } from "sonner";
 import TiptapEditor from "@/components/editor/TiptapEditor";
+import { ThumbnailUploadField } from "@/components/admin/ThumbnailUploadField";
 
 export default function EditSimulationPage() {
   const router = useRouter();
@@ -250,16 +251,12 @@ export default function EditSimulationPage() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="thumbnail">Thumbnail URL</Label>
-                  <Input
-                    id="thumbnail"
-                    name="thumbnail"
-                    value={formData.thumbnail}
-                    onChange={handleInputChange}
-                    placeholder="https://example.com/thumbnail.jpg"
-                  />
-                </div>
+                <ThumbnailUploadField
+                  value={formData.thumbnail}
+                  onChange={(thumbnail) =>
+                    setFormData((prev) => ({ ...prev, thumbnail }))
+                  }
+                />
 
                 <div className="space-y-2">
                   <Label htmlFor="url">Simulation URL</Label>
