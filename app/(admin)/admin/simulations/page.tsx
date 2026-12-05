@@ -184,11 +184,15 @@ export default function SimulationsPage() {
                       <TableCell>{formatDate(sim.createdAt)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
-                          {sim.url && (
-                            <Button variant="ghost" size="icon" asChild title="Open simulation in new tab">
-                              <a href={sim.url} target="_blank" rel="noopener noreferrer">
+                          {sim.published && (
+                            <Button variant="ghost" size="icon" asChild title="View public page">
+                              <Link
+                                href={`/simulations/${sim.category?.slug || "uncategorized"}/${sim.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
                                 <ExternalLink className="h-4 w-4" />
-                              </a>
+                              </Link>
                             </Button>
                           )}
                           <DropdownMenu>
