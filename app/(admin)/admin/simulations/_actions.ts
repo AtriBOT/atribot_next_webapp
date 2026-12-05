@@ -236,6 +236,35 @@ export async function getSimulationByLessonId(lessonId: number) {
   }
 }
 
+async function revalidatePublicSimulationPaths(simulation?: {
+  slug?: string | null;
+  categoryId?: number | null;
+}) {
+  revalidatePath("/");
+  revalidatePath("/simulations");
+  revalidatePath("/sitemap.xml");
+
+  let categorySlug: string | undefined;
+
+  if (simulation?.categoryId) {
+    const [category] = await db
+      .select({ slug: categories.slug })
+      .from(categories)
+      .where(eq(categories.id, simulation.categoryId))
+      .limit(1);
+
+    categorySlug = category?.slug;
+  }
+
+  if (categorySlug) {
+    revalidatePath(`/simulations/${categorySlug}`);
+  }
+
+  if (categorySlug && simulation?.slug) {
+    revalidatePath(`/simulations/${categorySlug}/${simulation.slug}`);
+  }
+}
+
 export async function createSimulation(data: any) {
   const [simulation] = await db.insert(simulations).values({
     ...data,
@@ -243,6 +272,7 @@ export async function createSimulation(data: any) {
   }).returning();
 
   revalidatePath("/admin/simulations");
+  await revalidatePublicSimulationPaths(simulation);
   return simulation;
 }
 
@@ -258,11 +288,17 @@ export async function updateSimulation(id: number, data: any) {
 
   revalidatePath("/admin/simulations");
   revalidatePath(`/admin/simulations/${id}/edit`);
+  await revalidatePublicSimulationPaths(simulation);
   return simulation;
 }
 
 export async function deleteSimulation(id: number) {
-  await db.delete(simulations).where(eq(simulations.id, id));
+  const [deleted] = await db
+    .delete(simulations)
+    .where(eq(simulations.id, id))
+    .returning();
+
   revalidatePath("/admin/simulations");
+  await revalidatePublicSimulationPaths(deleted);
   return { success: true };
 }
