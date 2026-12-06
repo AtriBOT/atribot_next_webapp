@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interactive STEM & Engineering Simulations | AtriBOT",
+    title: "Interactive STEM & Engineering Simulations",
     description:
       "Explore hands-on interactive simulations for electronics, sensors, and robotics in your browser.",
     images: [`${siteUrl}/logos/atribot-black.svg`],
