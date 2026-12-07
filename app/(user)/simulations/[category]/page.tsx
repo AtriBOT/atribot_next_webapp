@@ -64,12 +64,6 @@ export default async function SimulationCategoryPage({ params }: { params: Promi
                 </div>
 
                 <div className="p-6 flex flex-col flex-grow">
-                  <div className="flex items-center gap-4 text-xs text-gray-400 mb-4">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      {new Date(simulation.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </div>
-                  </div>
                   
                   <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors line-clamp-2">
                     {simulation.name}
