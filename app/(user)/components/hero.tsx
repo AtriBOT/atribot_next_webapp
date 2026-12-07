@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export default function Hero() {
   return (
     <section className="relative w-full overflow-hidden">
-      <div className="relative w-full max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <div className="relative w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Text Content */}
           <div className="text-center lg:text-left space-y-8">

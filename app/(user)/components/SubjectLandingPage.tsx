@@ -44,7 +44,7 @@ export default async function SubjectLandingPage({
             Simulations are temporarily unavailable
           </h2>
           <p className="text-gray-500">
-            We couldn&apos;t load simulations right now. Please try again later.
+           b se try again later.
           </p>
         </div>
       </SubjectLayout>

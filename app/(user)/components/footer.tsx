@@ -30,12 +30,10 @@ export default function Footer() {
             <h3 className="text-xs font-bold mb-6 text-white uppercase tracking-widest">Explore</h3>
             <ul className="space-y-3">
               <li><Link href="/" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Home</Link></li>
-              <li><Link href="/simulations" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Simulations</Link></li>
-              <li><Link href="/simulations/science" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Science</Link></li>
-              <li><Link href="/simulations/technology" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Technology</Link></li>
-              <li><Link href="/simulations/engineering" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Engineering</Link></li>
-              <li><Link href="/simulations/mathematics" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Mathematics</Link></li>
-              <li><Link href="/search" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Search</Link></li>
+              <li><Link href="/science" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Science</Link></li>
+              <li><Link href="/technology" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Technology</Link></li>
+              <li><Link href="/engineering" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Engineering</Link></li>
+              <li><Link href="/mathematics" className="text-gray-400 hover:text-blue-400 transition-colors text-sm">Mathematics</Link></li>
             </ul>
           </div>
 
