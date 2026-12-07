@@ -1,5 +1,13 @@
 import SubjectLandingPage from "../components/SubjectLandingPage";
 
+const categories = [
+  { name: "Algebra", slug: "algebra" },
+  { name: "Geometry", slug: "geometry" },
+  { name: "Trigonometry", slug: "trigonometry" },
+  { name: "Calculus", slug: "calculus" },
+  { name: "Statistics", slug: "statistics" },
+];
+
 export default async function MathematicsPage({
   searchParams,
 }: {
@@ -12,8 +20,8 @@ export default async function MathematicsPage({
       pathname="/mathematics"
       title="Explore"
       highlightedTitle="Mathematics"
-      description="Explore our mathematics learning resources."
-      categories={[]}
+      description="Explore mathematics topics including algebra, geometry, and more."
+      categories={categories}
       activeCategory={typeof category === "string" ? category : undefined}
     />
   );
