@@ -19,7 +19,10 @@ export default function Footer() {
               className="h-10 w-auto mb-4"
               priority
             />
-            <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
+                <div className="flex flex-col leading-none">
+                <span className="text-2xl font-bold text-white font-orbitron">Atri<span className="text-[#2b7fff]">BOT</span></span>
+                <span className="mt--1 text-[10px] font-medium  tracking-[0.05em] text-white-500">Interactive simulations</span>
+              </div>
             </div>
             <p className="text-gray-300 text-sm max-w-md">
             brings electronics, sensors, and robotics to life with interactive, browser-based simulations for curious young minds.
