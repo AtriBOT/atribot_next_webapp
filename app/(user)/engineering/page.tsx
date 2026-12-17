@@ -1,7 +1,7 @@
 import SubjectLandingPage from "../components/SubjectLandingPage";
 
 const categories = [
-  { name: "Electronics", slug: "electronics" },
+  { name: "Electrical", slug: "electrical" },
   { name: "Mechanical", slug: "mechanical" },
 ];
 
