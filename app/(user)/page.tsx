@@ -21,7 +21,7 @@ const siteUrl = "https://atribot.in";
 export const metadata: Metadata = {
   title: "AtriBOT: free online science, technology, engineering, mathematics simulations",
   description:
-    "Explore hands-on interactive simulations for electronics, sensors, and robotics. Learn by experimenting in your browser with AtriBOT's virtual STEM lab.",
+    "Explore free interactive simulations for science,technology,engineering and mathematics. Learn by experimenting in your browser with AtriBOT's virtual STEM lab.",
   keywords: [
     "interactive simulations",
     "STEM simulations",
@@ -50,9 +50,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Interactive STEM & Engineering Simulations",
+    title: "free Interactive STEM Simulations",
     description:
-      "Explore hands-on interactive simulations for electronics, sensors, and robotics in your browser.",
+      "Explore hands-on interactive simulations for science, technology, engeneering and mathematics.",
     images: [`${siteUrl}/logos/atribot-black.svg`],
   },
 };
