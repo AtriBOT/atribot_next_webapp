@@ -19,7 +19,7 @@ import { getPlainText } from "@/lib/rich-text";
 const siteUrl = "https://atribot.in";
 
 export const metadata: Metadata = {
-  title: "Interactive STEM & Engineering Simulations | AtriBOT",
+  title: "AtriBOT: free online science, technology, engineering, mathematics simulations",
   description:
     "Explore hands-on interactive simulations for electronics, sensors, and robotics. Learn by experimenting in your browser with AtriBOT's virtual STEM lab.",
   keywords: [
