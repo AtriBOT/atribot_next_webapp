@@ -2,7 +2,9 @@ import SubjectLandingPage from "../components/SubjectLandingPage";
 
 const categories = [
   { name: "Electrical", slug: "electrical" },
+  { name: "Electronics", slug: "electronics" },
   { name: "Mechanical", slug: "mechanical" },
+  { name: "Computers", slug: "computers" },
 ];
 
 export default async function EngineeringPage({
