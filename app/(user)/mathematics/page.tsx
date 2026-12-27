@@ -1,7 +1,7 @@
 import SubjectLandingPage from "../components/SubjectLandingPage";
 
 const categories = [
-  { name: "Algebra", slug: "algebra" },
+  { name: "Linear Algebra", slug: "liner-algebra" },
   { name: "Geometry", slug: "geometry" },
   { name: "Trigonometry", slug: "trigonometry" },
   { name: "Calculus", slug: "calculus" },
